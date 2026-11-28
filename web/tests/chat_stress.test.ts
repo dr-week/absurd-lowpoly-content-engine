@@ -30,6 +30,8 @@ describe('chatbot brutal stress suite', () => {
         { id: '1', role: 'user', content: `Create a 20s ${c.niche} script on: ${c.topic}`, createdAt: 1 },
       ]);
       expect(reply.trim().length).toBeGreaterThan(20);
+      expect(reply).not.toMatch(/Your (why|how|what|the reason)\b/i);
+      expect(reply).not.toMatch(/Mumbai Jumbo/i);
     }
   });
 
