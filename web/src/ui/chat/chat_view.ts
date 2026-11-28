@@ -39,7 +39,16 @@ export function renderChatView(opts: {
   const main = Object.assign(document.createElement('div'), { className: 'chat-main' });
   const topbar = Object.assign(document.createElement('div'), { className: 'chat-topbar' });
   const titleBox = Object.assign(document.createElement('div'), { className: 'chat-topbar__title' });
+  const drawerToggleBtn = Object.assign(document.createElement('button'), {
+    type: 'button',
+    className: 'btn btn--icon',
+    title: 'Toggle Chat Threads',
+    ariaLabel: 'Toggle Chat Threads',
+  });
+  drawerToggleBtn.innerHTML = uiGlyphs.sliders();
+  drawerToggleBtn.addEventListener('click', () => wrap.classList.toggle('is-sidebar-open'));
   titleBox.innerHTML = `${uiGlyphs.chat()}<span>${chatStore.activeThread?.title ?? "AI Comedy Writers' Room"}</span>`;
+  titleBox.prepend(drawerToggleBtn);
 
   const shortcuts = Object.assign(document.createElement('div'), { className: 'chat-topbar__shortcuts' });
   const isByok = opts.config.sourceMode === 'gemini' || opts.config.sourceMode === 'groq' || opts.config.sourceMode === 'openrouter';

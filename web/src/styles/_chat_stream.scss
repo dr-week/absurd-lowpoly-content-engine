@@ -148,3 +148,33 @@
     }
   }
 }
+
+@media (max-width: 860px) {
+  .chat-workspace {
+    position: relative;
+  }
+  .chat-sidebar {
+    position: fixed;
+    top: 56px;
+    left: 0;
+    bottom: 0;
+    width: 270px;
+    max-height: none;
+    z-index: 45;
+    transform: translateX(-105%);
+    transition: transform 200ms ease;
+    background: var(--nova-color-surface-floating, #0f172a);
+    border-right: 1px solid var(--nova-color-border);
+  }
+  .chat-workspace.is-sidebar-open .chat-sidebar {
+    transform: translateX(0);
+  }
+  .dock-plane {
+    transition: transform 220ms ease, opacity 220ms ease;
+  }
+  .dock-plane.is-idle {
+    transform: translateY(120%);
+    opacity: 0;
+    pointer-events: none;
+  }
+}

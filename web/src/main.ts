@@ -145,3 +145,14 @@ if ('serviceWorker' in navigator) {
     void navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
+
+let dockIdleTimer: number | undefined;
+const showDockTemporarily = () => {
+  const dock = document.querySelector<HTMLElement>('.dock-plane');
+  if (!dock) return;
+  dock.classList.remove('is-idle');
+  window.clearTimeout(dockIdleTimer);
+  dockIdleTimer = window.setTimeout(() => dock.classList.add('is-idle'), 1400);
+};
+window.addEventListener('scroll', showDockTemporarily, { passive: true });
+window.addEventListener('touchstart', showDockTemporarily, { passive: true });
