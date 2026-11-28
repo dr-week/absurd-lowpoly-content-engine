@@ -16,6 +16,8 @@ class ChatStore {
   busy = false;
   private synced = false;
 
+  private loadedOnce = false;
+
   ensureBound(onChange: () => void): void {
     if (!this.synced) {
       this.synced = true;
@@ -23,7 +25,10 @@ class ChatStore {
         if (m.type === 'chat_updated') void this.reload(onChange);
       });
     }
-    if (!this.threads.length) void this.reload(onChange);
+    if (!this.loadedOnce) {
+      this.loadedOnce = true;
+      void this.reload(onChange);
+    }
   }
 
   async reload(onChange?: () => void): Promise<void> {
