@@ -17,6 +17,7 @@ import { renderAnalyticsView, renderLogsView } from './ui/analytics_view';
 import { renderChatView, seedChatPrompt } from './ui/chat/chat_view';
 import { esc } from './ui/escape';
 import { bindAppEvents, type AppState } from './ui/events';
+import { bindProfileMenu } from './ui/profile_menu';
 import { renderSavedView } from './ui/saved_view';
 import { renderAppShell } from './ui/shell';
 import { renderStageView, seedStageTopic } from './ui/stage/stage_view';
@@ -116,6 +117,7 @@ function render(): void {
     : state.activeTab === 'analytics' ? renderAnalyticsView(state.logs, state.saved) : renderLogsView(state.logs);
   root.innerHTML = renderAppShell({ config: state.config, activeTab: state.activeTab, drawerOpen: state.drawerOpen, logs: state.logs, savedCount: state.saved.length, surfaceHtml });
   bindAppEvents(state, { render, refreshTopics, selectTopic, createSequel, createMashup, runCustomIdea: () => runCustomIdea(), toast });
+  bindProfileMenu(toast, render);
   const mainSurface = document.getElementById('surface-main');
   if (mainSurface && state.activeTab === 'chat') {
     const draft = chatDraftHandoff; chatDraftHandoff = '';

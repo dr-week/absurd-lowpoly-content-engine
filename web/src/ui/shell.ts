@@ -2,6 +2,7 @@ import { computeAnalytics } from '../engine/telemetry';
 import { Glyphs } from '../glyphs';
 import type { ActiveTab, EngineConfig, RatingLogEntry } from '../types';
 import { esc } from './escape';
+import { renderProfileAvatarHtml } from './profile_menu';
 
 export function renderAppShell(params: {
   config: EngineConfig;
@@ -36,6 +37,7 @@ export function renderAppShell(params: {
             <span class="pill" title="${stats.totalVotes} votes logged">${esc(config.sourceMode)} · <strong>${stats.approvalRate}%</strong></span>
             <button type="button" class="btn btn--icon" data-action="toggle-theme" title="Theme">${config.theme === 'studio' ? Glyphs.moon(15) : Glyphs.sun(15)}</button>
             <button type="button" class="btn btn--icon" data-action="open-drawer" title="BYOK &amp; Vault Settings">${Glyphs.sliders(15)}</button>
+            ${renderProfileAvatarHtml()}
           </div>
         </div>
       </header>
