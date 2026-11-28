@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "mcp": "node ../mcp/server.mjs",
     "test:harness": "esbuild tests/harness.ts --bundle --platform=node --format=esm --outfile=/tmp/absurd-harness.mjs && node /tmp/absurd-harness.mjs"
   },
   "devDependencies": {
