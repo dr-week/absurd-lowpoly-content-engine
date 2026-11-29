@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-28T23:11:45.623598+00:00",
+  "updated_at": "2026-11-29T04:53:45.147453+00:00",
   "count": 30,
   "keywords": [
     "scientists",
@@ -9,25 +9,23 @@
     "human",
     "million-year-old",
     "mysterious",
-    "mystery",
     "ancient",
     "bizarre",
     "brain",
     "deep-sea",
     "earth's",
     "evolution",
-    "finally",
     "giant",
     "hidden",
     "hiding",
     "history",
     "holes",
     "living",
+    "mystery",
     "prehistoric",
     "remarkable",
     "reveal",
     "secret",
-    "solved",
     "strange",
     "these",
     "time",
@@ -36,9 +34,17 @@
     "alien",
     "anti-aging",
     "atom",
-    "australia"
+    "australia",
+    "battery",
+    "better"
   ],
   "trends": [
+    {
+      "title": "Blackbirds may recognize venomous snakes without ever encountering them",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Sat, 28 Nov 2026 22:18:11 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/11/261126063328.htm"
+    },
     {
       "title": "These bizarre prehistoric mammals may have been misunderstood for 150 years",
       "source": "ScienceDaily Strange & Offbeat",
@@ -212,12 +218,6 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Tue, 10 Nov 2026 20:36:04 EST",
       "url": "https://www.sciencedaily.com/releases/2026/11/261110042532.htm"
-    },
-    {
-      "title": "The mystery of how hair knows where to grow may finally be solved",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Wed, 11 Nov 2026 07:48:30 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261109205413.htm"
     }
   ]
 }
