@@ -1,21 +1,20 @@
 {
-  "updated_at": "2026-11-29T23:35:11.552730+00:00",
+  "updated_at": "2026-11-30T05:31:00.694782+00:00",
   "count": 30,
   "keywords": [
     "scientists",
+    "mysterious",
     "beneath",
     "black",
+    "deep-sea",
     "discover",
     "human",
     "million-year-old",
-    "mysterious",
     "ancient",
     "bizarre",
     "brain",
-    "deep-sea",
     "earth's",
     "evolution",
-    "giant",
     "hidden",
     "hiding",
     "history",
@@ -35,10 +34,17 @@
     "anti-aging",
     "atom",
     "australia",
+    "ball",
     "battery",
     "better"
   ],
   "trends": [
+    {
+      "title": "Scientists discover a microscopic “dragon ball” inside a mysterious deep-sea creature",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Sun, 29 Nov 2026 21:03:01 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/11/261128014301.htm"
+    },
     {
       "title": "Blackbirds may recognize venomous snakes without ever encountering them",
       "source": "ScienceDaily Strange & Offbeat",
@@ -212,12 +218,6 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Wed, 11 Nov 2026 04:43:55 EST",
       "url": "https://www.sciencedaily.com/releases/2026/11/261110042558.htm"
-    },
-    {
-      "title": "Scientists discover a giant 66-pound rodent that lived 34 million years ago",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Tue, 10 Nov 2026 20:36:04 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261110042532.htm"
     }
   ]
 }
