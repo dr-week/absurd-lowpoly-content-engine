@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-01T08:22:20.556819+00:00",
+  "updated_at": "2026-12-02T09:54:11.820448+00:00",
   "count": 30,
   "keywords": [
     "scientists",
@@ -8,6 +8,7 @@
     "black",
     "brain",
     "deep-sea",
+    "discover",
     "evolution",
     "human",
     "living",
@@ -16,13 +17,10 @@
     "bizarre",
     "cells",
     "decades",
-    "discover",
-    "earth's",
+    "help",
     "hidden",
-    "hiding",
     "history",
     "holes",
-    "prehistoric",
     "remarkable",
     "secret",
     "strange",
@@ -36,9 +34,23 @@
     "australia",
     "ball",
     "battery",
-    "better"
+    "better",
+    "billion",
+    "blackbirds"
   ],
   "trends": [
+    {
+      "title": "Scientists discover how Viagra may help stop cancer from spreading",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Tue, 01 Dec 2026 05:21:03 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/11/261130004245.htm"
+    },
+    {
+      "title": "A forgotten World War II invention inspires “super ice” that rivals concrete in strength",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Tue, 01 Dec 2026 07:42:15 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/11/261129014726.htm"
+    },
     {
       "title": "Ancient skulls challenge decades of thinking about human evolution",
       "source": "ScienceDaily Strange & Offbeat",
@@ -206,18 +218,6 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Sun, 15 Nov 2026 19:32:12 EST",
       "url": "https://www.sciencedaily.com/releases/2026/11/261114202230.htm"
-    },
-    {
-      "title": "A giant icy world hiding beyond Pluto could be our sixth dwarf planet",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Sat, 14 Nov 2026 06:58:42 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261112230447.htm"
-    },
-    {
-      "title": "A new treasure map reveals where Earth's lost prehistoric life may be hiding",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Thu, 12 Nov 2026 06:24:47 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261112025529.htm"
     }
   ]
 }
