@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from datetime import datetime, timezone
 from typing import Literal
 from uuid import uuid4
@@ -282,3 +283,192 @@ class BatchGenerateRequest(BaseModel):
     auto_repair: bool = True
     save_to_db: bool = True
     export: bool = False
+
+
+class AnimeReelKeywordUI(BaseModel):
+    keyword: str = Field(..., min_length=1, max_length=32)
+    animation: str = Field(..., min_length=1, max_length=64)
+
+
+class AnimeReelScene(BaseModel):
+    time: str
+    script_mode: Literal["narration_hook", "character_self_talk", "narration_commentary", "character_dialogue_punchline"]
+    spoken_line: str
+    active_character: Literal["character_a_only", "character_b_only"]
+    camera: str
+    visual: str
+    pov_constant_ui: str
+    keyword_ui: AnimeReelKeywordUI | None = None
+
+    @field_validator("spoken_line", "visual", "pov_constant_ui", "keyword_ui")
+    @classmethod
+    def forbid_onscreen_numbers(cls, v: object) -> object:
+        text = str(v) if v is not None else ""
+        if re.search(r"\d", text):
+            raise ValueError(f"Numeric digits forbidden in reel prompt field: {text}")
+        return v
+
+
+class AnimeReelSpec(BaseModel):
+    delivery_mode: str = "narration_hook -> character_self_talk -> character_dialogue_punchline"
+    motion_treatment: str = "Kinetic Typography"
+    story_logic: str
+    style: str = "2D coloured anime characters in real handheld studio footage; fast whip transitions"
+    constant_pov_line: str
+    character_a: str
+    character_b: str
+    voice: str
+    music: str
+    ambience_sfx: str
+    scenes: list[AnimeReelScene] = Field(..., min_length=3, max_length=3)
+
+    @field_validator("scenes")
+    @classmethod
+    def validate_beat_rules(cls, scenes: list[AnimeReelScene]) -> list[AnimeReelScene]:
+        if scenes[0].keyword_ui is not None:
+            raise ValueError("Beat 1 must have zero keyword overlays (keyword_ui=None).")
+        total_words = sum(len(s.spoken_line.split()) for s in scenes)
+        if total_words > 26:
+            raise ValueError(f"Spoken script exceeds 10s budget ({total_words} words > 26).")
+        return scenes
+
+
+class AnimeReelRequest(BaseModel):
+    topic: str = Field(..., min_length=3)
+    pov_line: str | None = None
+    save_to_db: bool = True
+
+
+class AnimeReelResult(BaseModel):
+    reel_id: str | None = None
+    created_at: str | None = None
+    topic: str = ""
+    spec: AnimeReelSpec
+    yaml_prompt: str
+    line_count: int
+    viral_score: int = 0
+    surprise_factor: int = 0
+    curiosity_score: int = 0
+
+
+class AnimeReelSummary(BaseModel):
+    reel_id: str
+    created_at: str
+    topic: str
+    constant_pov_line: str
+    character_a: str
+    character_b: str
+    story_logic: str
+    line_count: int
+
+
+class EventReelStep(BaseModel):
+    step_name: str
+    perspective: str
+    character: str
+    action_direction: str
+    highlight_word: str
+
+    @field_validator("action_direction", "highlight_word")
+    @classmethod
+    def forbid_numbers(cls, v: str) -> str:
+        if re.search(r"\d", v):
+            raise ValueError(f"Numbers forbidden in visual/highlight field: {v}")
+        return v
+
+
+class EventReelSpec(BaseModel):
+    concept_title: str
+    seed: str
+    palette: str = "Deep Midnight Indigo, Marigold Gold, Tangerine Orange, Coastal Teal, Crisp White, subtle Electric Purple"
+    narrator: str = "Off-screen Indian female voice, warm, clear, steady pace"
+    script_lines: list[str] = Field(..., min_length=3, max_length=3)
+    steps: list[EventReelStep] = Field(..., min_length=3, max_length=3)
+    music: str = "Simple, minimal warm modern beat at low volume"
+    sound_effects: str
+
+    @field_validator("script_lines")
+    @classmethod
+    def check_script_budget(cls, lines: list[str]) -> list[str]:
+        for line in lines:
+            if re.search(r"\d", line):
+                raise ValueError(f"Numbers forbidden in spoken script: {line}")
+        if sum(len(l.split()) for l in lines) > 32:
+            raise ValueError("Spoken script exceeds 10-second pacing budget.")
+        return lines
+
+
+class EventReelRequest(BaseModel):
+    brief: str = Field(..., min_length=5)
+    palette: str | None = None
+    office_only: bool = False
+    no_map: bool = True
+
+
+class EventReelResult(BaseModel):
+    spec: EventReelSpec
+    yaml_prompt: str
+    line_count: int
+
+
+class PosterRequest(BaseModel):
+    title: str = Field(..., min_length=2)
+    subtitle: str = ""
+    hosts: str = ""
+    date_line: str = ""
+    time_line: str = ""
+    venue_line: str = ""
+    phone_number: str | None = None
+    icon_only_contact: bool = True
+    theme: str = "luxury gold and royal navy baroque"
+
+
+class PosterResult(BaseModel):
+    prompt: str
+    aspect_ratio: str = "9:16"
+
+
+class PosterStoryboardRequest(BaseModel):
+    couple_names: str = Field(..., min_length=3)
+    monogram_letters: str = "M & A"
+    invocation: str = "|| श्री गणेशाय नमः ||"
+    parents_lines: list[str] = Field(default_factory=list)
+    hosts_lines: list[str] = Field(default_factory=list)
+    haldi_line: str = ""
+    wedding_line: str = ""
+    reception_line: str = ""
+    venue_line: str = ""
+    contact_line: str = ""
+    style_preset: str = "80% watercolor + 20% realistic lighting, Raja-Maharaja pastel-jewel palette"
+
+
+class PosterStoryboardFrame(BaseModel):
+    frame_number: int
+    title: str
+    prompt: str
+
+
+class PosterStoryboardResult(BaseModel):
+    frames: list[PosterStoryboardFrame] = Field(..., min_length=4, max_length=4)
+
+
+class RetentionEscalationBeat(BaseModel):
+    surprise_reveal: str
+    question_trigger: str
+    bridge: str
+
+
+class RetentionScriptSpec(BaseModel):
+    topic: str
+    format: str = "60-second Vertical Short"
+    curiosity_hook_visual: str
+    curiosity_hook_line: str
+    cognitive_disruption: str
+    escalation_beats: list[RetentionEscalationBeat] = Field(..., min_length=3, max_length=4)
+    climax_loop_closure: str
+    comment_trigger_ending: str
+
+
+class RetentionScriptRequest(BaseModel):
+    topic: str = Field(..., min_length=3)
+    format: str = "60-second Vertical Short"

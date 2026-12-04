@@ -1,0 +1,60 @@
+from fastapi.testclient import TestClient
+
+from absurd_engine.api import create_app
+from absurd_engine.config import EngineSettings
+
+
+def test_anime_reel_endpoint_returns_under_80_line_yaml_and_persists_context(tmp_path):
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "test.db"))
+    client = TestClient(app)
+
+    res1 = client.post(
+        "/anime-reels/generate",
+        json={
+            "topic": "ordering a dish that vanished years ago",
+            "pov_line": "POV: ordering a dish that vanished years ago",
+        },
+    )
+    assert res1.status_code == 200
+    d1 = res1.json()
+    assert d1["reel_id"]
+    assert d1["line_count"] < 80
+    assert "reel_concept:" in d1["yaml_prompt"]
+    assert "POV: ordering a dish that vanished years ago" in d1["yaml_prompt"]
+    assert len(d1["spec"]["scenes"]) == 3
+    assert d1["spec"]["scenes"][0]["keyword_ui"] is None
+
+    # Second call should automatically avoid characters/story_logic from the first saved reel
+    res2 = client.post(
+        "/anime-reels/generate",
+        json={"topic": "Sir Untracked Ad Spend guesses which post brought sales"},
+    )
+    assert res2.status_code == 200
+    d2 = res2.json()
+    assert d2["spec"]["character_a"] != d1["spec"]["character_a"]
+    assert d2["spec"]["character_b"] != d1["spec"]["character_b"]
+    assert d2["spec"]["story_logic"] != d1["spec"]["story_logic"]
+
+    # List & fetch saved context
+    listed = client.get("/anime-reels").json()
+    assert len(listed) == 2
+    fetched = client.get(f"/anime-reels/{d1['reel_id']}").json()
+    assert fetched["yaml_prompt"] == d1["yaml_prompt"]
+
+
+def test_viral_bank_and_random_anime_reel(tmp_path):
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "test.db"))
+    client = TestClient(app)
+
+    bank = client.get("/viral-bank?category=business_blind_spots")
+    assert bank.status_code == 200
+    bdata = bank.json()
+    assert bdata["count"] >= 5
+    assert "social_media" in bdata["client_education_pillars"]
+
+    r1 = client.post("/anime-reels/random?category=impending_pain")
+    r2 = client.post("/anime-reels/random?category=impending_pain")
+    assert r1.status_code == 200 and r2.status_code == 200
+    assert r1.json()["topic"] != r2.json()["topic"]
+    assert r1.json()["line_count"] < 80
+    assert r2.json()["line_count"] < 80

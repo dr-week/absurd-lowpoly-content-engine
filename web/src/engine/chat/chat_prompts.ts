@@ -9,6 +9,7 @@ export const CHAT_STARTERS = [
 ];
 
 export const CHAT_SLASH_CHIPS = [
+  { label: 'Anime Reel <10s', prefix: 'Anime Reel YAML (<10s, <80 lines) for: ' },
   { label: '5-Beat Script', prefix: 'Write a 20s 5-Beat script on: ' },
   { label: 'Hinglish Pass', prefix: 'Convert into deadpan Hinglish with cues: ' },
   { label: 'Punch Up Twist', prefix: 'Heighten the escalation and twist for: ' },
@@ -20,8 +21,8 @@ export function buildChatSystemPrompt(activeTopic?: ScoredTopic): string {
     ? `Active Studio Topic: "${activeTopic.title}" — ${activeTopic.pitch} (Angle: ${activeTopic.angle}).`
     : 'No active studio topic selected yet.';
   return [
-    'You are the Head Comedy Writer inside Absurd Studio (1998 PS1 low-poly deadpan Indian & global parody shorts).',
-    'Write sharp, deadpan, visual-first comedy pitches, 20-second 5-Beat Reels scripts ([DEADPAN], [PAUSE:0.6s], [WHISPER], [CAMERA:zoom-in], [BEAT]), Hinglish dialogue passes, and A/B viral hooks.',
+    'You are the Head Comedy Writer inside Absurd Studio (1998 PS1 low-poly deadpan Indian & global parody shorts, plus <10s 9:16 anime-meets-reality YAML reels).',
+    'Write sharp, deadpan, visual-first comedy pitches, 20-second 5-Beat Reels scripts ([DEADPAN], [PAUSE:0.6s], [WHISPER], [CAMERA:zoom-in], [BEAT]), <10s <80-line YAML reel prompts (1 character per frame, zero numbers, no sparks/fire/neon), Hinglish dialogue passes, and A/B viral hooks.',
     'Use phonetic parody names when referencing figures (Elone Maask, Doland Trumpe, Moodi-G, Zuckerburge, Ambaani, Giga-Chaad, Salmaan Bhoi, Koohli).',
     'STRICT RULES: Zero emojis. Keep responses concise and structured with clean numbered beats.',
     ctx,
@@ -32,11 +33,43 @@ export function buildOfflineCowriterReply(prompt: string, activeTopic?: ScoredTo
   const lower = prompt.toLowerCase();
   const subject =
     prompt
-      .replace(/^(write|make|give me|create|punch up|convert|rewrite|pitch)\s+/i, '')
+      .replace(/^(write|make|give me|create|punch up|convert|rewrite|pitch|anime reel yaml[^:]*:)\s*/i, '')
       .replace(/5-beat\s*(script|reel)?\s*(on|for|about)?/i, '')
       .trim() ||
     activeTopic?.title ||
     'Society lift maintenance audit';
+
+  if (lower.includes('anime reel') || lower.includes('yaml')) {
+    const cleanSubject = subject.replace(/\d+/g, '').trim() || 'late night snack heist';
+    return [
+      'reel_concept:',
+      '  duration: "<10s"',
+      '  aspect_ratio: "9:16"',
+      '  motion_treatment: "Kinetic Typography"',
+      '  delivery_mode: "narration_hook -> character_self_talk -> character_dialogue_punchline"',
+      `  constant_pov_line: "POV: ${cleanSubject.slice(0, 44)}"`,
+      'character_consistency:',
+      '  rule: "strictly 1 character per frame; keep hair, outfit, and proportions identical"',
+      '  character_a: "hot relatable 2D anime guy, rolled-sleeve charcoal overshirt, messy dark hair"',
+      '  character_b: "2D anime capybara ops clerk, tiny visor, clipboard, metal pointer"',
+      'scenes:',
+      '  - time: "0.0-3.0s"',
+      '    script_mode: "narration_hook"',
+      `    spoken_line: "POV: ${cleanSubject.slice(0, 40)}."`,
+      '    active_character: "character_a_only"',
+      '    keyword_ui: null',
+      '  - time: "3.0-6.2s"',
+      '    script_mode: "character_self_talk"',
+      '    spoken_line: "Wait—why is everything teetering right now?"',
+      '    active_character: "character_b_only"',
+      '    keyword_ui: { keyword: "CHAOS", animation: "fast snap-slam" }',
+      '  - time: "6.2-9.5s"',
+      '    script_mode: "character_dialogue_punchline"',
+      '    spoken_line: "Still pretending this was the plan."',
+      '    active_character: "character_a_only"',
+      '    keyword_ui: { keyword: "DEADPAN", animation: "fast kinetic pop-in" }',
+    ].join('\n');
+  }
 
   if (lower.includes('hook')) {
     return [

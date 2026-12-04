@@ -90,12 +90,13 @@
 .chat-slash-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
 .chat-composer-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  align-items: flex-end;
   gap: 8px;
-  align-items: end;
 
   textarea {
+    flex: 1 1 auto;
+    min-width: 0;
     width: 100%;
     min-height: 44px;
     max-height: 120px;
@@ -109,6 +110,10 @@
     color: var(--nova-color-text);
     outline: none;
     &:focus { border-color: var(--nova-accent); }
+  }
+
+  .btn {
+    flex-shrink: 0;
   }
 }
 

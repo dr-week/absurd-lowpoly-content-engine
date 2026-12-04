@@ -4,8 +4,7 @@
   display: grid;
   grid-template-columns: 264px minmax(0, 1fr);
   min-height: 620px;
-  height: calc(100vh - 168px);
-  max-height: 820px;
+  height: calc(100vh - 148px);
   overflow: hidden;
   padding: 0;
 }

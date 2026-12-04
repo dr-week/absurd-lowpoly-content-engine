@@ -66,13 +66,6 @@ export function renderChatView(opts: {
   if (opts.activeTopic) {
     shortcuts.appendChild(Object.assign(document.createElement('span'), { className: 'pill pill--accent', textContent: `Context: ${opts.activeTopic.title.slice(0, 28)}` }));
   }
-  const toStudioBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'btn', textContent: 'Prompt Studio' });
-  toStudioBtn.insertAdjacentHTML('afterbegin', uiGlyphs.spark());
-  toStudioBtn.addEventListener('click', () => opts.onJumpTab('studio'));
-  const toStageBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'btn', textContent: 'Stage & Teleprompter' });
-  toStageBtn.insertAdjacentHTML('afterbegin', uiGlyphs.stage());
-  toStageBtn.addEventListener('click', () => opts.onJumpTab('stage'));
-  shortcuts.append(toStudioBtn, toStageBtn);
   topbar.append(titleBox, shortcuts);
 
   const onSend = (txt: string) => void chatStore.sendTurn(txt, opts.config, opts.activeTopic, rerender);

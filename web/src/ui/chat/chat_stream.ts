@@ -57,7 +57,14 @@ export function renderChatStream(params: {
       regenBtn.insertAdjacentHTML('afterbegin', uiGlyphs.reset());
       regenBtn.addEventListener('click', () => params.onRegenerate?.());
 
-      actions.append(stageBtn, studioBtn, copyBtn, regenBtn);
+      const linesCount = msg.content.split('\n').length;
+      const hasQuestion = msg.content.includes('?');
+      const viralPct = Math.min(99, 74 + (hasQuestion ? 14 : 0) + (linesCount < 80 ? 9 : 0));
+      const scorePill = Object.assign(document.createElement('span'), {
+        className: 'pill pill--positive',
+        textContent: `Viral ${viralPct}% · ${linesCount}L`,
+      });
+      actions.append(scorePill, stageBtn, studioBtn, copyBtn, regenBtn);
       item.appendChild(actions);
     }
     stream.appendChild(item);

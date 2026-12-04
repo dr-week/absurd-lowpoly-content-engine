@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import sqlite3
+from datetime import datetime, timezone
 from pathlib import Path
+from uuid import uuid4
 
-from absurd_engine.schemas import EpisodeBundle, EpisodeSummary
+from absurd_engine.schemas import AnimeReelResult, AnimeReelSummary, EpisodeBundle, EpisodeSummary
 
 
 class EpisodeStore:
@@ -36,6 +38,22 @@ class EpisodeStore:
                     lint_score INTEGER NOT NULL,
                     lint_passed INTEGER NOT NULL,
                     bundle_json TEXT NOT NULL
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS anime_reels (
+                    reel_id TEXT PRIMARY KEY,
+                    created_at TEXT NOT NULL,
+                    topic TEXT NOT NULL,
+                    constant_pov_line TEXT NOT NULL,
+                    character_a TEXT NOT NULL,
+                    character_b TEXT NOT NULL,
+                    story_logic TEXT NOT NULL,
+                    style TEXT NOT NULL,
+                    line_count INTEGER NOT NULL,
+                    result_json TEXT NOT NULL
                 )
                 """
             )
@@ -107,3 +125,79 @@ class EpisodeStore:
 
     def recent_mechanics(self, limit: int = 6) -> list[str]:
         return [row.mechanic for row in self.list_recent(limit=limit)]
+
+    def save_anime_reel(self, result: AnimeReelResult) -> AnimeReelResult:
+        reel_id = result.reel_id or uuid4().hex[:12]
+        created_at = result.created_at or datetime.now(timezone.utc).isoformat()
+        stored = result.model_copy(update={"reel_id": reel_id, "created_at": created_at})
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO anime_reels (
+                    reel_id, created_at, topic, constant_pov_line,
+                    character_a, character_b, story_logic, style,
+                    line_count, result_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    reel_id,
+                    created_at,
+                    stored.topic,
+                    stored.spec.constant_pov_line,
+                    stored.spec.character_a,
+                    stored.spec.character_b,
+                    stored.spec.story_logic,
+                    stored.spec.style,
+                    stored.line_count,
+                    stored.model_dump_json(),
+                ),
+            )
+            conn.commit()
+        return stored
+
+    def get_anime_reel(self, reel_id: str) -> AnimeReelResult | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT result_json FROM anime_reels WHERE reel_id = ?",
+                (reel_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        return AnimeReelResult.model_validate_json(row["result_json"])
+
+    def list_anime_reels(self, limit: int = 20) -> list[AnimeReelSummary]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT reel_id, created_at, topic, constant_pov_line,
+                       character_a, character_b, story_logic, line_count
+                FROM anime_reels
+                ORDER BY created_at DESC
+                LIMIT ?
+                """,
+                (limit,),
+            ).fetchall()
+        return [
+            AnimeReelSummary(
+                reel_id=r["reel_id"],
+                created_at=r["created_at"],
+                topic=r["topic"],
+                constant_pov_line=r["constant_pov_line"],
+                character_a=r["character_a"],
+                character_b=r["character_b"],
+                story_logic=r["story_logic"],
+                line_count=r["line_count"],
+            )
+            for r in rows
+        ]
+
+    def recent_anime_reel_context(self, limit: int = 10) -> dict[str, list[str]]:
+        recent = self.list_anime_reels(limit=limit)
+        chars: list[str] = []
+        for item in recent:
+            chars.extend([item.character_a, item.character_b])
+        return {
+            "avoid_characters": chars,
+            "avoid_story_logic": [item.story_logic for item in recent],
+            "avoid_topics": [item.topic for item in recent],
+        }

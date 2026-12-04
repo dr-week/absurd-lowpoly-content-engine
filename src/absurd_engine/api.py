@@ -9,11 +9,21 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from absurd_engine import __version__
+from absurd_engine.ad_buying import (
+    AdActionRecommendation,
+    AdCampaignMetrics,
+    evaluate_ad_campaign,
+)
 from absurd_engine.config import EngineSettings
 from absurd_engine.exporter import export_episode
 from absurd_engine.generators import (
+    generate_anime_reel,
     generate_episode,
+    generate_event_reel,
     generate_ideas,
+    generate_poster_prompt,
+    generate_poster_storyboard,
+    generate_retention_script,
     generate_storyboard,
     generate_video_script,
     render_storyboard_prompt,
@@ -23,23 +33,58 @@ from absurd_engine.knowledge_db import KnowledgeBaseDB, MARKETING_AND_STORY_BOOK
 from absurd_engine.llm import LLMProviderError, create_provider
 from absurd_engine.mechanics import MECHANICS_CATALOG, pick_mechanic
 from absurd_engine.playbook import BOOK_FRAMEWORKS, DIRECTORS_STACKS, VISUAL_STYLE_PROFILES
+from absurd_engine.prompt_auditor import (
+    PromptAuditRequest,
+    PromptAuditResponse,
+    audit_prompt_text,
+)
 from absurd_engine.schemas import (
+    AnimeReelRequest,
+    AnimeReelResult,
+    AnimeReelSummary,
     BatchGenerateRequest,
     EpisodeBundle,
     EpisodeGenerateRequest,
     EpisodeSummary,
+    EventReelRequest,
+    EventReelResult,
     IdeaRequest,
     LintReport,
+    PosterRequest,
+    PosterResult,
+    PosterStoryboardRequest,
+    PosterStoryboardResult,
     PremiseIdea,
+    RetentionScriptRequest,
+    RetentionScriptSpec,
     StoryboardResult,
     StoryboardSpec,
     TrendItem,
     VideoResult,
     VideoScriptSpec,
 )
+from absurd_engine.stealth_sales import (
+    STEALTH_SALES_RULES,
+    SocialDiagnoseRequest,
+    SocialDiagnoseResponse,
+    StealthReplyRequest,
+    StealthReplyResponse,
+    build_stealth_reply,
+    diagnose_social_reply,
+)
 from absurd_engine.storage import EpisodeStore
 from absurd_engine.trends import fetch_india_trends
 from absurd_engine.validator import lint_episode
+from absurd_engine.viral_bank import (
+    CLIENT_EDUCATION_PILLARS,
+    DANGER_LABS_GROWTH_PLAYBOOK,
+    DESIGN_SYSTEM_PRESETS,
+    MOTION_GRAPHICS_TAXONOMY,
+    VIRAL_TOPIC_BANK,
+    ViralCategory,
+    ViralTopicSeed,
+    pick_random_viral_topic,
+)
 
 
 class VideoFromIdeaRequest(BaseModel):
@@ -156,6 +201,130 @@ def create_app(settings: EngineSettings | None = None) -> FastAPI:
     @app.post("/videos/render")
     async def api_render_video(spec: VideoScriptSpec) -> dict[str, str]:
         return {"rendered_prompt": render_video_prompt(spec)}
+
+    @app.post("/anime-reels/generate", response_model=AnimeReelResult)
+    async def api_generate_anime_reel(req: AnimeReelRequest) -> AnimeReelResult:
+        ctx = store.recent_anime_reel_context(limit=10)
+        try:
+            result = generate_anime_reel(
+                provider,
+                req.topic,
+                pov_line=req.pov_line,
+                avoid_characters=ctx["avoid_characters"],
+                avoid_story_logic=ctx["avoid_story_logic"],
+                avoid_topics=ctx["avoid_topics"],
+            )
+        except LLMProviderError as exc:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
+        if req.save_to_db:
+            result = store.save_anime_reel(result)
+        return result
+
+    @app.get("/anime-reels", response_model=list[AnimeReelSummary])
+    async def api_list_anime_reels(limit: int = 20) -> list[AnimeReelSummary]:
+        return store.list_anime_reels(limit=limit)
+
+    @app.get("/anime-reels/{reel_id}", response_model=AnimeReelResult)
+    async def api_get_anime_reel(reel_id: str) -> AnimeReelResult:
+        item = store.get_anime_reel(reel_id)
+        if item is None:
+            raise HTTPException(status_code=404, detail="Anime reel not found")
+        return item
+
+    @app.get("/viral-bank")
+    async def api_list_viral_bank(category: ViralCategory | None = None) -> dict[str, Any]:
+        topics: list[ViralTopicSeed] = [
+            t for t in VIRAL_TOPIC_BANK if category is None or t.category == category
+        ]
+        return {
+            "count": len(topics),
+            "topics": [t.model_dump() for t in topics],
+            "client_education_pillars": CLIENT_EDUCATION_PILLARS,
+            "danger_labs_growth_playbook": DANGER_LABS_GROWTH_PLAYBOOK,
+            "motion_graphics_taxonomy": MOTION_GRAPHICS_TAXONOMY,
+            "design_system_presets": DESIGN_SYSTEM_PRESETS,
+        }
+
+    @app.post("/anime-reels/random", response_model=AnimeReelResult)
+    async def api_generate_random_anime_reel(
+        category: ViralCategory | None = None,
+        save_to_db: bool = True,
+    ) -> AnimeReelResult:
+        ctx = store.recent_anime_reel_context(limit=15)
+        seed = pick_random_viral_topic(category=category, avoid_topics=ctx["avoid_topics"])
+        try:
+            result = generate_anime_reel(
+                provider,
+                seed.topic,
+                pov_line=seed.pov_line,
+                avoid_characters=ctx["avoid_characters"],
+                avoid_story_logic=ctx["avoid_story_logic"],
+                avoid_topics=ctx["avoid_topics"],
+            )
+        except LLMProviderError as exc:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
+        if save_to_db:
+            result = store.save_anime_reel(result)
+        return result
+
+    @app.post("/event-reels/generate", response_model=EventReelResult)
+    async def api_generate_event_reel(req: EventReelRequest) -> EventReelResult:
+        try:
+            return generate_event_reel(
+                provider,
+                req.brief,
+                palette=req.palette,
+                office_only=req.office_only,
+                no_map=req.no_map,
+            )
+        except LLMProviderError as exc:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    @app.post("/posters/generate", response_model=PosterResult)
+    async def api_generate_poster(req: PosterRequest) -> PosterResult:
+        try:
+            return generate_poster_prompt(provider, req)
+        except LLMProviderError as exc:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    @app.post("/posters/storyboard", response_model=PosterStoryboardResult)
+    async def api_generate_poster_storyboard(req: PosterStoryboardRequest) -> PosterStoryboardResult:
+        try:
+            return generate_poster_storyboard(provider, req)
+        except LLMProviderError as exc:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    @app.post("/retention-scripts/generate", response_model=RetentionScriptSpec)
+    async def api_generate_retention_script(req: RetentionScriptRequest) -> RetentionScriptSpec:
+        try:
+            return generate_retention_script(provider, req)
+        except LLMProviderError as exc:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    @app.get("/stealth-sales/playbook")
+    async def api_stealth_playbook() -> dict[str, Any]:
+        return STEALTH_SALES_RULES
+
+    @app.post("/stealth-sales/reply", response_model=StealthReplyResponse)
+    async def api_stealth_reply(req: StealthReplyRequest) -> StealthReplyResponse:
+        return build_stealth_reply(req)
+
+    @app.post("/stealth-sales/social-diagnose", response_model=SocialDiagnoseResponse)
+    async def api_social_diagnose(req: SocialDiagnoseRequest) -> SocialDiagnoseResponse:
+        return diagnose_social_reply(req)
+
+    @app.post("/ad-buying/evaluate", response_model=AdActionRecommendation)
+    async def api_evaluate_ad_campaign(metrics: AdCampaignMetrics) -> AdActionRecommendation:
+        return evaluate_ad_campaign(metrics)
+
+    @app.post("/audit/prompt", response_model=PromptAuditResponse)
+    async def api_audit_prompt(req: PromptAuditRequest) -> PromptAuditResponse:
+        issues = audit_prompt_text(req.prompt, platform=req.platform)
+        return PromptAuditResponse(
+            passed=not any(i.severity == "critical" for i in issues),
+            issue_count=len(issues),
+            issues=issues,
+        )
 
     @app.post("/episodes/generate", response_model=EpisodeExportResponse)
     async def api_generate_episode(req: EpisodeGenerateRequest) -> EpisodeExportResponse:
