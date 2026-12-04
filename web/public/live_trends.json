@@ -1,30 +1,26 @@
 {
-  "updated_at": "2026-12-03T14:16:49.752798+00:00",
+  "updated_at": "2026-12-04T09:26:53.895113+00:00",
   "count": 30,
   "keywords": [
     "scientists",
+    "living",
     "mysterious",
     "beneath",
     "black",
-    "deep-sea",
     "discover",
     "evolution",
-    "living",
     "million-year-old",
-    "bizarre",
     "brain",
     "cells",
     "decades",
+    "deep-sea",
     "hidden",
     "holes",
     "human",
-    "remarkable",
     "secret",
     "strange",
-    "stunning",
     "these",
     "time",
-    "using",
     "abbey's",
     "alien",
     "ancient",
@@ -34,16 +30,32 @@
     "australia",
     "back",
     "ball",
-    "battery",
     "better",
-    "blackbirds"
+    "bizarre",
+    "blackbirds",
+    "born",
+    "brain-computer",
+    "brewing",
+    "brick"
   ],
   "trends": [
+    {
+      "title": "Two gorillas form an ingenious “living ladder” to outsmart an electric fence",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Thu, 03 Dec 2026 23:21:49 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/11/261130075010.htm"
+    },
     {
       "title": "Scientists discover how Viagra may help stop cancer from spreading",
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Tue, 01 Dec 2026 05:21:03 EST",
       "url": "https://www.sciencedaily.com/releases/2026/11/261130004245.htm"
+    },
+    {
+      "title": "Massive study of 1.1 million people reveals how DNA helps shape your personality",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Thu, 03 Dec 2026 09:58:39 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/11/261129061052.htm"
     },
     {
       "title": "The Milky Way appears to stare back at Earth in a stunning cosmic illusion",
@@ -206,18 +218,6 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Thu, 19 Nov 2026 05:33:03 EST",
       "url": "https://www.sciencedaily.com/releases/2026/11/261118065512.htm"
-    },
-    {
-      "title": "Bizarre deep-sea fish with a see-through head captured in stunning 4K",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Tue, 17 Nov 2026 23:30:31 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261117033917.htm"
-    },
-    {
-      "title": "Scientists create a remarkable new rechargeable battery using vitamin B12",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Wed, 18 Nov 2026 07:26:20 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261117033909.htm"
     }
   ]
 }
