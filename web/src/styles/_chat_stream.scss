@@ -89,6 +89,17 @@
 
 .chat-slash-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
+.chat-tab-hint {
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+  color: var(--nova-color-text-muted);
+  padding: 2px 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.85;
+}
+
 .chat-composer-row {
   display: flex;
   align-items: flex-end;
