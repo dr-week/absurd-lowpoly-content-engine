@@ -399,6 +399,17 @@ def _score_anime_reel(spec: AnimeReelSpec, line_count: int) -> tuple[int, int, i
     return viral, min(100, surprise), min(100, curiosity)
 
 
+def render_voiceover_srt(spec: AnimeReelSpec) -> str:
+    """Render pure spoken lines into an ElevenLabs-ready SRT timing sheet."""
+    blocks = []
+    for idx, scene in enumerate(spec.scenes, start=1):
+        start_raw, end_raw = (scene.time.replace("s", "").split("-") + ["9.5"])[:2]
+        start_s = f"00:00:0{start_raw.strip().replace('.', ',')[:5]}00" if len(start_raw.strip()) <= 3 else f"00:00:0{start_raw.strip().replace('.', ',')}00"
+        end_s = f"00:00:0{end_raw.strip().replace('.', ',')[:5]}00" if len(end_raw.strip()) <= 3 else f"00:00:0{end_raw.strip().replace('.', ',')}00"
+        blocks.append(f"{idx}\n{start_s[:12]} --> {end_s[:12]}\n{scene.spoken_line}")
+    return "\n\n".join(blocks)
+
+
 def generate_anime_reel(
     provider: BaseLLMProvider,
     topic: str,
@@ -450,4 +461,5 @@ def generate_anime_reel(
         viral_score=viral_score,
         surprise_factor=surprise_factor,
         curiosity_score=curiosity_score,
+        voiceover_srt=render_voiceover_srt(spec),
     )

@@ -39,6 +39,7 @@ from absurd_engine.prompt_auditor import (
     audit_prompt_text,
 )
 from absurd_engine.schemas import (
+    AnimeReelABResponse,
     AnimeReelRequest,
     AnimeReelResult,
     AnimeReelSummary,
@@ -266,6 +267,29 @@ def create_app(settings: EngineSettings | None = None) -> FastAPI:
         if save_to_db:
             result = store.save_anime_reel(result)
         return result
+
+    @app.post("/anime-reels/ab-arena", response_model=AnimeReelABResponse)
+    async def api_anime_reel_ab_arena(req: AnimeReelRequest) -> AnimeReelABResponse:
+        ctx = store.recent_anime_reel_context(limit=10)
+        avoid_chars = list(ctx["avoid_characters"])
+        avoid_topics = list(ctx["avoid_topics"])
+        variants: list[AnimeReelResult] = []
+        for idx in range(3):
+            try:
+                res = generate_anime_reel(
+                    provider,
+                    req.topic,
+                    pov_line=req.pov_line,
+                    avoid_characters=avoid_chars,
+                    avoid_story_logic=ctx["avoid_story_logic"],
+                    avoid_topics=avoid_topics + [f"ab-{idx}"],
+                )
+            except LLMProviderError as exc:
+                raise HTTPException(status_code=502, detail=str(exc)) from exc
+            avoid_chars.extend([res.spec.character_a, res.spec.character_b])
+            variants.append(res)
+        winner_idx = max(range(3), key=lambda i: (variants[i].viral_score, variants[i].surprise_factor))
+        return AnimeReelABResponse(topic=req.topic, winner_index=winner_idx, variants=variants)
 
     @app.post("/event-reels/generate", response_model=EventReelResult)
     async def api_generate_event_reel(req: EventReelRequest) -> EventReelResult:

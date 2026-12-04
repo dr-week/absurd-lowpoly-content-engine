@@ -58,3 +58,20 @@ def test_viral_bank_and_random_anime_reel(tmp_path):
     assert r1.json()["topic"] != r2.json()["topic"]
     assert r1.json()["line_count"] < 80
     assert r2.json()["line_count"] < 80
+    assert "00:00:0" in r1.json()["voiceover_srt"]
+
+
+def test_ab_arena_returns_3_unique_variants_and_winner(tmp_path):
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "ab.db"))
+    client = TestClient(app)
+
+    res = client.post(
+        "/anime-reels/ab-arena",
+        json={"topic": "Sir Untracked Ad Spend guesses which post brought sales"},
+    )
+    assert res.status_code == 200
+    data = res.json()
+    assert len(data["variants"]) == 3
+    assert 0 <= data["winner_index"] < 3
+    chars = {v["spec"]["character_a"] for v in data["variants"]}
+    assert len(chars) == 3

@@ -349,6 +349,13 @@ class AnimeReelResult(BaseModel):
     viral_score: int = 0
     surprise_factor: int = 0
     curiosity_score: int = 0
+    voiceover_srt: str = ""
+
+
+class AnimeReelABResponse(BaseModel):
+    topic: str
+    winner_index: int
+    variants: list[AnimeReelResult] = Field(..., min_length=3, max_length=3)
 
 
 class AnimeReelSummary(BaseModel):
