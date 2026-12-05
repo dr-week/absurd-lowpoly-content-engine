@@ -63,7 +63,7 @@ flowchart LR
 
 ```bash
 # 1. Frontend Web App (http://localhost:5173)
-npm --prefix web install && npm --prefix web run dev
+pnpm --dir web install && pnpm --dir web dev
 
 # 2. FastAPI Backend (http://localhost:8000)
 uv run uvicorn absurd_engine.api:app --reload --port 8000
@@ -73,5 +73,5 @@ uv run python -m absurd_engine.mcp_server   # or: absurd-mcp
 
 # 4. Run All Tests & Production Build
 uv run --with pytest --with pytest-asyncio pytest -q
-npm --prefix web run build && npm --prefix web test
+pnpm --dir web build && pnpm --dir web test
 ```
