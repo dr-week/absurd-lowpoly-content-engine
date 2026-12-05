@@ -14,22 +14,13 @@ export function renderAppShell(params: {
   const { config, activeTab, drawerOpen, savedCount, surfaceHtml } = params;
   const isLiveAi = config.sourceMode === 'gemini' || config.sourceMode === 'groq' || config.sourceMode === 'openrouter';
 
-  const tabLabels: Record<ActiveTab, string> = {
-    chat: 'AI Chat',
-    studio: 'Script Lab',
-    stage: 'Stage',
-    saved: 'Saved',
-    analytics: 'Analytics',
-    logs: 'Logs',
-  };
-
   return `
     <div class="app-shell">
       <header class="ambient-header zuari-surface-frosted">
         <div class="ambient-header__inner">
           <div class="ambient-header__brand">
             <div class="brand-mark">${Glyphs.layers(16)}</div>
-            <h1>Absurd Studio · ${tabLabels[activeTab]}</h1>
+            <h1>Absurd</h1>
           </div>
           <div class="ambient-header__metrics">
             ${renderProfileAvatarHtml()}

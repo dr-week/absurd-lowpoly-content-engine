@@ -12,7 +12,7 @@ const TAB_SUGGESTIONS = [
 
 function findTabSuggestion(draft: string): string {
   const q = draft.trim().toLowerCase();
-  if (!q) return '';
+  if (!q) return TAB_SUGGESTIONS[0];
   return (
     TAB_SUGGESTIONS.find((s) => s.toLowerCase().startsWith(q) && s.toLowerCase() !== q) ??
     TAB_SUGGESTIONS.find((s) => s.toLowerCase().includes(q) && s.toLowerCase() !== q) ??
@@ -29,9 +29,7 @@ export function renderChatComposer(params: {
   const dock = Object.assign(document.createElement('form'), { className: 'chat-composer-dock' });
 
   const input = Object.assign(document.createElement('textarea'), {
-    placeholder: params.activeTopic
-      ? `Ask about "${params.activeTopic.title}"...`
-      : 'Type any keyword + duration (e.g. chai stall 15s)...',
+    placeholder: params.activeTopic ? params.activeTopic.title : 'Keyword + time (Tab to suggest)...',
     value: params.initialDraft ?? '',
   });
 

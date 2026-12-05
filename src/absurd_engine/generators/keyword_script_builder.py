@@ -57,12 +57,7 @@ def generate_keyword_script(
     keyword, target_sec = parse_keyword_and_duration(req.query, req.duration_seconds)
     target_total_words = max(8, round(target_sec * WORDS_PER_SECOND))
     beat_count = 4
-    part_titles = [
-        "Part 1 — Hook",
-        "Part 2 — Setup",
-        "Part 3 — Escalation",
-        "Part 4 — Payoff",
-    ]
+    part_titles = ["Part 1", "Part 2", "Part 3", "Part 4"]
 
     if isinstance(provider, MockLLMProvider):
         templates = [

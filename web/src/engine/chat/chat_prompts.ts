@@ -98,7 +98,7 @@ export function buildOfflineCowriterReply(prompt: string, activeTopic?: ScoredTo
     const cleanKw = subject.replace(timeMatch[0], '').trim() || 'everyday chaos';
     const targetWords = Math.max(8, Math.round(sec * 2.3));
     const perPart = Math.max(4, Math.round(targetWords / 4));
-    const partTitles = ['Part 1 — Hook', 'Part 2 — Setup', 'Part 3 — Escalation', 'Part 4 — Payoff'];
+    const partTitles = ['Part 1', 'Part 2', 'Part 3', 'Part 4'];
     const baseLines = [
       `Wait—why does ${cleanKw} always turn into an emergency right when it matters?`,
       `At first ${cleanKw} looks simple, until someone adds one absurd rule nobody approved.`,

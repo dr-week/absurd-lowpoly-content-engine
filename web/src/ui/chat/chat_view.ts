@@ -67,7 +67,7 @@ export function renderChatView(opts: {
   });
   drawerToggleBtn.innerHTML = uiGlyphs.sliders();
   drawerToggleBtn.addEventListener('click', () => wrap.classList.toggle('is-sidebar-open'));
-  titleBox.innerHTML = `${uiGlyphs.chat()}<span>${chatStore.activeThread?.title ?? "AI Comedy Writers' Room"}</span>`;
+  titleBox.innerHTML = `${uiGlyphs.chat()}<span>${chatStore.activeThread?.title ?? 'Chat'}</span>`;
   titleBox.prepend(drawerToggleBtn);
 
   const shortcuts = Object.assign(document.createElement('div'), { className: 'chat-topbar__shortcuts' });

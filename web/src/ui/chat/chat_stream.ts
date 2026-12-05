@@ -18,17 +18,9 @@ export function renderChatStream(params: {
   if (!params.messages.length) {
     const welcome = Object.assign(document.createElement('div'), { className: 'chat-welcome' });
     welcome.append(
-      Object.assign(document.createElement('h2'), { textContent: 'Type any keyword + duration' }),
-      Object.assign(document.createElement('p'), { textContent: 'Every script splits into 4 copyable parts scaled to your exact time.' }),
+      Object.assign(document.createElement('h2'), { textContent: 'New Script' }),
+      Object.assign(document.createElement('p'), { textContent: 'Type any keyword + time, or press Tab to autocomplete.' }),
     );
-    const pills = Object.assign(document.createElement('div'), { style: 'display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px;' });
-    for (const sample of ['chai stall 15s', 'freelancer invoice 45s', 'gym trainer 30s']) {
-      const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'pill', textContent: sample });
-      btn.style.cursor = 'pointer';
-      btn.addEventListener('click', () => params.onSendStarter(sample));
-      pills.appendChild(btn);
-    }
-    welcome.appendChild(pills);
     stream.appendChild(welcome);
     return stream;
   }
