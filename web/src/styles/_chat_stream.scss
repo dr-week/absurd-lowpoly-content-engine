@@ -101,6 +101,15 @@
     strong { font-size: 12px; font-weight: 700; }
   }
 
+  &__extra {
+    display: inline-flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+  &:hover &__extra,
+  &:focus-within &__extra { opacity: 1; }
+
   &__code {
     margin: 0;
     padding: 10px 12px;
@@ -109,6 +118,28 @@
     line-height: 1.5;
     white-space: pre-wrap;
     word-break: break-word;
+  }
+}
+
+.chat-export-menu {
+  position: relative;
+  display: inline-block;
+  summary { list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  &__list {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px;
+    border-radius: var(--nova-radius-md);
+    background: var(--nova-color-surface-elevated);
+    border: 1px solid var(--nova-color-border-strong);
+    box-shadow: var(--zuari-elevation-float);
+    z-index: 20;
+    min-width: 136px;
   }
 }
 

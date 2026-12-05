@@ -1,4 +1,3 @@
-import { CHAT_STARTERS } from '../../engine/chat/chat_prompts.ts';
 import type { ChatMessage } from '../../engine/storage/storage_types.ts';
 import { uiGlyphs } from '../glyphs.ts';
 import { extractSubjectLine } from './chat_state.ts';
@@ -19,17 +18,17 @@ export function renderChatStream(params: {
   if (!params.messages.length) {
     const welcome = Object.assign(document.createElement('div'), { className: 'chat-welcome' });
     welcome.append(
-      Object.assign(document.createElement('h2'), { textContent: 'Brainstorm, Punch Up & Script in Real Time' }),
-      Object.assign(document.createElement('p'), { textContent: 'Co-write deadpan premises, Hinglish 5-beat reels, and A/B hooks—then send any reply straight to Prompt Studio or the Rehearsal Stage in one click.' }),
+      Object.assign(document.createElement('h2'), { textContent: 'Type any keyword + duration' }),
+      Object.assign(document.createElement('p'), { textContent: 'Every script splits into 4 copyable parts scaled to your exact time.' }),
     );
-    const grid = Object.assign(document.createElement('div'), { className: 'chat-starter-grid' });
-    for (const st of CHAT_STARTERS) {
-      const card = Object.assign(document.createElement('button'), { type: 'button', className: 'chat-starter-card' });
-      card.append(Object.assign(document.createElement('strong'), { textContent: st.title }), Object.assign(document.createElement('span'), { textContent: st.sub }));
-      card.addEventListener('click', () => params.onSendStarter(st.prompt));
-      grid.appendChild(card);
+    const pills = Object.assign(document.createElement('div'), { style: 'display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px;' });
+    for (const sample of ['chai stall 15s', 'freelancer invoice 45s', 'gym trainer 30s']) {
+      const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'pill', textContent: sample });
+      btn.style.cursor = 'pointer';
+      btn.addEventListener('click', () => params.onSendStarter(sample));
+      pills.appendChild(btn);
     }
-    welcome.appendChild(grid);
+    welcome.appendChild(pills);
     stream.appendChild(welcome);
     return stream;
   }
@@ -118,7 +117,9 @@ export function renderChatStream(params: {
           params.onToast(`Punched up ${title}`);
         });
 
-        btnGroup.append(editPartBtn, regenPartBtn, copyPartBtn);
+        const extraGroup = Object.assign(document.createElement('span'), { className: 'chat-part-card__extra' });
+        extraGroup.append(editPartBtn, regenPartBtn);
+        btnGroup.append(extraGroup, copyPartBtn);
         head.append(titleEl, btnGroup);
         card.append(head, pre);
         bubble.appendChild(card);
@@ -219,19 +220,25 @@ export function renderChatStream(params: {
         params.onToast('Exported ElevenLabs .srt');
       });
 
-      const regenBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'pill', textContent: 'Regenerate' });
+      const regenBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'pill', textContent: 'Regen' });
       regenBtn.style.cursor = 'pointer';
       regenBtn.insertAdjacentHTML('afterbegin', uiGlyphs.reset());
       regenBtn.addEventListener('click', () => params.onRegenerate?.());
+
+      const moreMenu = Object.assign(document.createElement('details'), { className: 'chat-export-menu' });
+      const moreSummary = Object.assign(document.createElement('summary'), { className: 'pill', textContent: 'More ▾' });
+      const moreList = Object.assign(document.createElement('div'), { className: 'chat-export-menu__list' });
+      moreList.append(studioBtn, exportBtn, exportSrtBtn);
+      moreMenu.append(moreSummary, moreList);
 
       const linesCount = msg.content.split('\n').length;
       const hasQuestion = msg.content.includes('?');
       const viralPct = Math.min(99, 74 + (hasQuestion ? 14 : 0) + (linesCount < 80 ? 9 : 0));
       const scorePill = Object.assign(document.createElement('span'), {
         className: 'pill pill--positive',
-        textContent: `Viral ${viralPct}% · ${linesCount}L`,
+        textContent: `Viral ${viralPct}%`,
       });
-      actions.append(scorePill, stageBtn, studioBtn, copyBtn, exportBtn, exportSrtBtn, regenBtn);
+      actions.append(scorePill, copyBtn, stageBtn, regenBtn, moreMenu);
       item.appendChild(actions);
     }
     stream.appendChild(item);

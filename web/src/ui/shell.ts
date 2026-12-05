@@ -43,11 +43,8 @@ export function renderAppShell(params: {
 
       <nav class="dock-plane zuari-surface-liquid" aria-label="Navigation">
         <button type="button" class="dock-btn ${activeTab === 'chat' ? 'is-active' : ''}" data-action="tab" data-tab="chat" title="AI Chat Writers' Room">${Glyphs.messageSquare(16)}<span>Chat</span></button>
-        <button type="button" class="dock-btn ${activeTab === 'studio' ? 'is-active' : ''}" data-action="tab" data-tab="studio" title="Prompt Studio">${Glyphs.sparkle(16)}<span>Studio</span></button>
         <button type="button" class="dock-btn ${activeTab === 'stage' ? 'is-active' : ''}" data-action="tab" data-tab="stage" title="Teleprompter & Safe-Zone Stage">${Glyphs.stage(16)}<span>Stage</span></button>
         <button type="button" class="dock-btn ${activeTab === 'saved' ? 'is-active' : ''}" data-action="tab" data-tab="saved" title="Saved">${Glyphs.bookmark(16)}<span>Saved${savedCount > 0 ? ` · ${savedCount}` : ''}</span></button>
-        <button type="button" class="dock-btn ${activeTab === 'analytics' ? 'is-active' : ''}" data-action="tab" data-tab="analytics" title="Viral">${Glyphs.barChart(16)}<span>Viral</span></button>
-        <button type="button" class="dock-btn ${activeTab === 'logs' ? 'is-active' : ''}" data-action="tab" data-tab="logs" title="Logs">${Glyphs.fileText(16)}<span>Logs</span></button>
       </nav>
 
       <div class="drawer-backdrop ${drawerOpen ? 'is-open' : ''}" id="drawer-backdrop">
@@ -55,6 +52,15 @@ export function renderAppShell(params: {
           <div class="section-header">
             <div class="section-header__title-group"><span class="section-header__step">Config</span><h2>Settings</h2></div>
             <button type="button" class="btn btn--icon" data-action="close-drawer" aria-label="Close">${Glyphs.close(16)}</button>
+          </div>
+
+          <div class="field-group">
+            <label>Tools &amp; Views</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="pill ${activeTab === 'studio' ? 'pill--accent' : ''}" data-action="tab" data-tab="studio">Studio</button>
+              <button type="button" class="pill ${activeTab === 'analytics' ? 'pill--accent' : ''}" data-action="tab" data-tab="analytics">Viral Stats</button>
+              <button type="button" class="pill ${activeTab === 'logs' ? 'pill--accent' : ''}" data-action="tab" data-tab="logs">Logs</button>
+            </div>
           </div>
 
           <div class="field-group">
