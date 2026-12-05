@@ -3,8 +3,8 @@
 .chat-workspace {
   display: grid;
   grid-template-columns: 264px minmax(0, 1fr);
-  min-height: 520px;
-  height: calc(100dvh - 182px);
+  min-height: 480px;
+  height: calc(100dvh - 156px);
   overflow: hidden;
   padding: 0;
 }
