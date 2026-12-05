@@ -75,7 +75,21 @@
     white-space: pre-wrap;
     word-break: break-word;
   }
-  &__actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    .pill {
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 0 10px;
+      line-height: 1;
+    }
+  }
 }
 
 .chat-msg__parts {
@@ -168,17 +182,19 @@
 
 .chat-composer-row {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 8px;
 
   textarea {
     flex: 1 1 auto;
     min-width: 0;
     width: 100%;
-    min-height: 44px;
+    height: 42px;
+    min-height: 42px;
     max-height: 120px;
     resize: vertical;
     padding: 10px 13px;
+    line-height: 20px;
     border-radius: var(--nova-radius-md);
     border: 1px solid var(--nova-color-border-strong);
     background: var(--nova-color-surface-elevated);
@@ -191,6 +207,18 @@
 
   .btn {
     flex-shrink: 0;
+    height: 42px;
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 15px;
+  }
+
+  .btn--icon {
+    width: 42px;
+    padding: 0;
   }
 }
 
