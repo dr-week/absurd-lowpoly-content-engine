@@ -23,4 +23,6 @@ def test_keyword_script_scales_with_random_keywords_and_timeframes(tmp_path):
         data = res.json()
         assert data["target_duration_seconds"] == expected_sec
         assert abs(data["estimated_duration_seconds"] - expected_sec) <= 1.5
-        assert len(data["beats"]) >= 3
+        assert len(data["beats"]) == 4
+        for p in ("Part 1", "Part 2", "Part 3", "Part 4"):
+            assert p in data["full_script"]

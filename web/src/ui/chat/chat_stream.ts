@@ -34,7 +34,40 @@ export function renderChatStream(params: {
 
   for (const msg of params.messages) {
     const item = Object.assign(document.createElement('div'), { className: `chat-msg is-${msg.role}` });
-    item.appendChild(Object.assign(document.createElement('div'), { className: 'chat-msg__bubble', textContent: msg.content }));
+    const partMatches = msg.role === 'assistant'
+      ? [...msg.content.matchAll(/(?:^|\n)####\s+([^\n]+)\n```[^\n]*\n([\s\S]*?)```/g)]
+      : [];
+
+    if (partMatches.length >= 2) {
+      const bubble = Object.assign(document.createElement('div'), { className: 'chat-msg__bubble chat-msg__parts' });
+      for (const m of partMatches) {
+        const title = m[1].trim();
+        const codeText = m[2].trim();
+        const card = Object.assign(document.createElement('div'), { className: 'chat-part-card' });
+        const head = Object.assign(document.createElement('div'), { className: 'chat-part-card__head' });
+        const titleEl = Object.assign(document.createElement('strong'), { textContent: title });
+        const copyPartBtn = Object.assign(document.createElement('button'), {
+          type: 'button',
+          className: 'pill',
+          title: `Copy ${title}`,
+          textContent: 'Copy',
+        });
+        copyPartBtn.style.cursor = 'pointer';
+        copyPartBtn.insertAdjacentHTML('afterbegin', uiGlyphs.copy());
+        copyPartBtn.addEventListener('click', () => {
+          void navigator.clipboard?.writeText(codeText);
+          params.onToast(`Copied ${title}`);
+        });
+        head.append(titleEl, copyPartBtn);
+        const pre = Object.assign(document.createElement('pre'), { className: 'chat-part-card__code' });
+        pre.appendChild(Object.assign(document.createElement('code'), { textContent: codeText }));
+        card.append(head, pre);
+        bubble.appendChild(card);
+      }
+      item.appendChild(bubble);
+    } else {
+      item.appendChild(Object.assign(document.createElement('div'), { className: 'chat-msg__bubble', textContent: msg.content }));
+    }
     if (msg.role === 'assistant') {
       const actions = Object.assign(document.createElement('div'), { className: 'chat-msg__actions' });
       const stageBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'pill pill--accent', textContent: 'Open in Stage' });

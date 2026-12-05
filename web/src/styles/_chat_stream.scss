@@ -78,6 +78,40 @@
   &__actions { display: flex; flex-wrap: wrap; gap: 6px; }
 }
 
+.chat-msg__parts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  white-space: normal;
+}
+
+.chat-part-card {
+  border: 1px solid var(--nova-color-border);
+  border-radius: var(--nova-radius-md);
+  background: var(--nova-color-subpanel);
+  overflow: hidden;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 11px;
+    border-bottom: 1px solid var(--nova-color-border);
+    strong { font-size: 12px; font-weight: 700; }
+  }
+
+  &__code {
+    margin: 0;
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+}
+
 .chat-composer-dock {
   padding: 12px 20px 16px;
   border-top: 1px solid var(--nova-color-border);

@@ -22,9 +22,10 @@ export function buildChatSystemPrompt(activeTopic?: ScoredTopic): string {
     : 'No active studio topic selected yet.';
   return [
     'You are the Head Comedy Writer inside Absurd Studio (1998 PS1 low-poly deadpan Indian & global parody shorts, plus <10s 9:16 anime-meets-reality YAML reels).',
-    'Write sharp, deadpan, visual-first comedy pitches, 20-second 5-Beat Reels scripts ([DEADPAN], [PAUSE:0.6s], [WHISPER], [CAMERA:zoom-in], [BEAT]), <10s <80-line YAML reel prompts (1 character per frame, zero numbers, no sparks/fire/neon), Hinglish dialogue passes, and A/B viral hooks.',
+    'Write sharp, deadpan, visual-first comedy pitches, 20-second 5-Beat Reels scripts, <10s <80-line YAML reel prompts, Hinglish dialogue passes, and A/B viral hooks.',
+    'When asked for a script from a keyword or duration, always split it into 4 clearly titled code blocks: #### Part 1 — Hook, #### Part 2 — Setup, #### Part 3 — Escalation, and #### Part 4 — Payoff, each followed by a ```text code block sized to ~2.3 words per second.',
     'Use phonetic parody names when referencing figures (Elone Maask, Doland Trumpe, Moodi-G, Zuckerburge, Ambaani, Giga-Chaad, Salmaan Bhoi, Koohli).',
-    'STRICT RULES: Zero emojis. Keep responses concise and structured with clean numbered beats.',
+    'STRICT RULES: Zero emojis. Keep responses concise and structured.',
     ctx,
   ].join(' ');
 }
@@ -93,18 +94,26 @@ export function buildOfflineCowriterReply(prompt: string, activeTopic?: ScoredTo
 
   const timeMatch = prompt.match(/\b(\d{1,3})\s*(?:s|sec|secs|second|seconds)\b/i);
   if (timeMatch && !lower.includes('anime reel') && !lower.includes('yaml')) {
-    const sec = Math.max(3, Math.min(180, parseInt(timeMatch[1], 10)));
+    const sec = Math.max(4, Math.min(180, parseInt(timeMatch[1], 10)));
     const cleanKw = subject.replace(timeMatch[0], '').trim() || 'everyday chaos';
-    const targetWords = Math.max(7, Math.round(sec * 2.3));
-    const beatCount = sec <= 12 ? 3 : sec <= 25 ? 4 : 5;
-    const perBeat = Math.max(4, Math.round(targetWords / beatCount));
-    const lines = Array.from({ length: beatCount }, (_, idx) => {
-      const start = ((sec / beatCount) * idx).toFixed(1);
-      const end = ((sec / beatCount) * (idx + 1)).toFixed(1);
-      const base = `Beat ${idx + 1} on ${cleanKw} keeps the tension rising until we ask why this keeps happening`.split(' ');
-      return `[${start}s-${end}s] ${base.slice(0, perBeat).join(' ')}.`;
+    const targetWords = Math.max(8, Math.round(sec * 2.3));
+    const perPart = Math.max(3, Math.round(targetWords / 4));
+    const partTitles = ['Part 1 — Hook', 'Part 2 — Setup', 'Part 3 — Escalation', 'Part 4 — Payoff'];
+    const templates = [
+      `Wait—why does ${cleanKw} always turn into a full emergency right in front of us?`,
+      `At first ${cleanKw} looks harmless, then someone adds one absurd rule nobody asked for.`,
+      `Now everyone is staring at ${cleanKw} like it controls the entire building today.`,
+      `Wait—was the real fix for ${cleanKw} sitting right on the desk this whole time?`,
+    ];
+    const blocks = partTitles.map((title, idx) => {
+      const start = ((sec / 4) * idx).toFixed(1);
+      const end = ((sec / 4) * (idx + 1)).toFixed(1);
+      const words = templates[idx].split(' ');
+      while (words.length < perPart) words.push(...templates[idx].split(' '));
+      const line = words.slice(0, perPart).join(' ').replace(/[.,;:]+$/, '') + (idx === 0 || idx === 3 ? '?' : '.');
+      return `#### ${title} (${start}s–${end}s)\n\`\`\`text\n${line}\n\`\`\``;
     });
-    return `${cleanKw} (${sec}s · ~${targetWords}w)\n\n${lines.join('\n\n')}`;
+    return `${cleanKw} (${sec}s · ~${targetWords}w)\n\n${blocks.join('\n\n')}`;
   }
 
   const compiled = compileScript({

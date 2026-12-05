@@ -52,17 +52,21 @@ def generate_keyword_script(
 ) -> KeywordScriptResult:
     """Generate a spoken script from any keyword scaled to the requested duration."""
     keyword, target_sec = parse_keyword_and_duration(req.query, req.duration_seconds)
-    target_total_words = max(7, round(target_sec * WORDS_PER_SECOND))
-    beat_count = 3 if target_sec <= 12 else (4 if target_sec <= 25 else (5 if target_sec <= 45 else 6))
+    target_total_words = max(8, round(target_sec * WORDS_PER_SECOND))
+    beat_count = 4
+    part_titles = [
+        "Part 1 — Hook",
+        "Part 2 — Setup",
+        "Part 3 — Escalation",
+        "Part 4 — Payoff",
+    ]
 
     if isinstance(provider, MockLLMProvider):
         templates = [
             f"Wait—why does {keyword} always turn into a full emergency?",
-            f"At first {keyword} looks simple, then someone adds one tiny rule.",
+            f"At first {keyword} looks simple, then someone adds one absurd rule.",
             f"Now everyone is staring at {keyword} like it controls the whole building.",
-            f"Meanwhile the actual fix for {keyword} was sitting right on the desk.",
-            f"Nobody wants to admit {keyword} only broke because we overcomplicated it.",
-            f"So next time {keyword} shows up, ask one question before panicking.",
+            f"Wait—was the real fix for {keyword} sitting right in front of us?",
         ]
         base_per_beat = target_total_words // beat_count
         remainder = target_total_words % beat_count
@@ -71,7 +75,7 @@ def generate_keyword_script(
         step = target_sec / beat_count
         for i in range(beat_count):
             w_target = base_per_beat + (1 if i < remainder else 0)
-            line = _pad_or_trim_words(templates[i % len(templates)], w_target)
+            line = _pad_or_trim_words(templates[i], w_target)
             end_t = min(float(target_sec), round(cursor + step, 1))
             beats.append(
                 KeywordScriptBeat(
@@ -83,13 +87,17 @@ def generate_keyword_script(
             )
             cursor = end_t
         total_words = sum(b.word_count for b in beats)
+        blocks = [
+            f"#### {part_titles[i]} ({b.time_window})\n```text\n{b.spoken_line}\n```"
+            for i, b in enumerate(beats)
+        ]
         return KeywordScriptResult(
             keyword=keyword,
             target_duration_seconds=target_sec,
             estimated_duration_seconds=round(total_words / WORDS_PER_SECOND, 1),
             total_words=total_words,
             beats=beats,
-            full_script="\n".join(f"[{b.time_window}] {b.spoken_line}" for b in beats),
+            full_script="\n\n".join(blocks),
         )
 
     return provider.generate_structured(
