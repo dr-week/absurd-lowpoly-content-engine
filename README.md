@@ -41,43 +41,37 @@ flowchart LR
 
 ## Quantified Engineering Metrics
 
-- **0ms Local Compile Latency:** Deterministic 5-beat script compilation (`hook → setup → escalation → climax → loop`) runs synchronously in-browser.
-- **Sub-80 LOC Split YAML Reels:** `<10s` 9:16 Anime-Meets-Reality prompts (`46` lines avg) split cleanly into `script_parts:` and `visual_parts:` with procedural character variation (`15/15` unique pairs verified), zero numeric digits, and `97%` Viral / `96%` Surprise / `98%` Curiosity scores.
-- **Automated Test Coverage:** `30` backend `pytest` tests (including adversarial/XSS/concurrency hardening) and `26` frontend `vitest` tests (`8` suites), plus `tsc --noEmit && vite build`.
-- **Lean Production Bundle:** Core CSS (`~8.7 kB` gzip) and core engine JS (`~5.0 kB` gzip) with route-level code splitting for Stage (`~4.4 kB` gzip) and Chat (`~7.3 kB` gzip).
+- **0ms Local Compile Latency:** Deterministic script & YAML generation runs synchronously in-browser, with optional FastAPI (`/scripts/from-keyword`), Chrome Gemini Nano (`LanguageModel`), and BYOK (`Gemini`, `Groq`, `OpenRouter`).
+- **Structured Design-Language Prompts:** Outputs `9:16 (1080x1920)` YAML prompts with `design_language`, `colors`, `viral_mechanics` (`97%` Viral / `96%` Surprise / `98%` Curiosity), randomized `character_a` / `character_b`, `scenes` (`action`, `camera`, `transition`, `spoken`), and `sfx` — or splits into 4 titled copyable cards when asked (`split in 4 parts`).
+- **Automated Test Coverage:** `37` backend `pytest` tests and `27` frontend `vitest` tests (`8` suites), plus `tsc --noEmit && vite build` (`127` modules) and sub-5ms `mcp_fast_smoke_test`.
 
 ---
 
-## Backend API Endpoints
+## Backend API & 23-Tool MCP Server
 
-- `POST /anime-reels/generate` & `POST /anime-reels/random` — `<10s` 9:16 split YAML prompts with SQLite anti-repetition context (`GET /anime-reels`, `GET /anime-reels/{id}`).
-- `POST /event-reels/generate` — `<10s` wide+drone commercial/job-drive YAML prompts (`ZERO close-ups`, `ZERO numbers`).
-- `POST /retention-scripts/generate` — 5-part behavioral retention scripts (`Curiosity Hook` → `Cognitive Disruption` → `Why/What Escalation` → `Loop Closure` → `Comment Trigger`).
-- `POST /posters/generate` & `POST /posters/storyboard` — Flat front-facing 9:16 invitations & 4-frame story carousels.
-- `POST /audit/prompt` — Continuity & wardrobe-conflict auditor (ported from `Prompting-Buddha`).
-- `GET /viral-bank` — Curated Viral Hook+Joke+Meme bank, Client Education pillars, Danger.Labs growth playbook, Motion Graphics taxonomy, and 9:16 Design Presets.
-- `POST /stealth-sales/reply` & `POST /stealth-sales/social-diagnose` — Zero-slash WhatsApp stealth sales & calibrated social replies.
-- `POST /ad-buying/evaluate` — Bounded `±15%` ad-buying guardrail, creative fatigue detector, and circuit breaker.
+- `POST /scripts/from-keyword` — Any-keyword + custom-duration (`2.3 w/s`) structured YAML prompt or 4-part split script.
+- `POST /anime-reels/generate`, `/anime-reels/random` & `/anime-reels/ab-arena` — `<10s` 9:16 split YAML prompts, 3-variant A/B Hook Arena, SQLite anti-repetition, Winners Memory (`/metrics`, `/winners`), and `/bundle` export.
+- `POST /event-reels/generate`, `/retention-scripts/generate`, `/posters/generate`, `/posters/storyboard` — Commercial event reels, 5-part retention scripts, and 9:16 posters.
+- `POST /audit/prompt`, `GET /viral-bank`, `POST /stealth-sales/*`, `POST /ad-buying/evaluate` — Continuity auditor, Danger.Labs bank, stealth sales, and bounded `±15%` ad-buying guardrails.
+- `POST /mcp` & `absurd-mcp` (`stdio`) + `/ui/*` — 23-tool MCP server ([`mcp_config.example.json`](mcp_config.example.json)) controlling all generators, `UIController` buttons, `ui_batch_actions`, and `mcp_fast_smoke_test`.
 
-See [docs/SYSTEM_EVAL_AND_API.md](docs/SYSTEM_EVAL_AND_API.md) for full evaluation metrics and architecture details.
+**Docs:** [System Eval & API](docs/SYSTEM_EVAL_AND_API.md) · [Free APIs & Integration Plan](docs/FREE_APIS_AND_INTEGRATION_PLAN.md) · [Chatbot Stress Test](docs/CHATBOT_STRESS_TEST.md)
 
 ---
 
-## Quick-Start Local Dev
+## How to Execute
 
 ```bash
-# Install frontend dependencies
-npm --prefix web install
+# 1. Frontend Web App (http://localhost:5173)
+npm --prefix web install && npm --prefix web run dev
 
-# Start Vite dev server
-npm --prefix web run dev
+# 2. FastAPI Backend (http://localhost:8000)
+uv run uvicorn absurd_engine.api:app --reload --port 8000
 
-# Run TypeScript check + production build
-npm --prefix web run build
+# 3. MCP Server (stdio for Cursor / Claude Desktop / CLI agents)
+uv run python -m absurd_engine.mcp_server   # or: absurd-mcp
 
-# Run Vitest unit tests
-npm --prefix web test
-
-# Run backend FastAPI test suite
-uv run --with pytest --with pytest-asyncio pytest
+# 4. Run All Tests & Production Build
+uv run --with pytest --with pytest-asyncio pytest -q
+npm --prefix web run build && npm --prefix web test
 ```
