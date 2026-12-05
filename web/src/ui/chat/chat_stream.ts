@@ -8,6 +8,7 @@ export function renderChatStream(params: {
   busy: boolean;
   onSendStarter: (prompt: string) => void;
   onRegenerate?: () => void;
+  onEditPrompt?: (prompt: string) => void;
   onSendToStudio: (ideaText: string) => void;
   onOpenInStage: (scriptTopic: string) => void;
   onToast: (msg: string) => void;
@@ -37,6 +38,9 @@ export function renderChatStream(params: {
     const partMatches = msg.role === 'assistant'
       ? [...msg.content.matchAll(/(?:^|\n)####\s+([^\n]+)\n```[^\n]*\n([\s\S]*?)```/g)]
       : [];
+    const codeMatches = msg.role === 'assistant' && partMatches.length < 2
+      ? [...msg.content.matchAll(/```([^\n`]*)\n([\s\S]*?)```/g)]
+      : [];
 
     if (partMatches.length >= 2) {
       const bubble = Object.assign(document.createElement('div'), { className: 'chat-msg__bubble chat-msg__parts' });
@@ -65,9 +69,49 @@ export function renderChatStream(params: {
         bubble.appendChild(card);
       }
       item.appendChild(bubble);
+    } else if (codeMatches.length >= 1) {
+      const bubble = Object.assign(document.createElement('div'), { className: 'chat-msg__bubble chat-msg__parts' });
+      const prose = msg.content.replace(/```[^\n`]*\n[\s\S]*?```/g, '').trim();
+      if (prose) {
+        bubble.appendChild(Object.assign(document.createElement('div'), { textContent: prose }));
+      }
+      codeMatches.forEach((m, idx) => {
+        const lang = (m[1] || 'text').trim() || 'text';
+        const codeText = m[2].trim();
+        const card = Object.assign(document.createElement('div'), { className: 'chat-part-card' });
+        const head = Object.assign(document.createElement('div'), { className: 'chat-part-card__head' });
+        head.appendChild(Object.assign(document.createElement('strong'), { textContent: `${lang.toUpperCase()} · Block ${idx + 1}` }));
+        const copyBlockBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'pill', textContent: 'Copy' });
+        copyBlockBtn.style.cursor = 'pointer';
+        copyBlockBtn.insertAdjacentHTML('afterbegin', uiGlyphs.copy());
+        copyBlockBtn.addEventListener('click', () => {
+          void navigator.clipboard?.writeText(codeText);
+          params.onToast(`Copied ${lang} block`);
+        });
+        head.appendChild(copyBlockBtn);
+        const pre = Object.assign(document.createElement('pre'), { className: 'chat-part-card__code' });
+        pre.appendChild(Object.assign(document.createElement('code'), { textContent: codeText }));
+        card.append(head, pre);
+        bubble.appendChild(card);
+      });
+      item.appendChild(bubble);
     } else {
       item.appendChild(Object.assign(document.createElement('div'), { className: 'chat-msg__bubble', textContent: msg.content }));
     }
+
+    if (msg.role === 'user') {
+      const uActions = Object.assign(document.createElement('div'), { className: 'chat-msg__actions' });
+      const editBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'pill', textContent: 'Edit' });
+      editBtn.style.cursor = 'pointer';
+      editBtn.addEventListener('click', () => params.onEditPrompt?.(msg.content));
+      const uCopyBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'pill', textContent: 'Copy' });
+      uCopyBtn.style.cursor = 'pointer';
+      uCopyBtn.insertAdjacentHTML('afterbegin', uiGlyphs.copy());
+      uCopyBtn.addEventListener('click', () => { void navigator.clipboard?.writeText(msg.content); params.onToast('Copied prompt'); });
+      uActions.append(editBtn, uCopyBtn);
+      item.appendChild(uActions);
+    }
+
     if (msg.role === 'assistant') {
       const actions = Object.assign(document.createElement('div'), { className: 'chat-msg__actions' });
       const stageBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'pill pill--accent', textContent: 'Open in Stage' });
@@ -85,6 +129,19 @@ export function renderChatStream(params: {
       copyBtn.insertAdjacentHTML('afterbegin', uiGlyphs.copy());
       copyBtn.addEventListener('click', () => { void navigator.clipboard?.writeText(msg.content); params.onToast('Copied reply'); });
 
+      const exportBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'pill', textContent: 'Export .txt' });
+      exportBtn.style.cursor = 'pointer';
+      exportBtn.addEventListener('click', () => {
+        const blob = new Blob([msg.content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `absurd-script-${Date.now()}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+        params.onToast('Exported script .txt');
+      });
+
       const regenBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'pill', textContent: 'Regenerate' });
       regenBtn.style.cursor = 'pointer';
       regenBtn.insertAdjacentHTML('afterbegin', uiGlyphs.reset());
@@ -97,7 +154,7 @@ export function renderChatStream(params: {
         className: 'pill pill--positive',
         textContent: `Viral ${viralPct}% · ${linesCount}L`,
       });
-      actions.append(scorePill, stageBtn, studioBtn, copyBtn, regenBtn);
+      actions.append(scorePill, stageBtn, studioBtn, copyBtn, exportBtn, regenBtn);
       item.appendChild(actions);
     }
     stream.appendChild(item);

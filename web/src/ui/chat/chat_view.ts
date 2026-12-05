@@ -7,6 +7,8 @@ import { renderChatStream } from './chat_stream.ts';
 
 export const seedChatPrompt = (txt: string): void => chatStore.seedPrompt(txt);
 
+let threadSearchQuery = '';
+
 export function renderChatView(opts: {
   config: EngineConfig;
   activeTopic?: ScoredTopic;
@@ -31,6 +33,16 @@ export function renderChatView(opts: {
   const sidebar = renderChatSidebar({
     threads: chatStore.threads,
     activeThreadId: chatStore.activeThread?.id ?? null,
+    searchQuery: threadSearchQuery,
+    onSearchChange: (q) => {
+      threadSearchQuery = q;
+      rerender();
+      const input = document.getElementById('chat-thread-search') as HTMLInputElement | null;
+      if (input) {
+        input.focus();
+        input.setSelectionRange(q.length, q.length);
+      }
+    },
     onNewChat: () => {
       chatStore.startNewChat();
       rerender();
@@ -39,6 +51,8 @@ export function renderChatView(opts: {
       opts.onToast('New chat ready');
     },
     onSelectThread: (t) => { chatStore.activeThread = t; rerender(); },
+    onRenameThread: (id, title) => { void chatStore.renameThread(id, title).then(() => { opts.onToast('Chat renamed'); rerender(); }); },
+    onTogglePin: (id) => { void chatStore.togglePinThread(id).then(() => rerender()); },
     onDeleteThread: (id) => { void chatStore.removeThread(id).then(() => { opts.onToast('Thread deleted'); rerender(); }); },
   });
 
@@ -85,6 +99,14 @@ export function renderChatView(opts: {
     busy: chatStore.busy,
     onSendStarter: onSend,
     onRegenerate,
+    onEditPrompt: (txt) => {
+      const box = document.querySelector<HTMLTextAreaElement>('#section-ai-chat textarea');
+      if (box) {
+        box.value = txt;
+        box.focus();
+        box.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    },
     onSendToStudio: opts.onSendToStudio,
     onOpenInStage: opts.onOpenInStage,
     onToast: opts.onToast,

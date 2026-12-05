@@ -1,3 +1,4 @@
+import { autoNameThread } from '../src/ui/chat/chat_state';
 import { describe, it, expect } from 'vitest';
 import { generateChatReply } from '../src/engine/chat/chat_engine';
 import type { EngineConfig } from '../src/types';
@@ -24,5 +25,11 @@ describe('chat_engine (bot replies)', () => {
       [{ id: '1', role: 'user', content: 'Punch up my hook', createdAt: 1 }],
     );
     expect(reply.length).toBeGreaterThan(10);
+  });
+
+  it('auto-names threads cleanly with topic and duration tag', () => {
+    expect(autoNameThread('chai stall 15s')).toBe('Chai Stall · 15s');
+    expect(autoNameThread('/anime-reel freelancer invoice 45 sec')).toBe('Freelancer Invoice · 45s');
+    expect(autoNameThread('metro rush')).toBe('Metro Rush');
   });
 });

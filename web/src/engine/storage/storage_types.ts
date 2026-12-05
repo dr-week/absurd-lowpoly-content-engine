@@ -66,4 +66,5 @@ export interface ChatThread {
   title: string;
   messages: ChatMessage[];
   updatedAt: number;
+  pinned?: boolean;
 }

@@ -10,6 +10,25 @@ export function extractSubjectLine(text: string): string {
   return first.slice(0, 72);
 }
 
+export function autoNameThread(rawText: string): string {
+  const cleaned = rawText
+    .replace(/^\/(anime-reel|5-beat|hinglish|twist|3-hooks|script)\b\s*/i, '')
+    .trim();
+  const durMatch = cleaned.match(/\b(\d{1,3})\s*(?:s|sec|secs|second|seconds)\b/i);
+  const durTag = durMatch ? ` · ${durMatch[1]}s` : '';
+  const core = cleaned
+    .replace(/\b\d{1,3}\s*(?:s|sec|secs|second|seconds)\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!core) return `Script${durTag || ' Draft'}`;
+  const titled = core
+    .split(' ')
+    .slice(0, 6)
+    .map((w) => (w.length ? w[0].toUpperCase() + w.slice(1) : w))
+    .join(' ');
+  return `${titled.slice(0, 44)}${durTag}`;
+}
+
 class ChatStore {
   activeThread: ChatThread | null = null;
   threads: ChatThread[] = [];
@@ -17,6 +36,10 @@ class ChatStore {
   private synced = false;
   private loadedOnce = false;
   private explicitNew = false;
+
+  private sortThreads(list: ChatThread[]): ChatThread[] {
+    return [...list].sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || b.updatedAt - a.updatedAt);
+  }
 
   ensureBound(onChange: () => void): void {
     if (!this.synced) {
@@ -38,7 +61,7 @@ class ChatStore {
   }
 
   async reload(onChange?: () => void): Promise<void> {
-    const list = await listThreadsByProfile(getActiveProfileId()).catch(() => []);
+    const list = this.sortThreads(await listThreadsByProfile(getActiveProfileId()).catch(() => []));
     this.threads = list;
     if (!this.activeThread && !this.explicitNew && list.length) this.activeThread = list[0];
     onChange?.();
@@ -47,13 +70,35 @@ class ChatStore {
   seedPrompt(promptText: string): void {
     const profileId = getActiveProfileId();
     const now = Date.now();
+    this.explicitNew = false;
     this.activeThread = {
       id: `thd_${now.toString(36)}`,
       profileId,
-      title: extractSubjectLine(promptText),
+      title: autoNameThread(promptText),
       messages: [],
       updatedAt: now,
     };
+  }
+
+  async renameThread(id: string, title: string): Promise<void> {
+    const trimmed = title.trim();
+    if (!trimmed) return;
+    const target = this.threads.find((t) => t.id === id) ?? (this.activeThread?.id === id ? this.activeThread : null);
+    if (!target) return;
+    target.title = trimmed.slice(0, 64);
+    target.updatedAt = Date.now();
+    await saveChatThread(target).catch(() => {});
+    this.threads = this.sortThreads(this.threads);
+    publishSync('chat_updated', id);
+  }
+
+  async togglePinThread(id: string): Promise<void> {
+    const target = this.threads.find((t) => t.id === id) ?? (this.activeThread?.id === id ? this.activeThread : null);
+    if (!target) return;
+    target.pinned = !target.pinned;
+    await saveChatThread(target).catch(() => {});
+    this.threads = this.sortThreads(this.threads);
+    publishSync('chat_updated', id);
   }
 
   async sendTurn(rawText: string, config: EngineConfig, activeTopic: ScoredTopic | undefined, onUpdate: () => void): Promise<void> {

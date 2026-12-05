@@ -121,7 +121,8 @@
   gap: 8px;
 }
 
-.chat-slash-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.chat-slash-bar { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+.chat-slash-bar .pill { white-space: nowrap; flex-shrink: 0; }
 
 .chat-tab-hint {
   font-size: 11.5px;
