@@ -102,3 +102,55 @@ def test_stateful_chat_endpoint_supports_multiturn_refinement(tmp_path: Path) ->
     )
     assert r3.status_code == 200
     assert "3 Hook Variants" in r3.json()["reply"]
+
+
+def test_variable_times_and_parts_even_windows_no_duplicates(tmp_path: Path) -> None:
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "var_parts.db"))
+    client = TestClient(app)
+
+    cases = [
+        ("breakup text in Hinglish 12s split in 2 parts", 12, 2),
+        ("zomato 1am delivery 18s split in 3 parts", 18, 3),
+        ("indian dad wifi router 30s split in 5 parts", 30, 5),
+        ("gym trainer protein scam 24s divide into 6 parts", 24, 6),
+    ]
+    for query, expected_sec, expected_parts in cases:
+        res = client.post("/chat", json={"messages": [{"role": "user", "content": query}]})
+        assert res.status_code == 200
+        data = res.json()["script"]
+        assert data["target_duration_seconds"] == expected_sec
+        assert len(data["beats"]) == expected_parts
+        lines = [b["spoken_line"] for b in data["beats"]]
+        assert len(set(lines)) == expected_parts, f"Duplicate lines in '{query}': {lines}"
+        assert "Final CTA:" not in res.json()["reply"]
+        for b in data["beats"]:
+            start_s, end_s = [float(x.rstrip("s")) for x in b["time_window"].split("-")]
+            assert end_s > start_s, f"Zero-duration window in '{query}': {b['time_window']}"
+
+    # 8s short script has no dangling 'like.' ending
+    short_res = client.post("/chat", json={"messages": [{"role": "user", "content": "chai stall 8s"}]})
+    assert short_res.status_code == 200
+    for b in short_res.json()["script"]["beats"]:
+        assert not b["spoken_line"].lower().endswith("like.")
+
+    # 45s long script does not repeat the same padding sentence
+    long_res = client.post("/chat", json={"messages": [{"role": "user", "content": "monsoon pothole BMC 45s"}]})
+    assert long_res.status_code == 200
+    assert long_res.json()["reply"].count("Nobody blinks while the warning light pulses.") <= 1
+
+    # Multi-turn follow-up: 'split in 3 parts' inherits previous topic & 18s duration
+    t1 = client.post("/chat", json={"messages": [{"role": "user", "content": "zomato 1am delivery 18s"}]}).json()
+    t2 = client.post(
+        "/chat",
+        json={
+            "messages": [
+                {"role": "user", "content": "zomato 1am delivery 18s"},
+                {"role": "assistant", "content": t1["reply"]},
+                {"role": "user", "content": "split in 3 parts"},
+            ]
+        },
+    ).json()
+    assert "zomato" in t2["keyword"].lower()
+    assert t2["script"]["target_duration_seconds"] == 18
+    assert len(t2["script"]["beats"]) == 3
+

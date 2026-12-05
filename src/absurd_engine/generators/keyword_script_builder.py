@@ -80,7 +80,8 @@ _DANGLING_WORDS = frozenset(
         "a", "an", "the", "in", "on", "at", "to", "for", "of", "with", "into",
         "from", "by", "as", "while", "now", "and", "or", "but", "is", "are",
         "was", "were", "be", "my", "your", "our", "his", "her", "their", "this",
-        "that", "these", "those", "all", "whole", "every", "still",
+        "that", "these", "those", "all", "whole", "every", "still", "like",
+        "than", "near", "over", "under",
     }
 )
 
@@ -89,7 +90,7 @@ def _yaml_str(text: str) -> str:
     return text.replace('"', "'").replace("\n", " ").strip()
 
 
-def _pad_or_trim_words(text: str, target_words: int) -> str:
+def _pad_or_trim_words(text: str, target_words: int, used_extensions: set[str] | None = None) -> str:
     words = text.split()
     extensions = [
         "Nobody blinks while the warning light pulses.",
@@ -97,20 +98,42 @@ def _pad_or_trim_words(text: str, target_words: int) -> str:
         "Everyone nods like this is totally normal.",
         "One five-second check saves the whole week.",
         "Still, the group chat says it is fine.",
+        "Even the ceiling fan sounds judgmental right now.",
+        "Somebody quietly mutters that this happens every Tuesday.",
+        "The screenshot already has twelve reactions in seconds.",
+        "Nobody dares to touch the button again.",
+        "Meanwhile, the timer keeps ticking down.",
+        "Even the stray cat outside looks disappointed.",
+        "Someone opens a fresh spreadsheet just to feel productive.",
+        "The Wi-Fi icon drops to one bar at the worst moment.",
+        "A tiny red badge starts blinking in the corner.",
+        "Everyone pretends they totally meant for that to happen.",
+        "The coffee turns cold before anyone finishes explaining.",
+        "Three people type at once and nobody sends anything.",
+        "The printer chooses this exact second to jam.",
+        "A polite thumbs-up emoji makes everything ten times worse.",
+        "Nobody wants to be the first person to speak.",
+        "The silence stretches long enough to hear the fridge hum.",
+        "One quick glance says the budget is already gone.",
         "The room goes completely silent.",
         "Zero backup plan remains.",
         "The timer keeps ticking.",
         "Everyone freezes.",
         "Nobody blinks.",
+        "Total silence.",
     ]
+    used = used_extensions if used_extensions is not None else set()
     if len(words) <= target_words + 2:
         while len(words) < target_words:
             remaining = target_words - len(words)
             added = False
             for ext in extensions:
+                if ext in used:
+                    continue
                 ext_words = ext.split()
                 if len(ext_words) <= remaining + 1:
                     words.extend(ext_words)
+                    used.add(ext)
                     added = True
                     break
             if not added:
@@ -168,14 +191,18 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
         return [
             "Raat 2 baje 'we need to talk' aaya.",
             "Screenshot teen group chats mein forward hua.",
+            "Dost bole blue tick off kar, abhi.",
             "Typing dikh raha hai—phir gayab.",
+            "Dil ki dhadkan 180 pe pahunch gayi.",
             f"Read receipt on, reply zero. {payoff_tag}",
         ]
     if is_hinglish:
         return [
             f"Bhai, {keyword} ka scene full serious hai.",
             "Plan simple tha—phir sab ulta pad gaya.",
+            "Group chat mein sab expert ban rahe hain.",
             "Sab ek dusre ko dekh ke chup hain.",
+            "Ab backup plan sirf chai aur dua hai.",
             f"Ek second mein game palat gaya. {payoff_tag}",
         ]
     if is_family:
@@ -183,12 +210,16 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
             f"Dad touches {keyword} once—whole house loses signal.",
             "He blames my phone instead of the blinking red light.",
             "Mom yells from the kitchen to unplug everything.",
+            "Everyone stands in the hallway holding phones up.",
+            "Restarting takes ten minutes while dinner gets cold.",
             "It works after one slap—nobody questions physics.",
         ]
     if is_delivery:
         return [
             f"Ordered {keyword} hungry—map shows rider in another timezone.",
+            "ETA jumps from eight minutes to forty-five.",
             "He calls from outside the gate with zero signal.",
+            "Security guard joins the three-way phone call.",
             "Bag arrives hot, wrong item, extra cutlery.",
             "Five-star rating anyway because hunger won.",
         ]
@@ -196,35 +227,45 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
         return [
             f"Signed up for {keyword}—left with three supplements.",
             "Trainer says normal food is basically poison now.",
+            "First set feels fine until stairs appear.",
             "Legs shake walking down two stairs outside.",
+            "Protein shaker leaks inside the gym bag.",
             "Still ordered cheese burst on the way home.",
         ]
     if is_civic:
         return [
             f"Stepped out for {keyword}—now swimming to the bus stop.",
             "Auto driver quotes double fare with a straight face.",
+            "Google Maps suggests a boat across the junction.",
             "One giant splash hits only my clean shoes.",
+            "Umbrella flips inside out on live camera.",
             "Reached office wet, late, still holding iced coffee.",
         ]
     if is_dating:
         return [
             f"Sent one risky {keyword}—now staring at three dots.",
             "Friends already drafted four toxic backup replies.",
+            "Battery drops to two percent mid-wait.",
             "Three dots vanish—phone goes face down.",
+            "Read at 11:04, still silent at midnight.",
             "Left on read; time to delete the app.",
         ]
     if is_marketing:
         return [
             "Posting daily with zero hook pays rent to the algorithm.",
             "Everyone picked fonts while opening tension stayed zero.",
+            "Ad spend burns overnight on a broken checkout button.",
             "One broken bio link leaked forty warm buyers.",
+            "Comment section asks for the price nobody replied to.",
             "Fix the first line and watch saves double.",
         ]
     if is_food:
         return [
             f"Promised {keyword} in two minutes—watch says twenty.",
             "The kettle screams like an alarm while nobody moves.",
+            "Steam fogs up every camera lens in range.",
             "Three buyers stare at empty cups in silence.",
+            "Extra ginger costs extra patience this morning.",
             "He slides a napkin over: still steeping.",
         ]
     if is_money:
@@ -232,14 +273,30 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
             f"Loved {keyword} Monday, vanished by invoice Friday.",
             "Everyone enters a week-long meeting with zero signature.",
             "Revised deck has seventeen fonts and zero numbers.",
+            "Accounting asks for one more stamp before month-end.",
+            "Weekend reminder email gets an out-of-office reply.",
             "One polite cutoff got the transfer in ten minutes.",
         ]
     return [
         f"Thought {keyword} would be quick—big mistake.",
         f"Two seconds later, {keyword} triggers {mechanic_name}.",
+        "Group chat goes silent as the warning blinks.",
         "Everyone stares deadpan while the timer hits zero.",
+        "Backup plan is literally a torn sticky note.",
         f"Next time, check {keyword} before pressing go.",
     ]
+
+
+def _select_domain_lines(lines: list[str], count: int) -> list[str]:
+    if count <= 2:
+        return [lines[0], lines[-1]]
+    if count == 3:
+        return [lines[0], lines[2], lines[-1]]
+    if count == 4:
+        return [lines[0], lines[1], lines[3], lines[-1]]
+    if count == 5:
+        return [lines[0], lines[1], lines[2], lines[3], lines[-1]]
+    return lines[:6]
 
 
 @lru_cache(maxsize=256)
@@ -276,8 +333,9 @@ def generate_keyword_script(
     """Generate a viral, design-language-grounded script from any keyword scaled to the requested duration."""
     keyword, target_sec = parse_keyword_and_duration(req.query, req.duration_seconds)
     target_total_words = max(8, round(target_sec * WORDS_PER_SECOND))
-    beat_count = 4
-    part_titles = ["Part 1", "Part 2", "Part 3", "Part 4"]
+    wants_split, split_count = parse_requested_part_count(req.query)
+    beat_count = split_count if wants_split else 4
+    part_titles = [f"Part {i + 1}" for i in range(beat_count)]
     is_hinglish = bool(re.search(r"\b(hinglish|hindi|desi)\b", req.query, re.I))
     meme_line = _fetch_meme_payoff(keyword, is_hinglish)
     brief = synthesize_research_brief(keyword)
@@ -288,17 +346,21 @@ def generate_keyword_script(
         char_b = rng.choice(_CHAR_B_POOL)
         motion = rng.choice(_MOTION_STYLES)
         mechanic = pick_mechanic()
-        domain_lines = _pick_domain_lines(keyword, req.query, mechanic.name, meme_line)
+        domain_lines = _select_domain_lines(
+            _pick_domain_lines(keyword, req.query, mechanic.name, meme_line),
+            beat_count,
+        )
 
         base_per_beat = target_total_words // beat_count
         remainder = target_total_words % beat_count
         beats: list[KeywordScriptBeat] = []
+        used_extensions: set[str] = set()
         cursor = 0.0
         step = target_sec / beat_count
         for i in range(beat_count):
             w_target = base_per_beat + (1 if i < remainder else 0)
-            line = _pad_or_trim_words(domain_lines[i], w_target)
-            end_t = min(float(target_sec), round(cursor + step, 1))
+            line = _pad_or_trim_words(domain_lines[i], w_target, used_extensions=used_extensions)
+            end_t = float(target_sec) if i == beat_count - 1 else min(float(target_sec), round(cursor + step, 1))
             beats.append(
                 KeywordScriptBeat(
                     beat_number=i + 1,
@@ -309,22 +371,8 @@ def generate_keyword_script(
             )
             cursor = end_t
         total_words = sum(b.word_count for b in beats)
-        wants_split, split_count = parse_requested_part_count(req.query)
         if wants_split:
-            if split_count <= len(beats):
-                selected = beats[: split_count - 1]
-                tail_text = " ".join(b.spoken_line for b in beats[split_count - 1 :])
-                tail_win = f"{beats[split_count - 1].time_window.split('-')[0]}-{beats[-1].time_window.split('-')[1]}"
-                merged = [
-                    *[(f"Part {i + 1}", b.time_window, b.spoken_line) for i, b in enumerate(selected)],
-                    (f"Part {split_count}", tail_win, tail_text),
-                ]
-            else:
-                merged = [(f"Part {i + 1}", b.time_window, b.spoken_line) for i, b in enumerate(beats)]
-                while len(merged) < split_count:
-                    idx = len(merged) + 1
-                    merged.append((f"Part {idx}", f"{target_sec}s-{target_sec}s", f"Final CTA: lock {keyword} before launch."))
-            blocks = [f"#### {title} ({win})\n```text\n{txt}\n```" for title, win, txt in merged]
+            blocks = [f"#### {part_titles[i]} ({b.time_window})\n```text\n{b.spoken_line}\n```" for i, b in enumerate(beats)]
             full_script = "\n\n".join(blocks)
         else:
             transitions = ["hard-cut", "snap-zoom-in", "whip-pan", "deadpan-freeze"]
