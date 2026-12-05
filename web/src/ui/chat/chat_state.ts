@@ -13,6 +13,8 @@ export function extractSubjectLine(text: string): string {
 export function autoNameThread(rawText: string): string {
   const cleaned = rawText
     .replace(/^\/(anime-reel|5-beat|hinglish|twist|3-hooks|script)\b\s*/i, '')
+    .replace(/^(need\s+a\s+script\s+for|script\s+for|make\s+a\s+script\s+for|write\s+a\s+script\s+for)\s+/i, '')
+    .replace(/\b(?:split|divide)?\s*(?:into|in)?\s*(?:4\s*)?parts?\b/gi, '')
     .trim();
   const durMatch = cleaned.match(/\b(\d{1,3})\s*(?:s|sec|secs|second|seconds)\b/i);
   const durTag = durMatch ? ` · ${durMatch[1]}s` : '';

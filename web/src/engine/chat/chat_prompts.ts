@@ -101,7 +101,9 @@ export function buildOfflineCowriterReply(
   const wantsSplit = /\b(split|divide|4\s*parts|in\s*parts|separate\s*parts)\b/i.test(lower);
   const cleanKw = (timeMatch ? subject.replace(timeMatch[0], '') : subject)
     .replace(/^(need\s+a\s+script\s+for|script\s+for|make\s+a\s+script\s+for|video\s+on)\s+/i, '')
-    .replace(/\b(split|divide|into\s*4\s*parts|in\s*parts|separate\s*parts)\b/gi, '')
+    .replace(/\b(?:split|divide)\b/gi, '')
+    .replace(/\b(?:into|in)\s*(?:4\s*)?parts?\b/gi, '')
+    .replace(/\b4\s*parts?\b/gi, '')
     .replace(/\s+/g, ' ')
     .trim() || 'everyday chaos';
   const targetWords = Math.max(8, Math.round(sec * 2.3));
