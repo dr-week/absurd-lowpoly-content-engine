@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "absurd-studio": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "/path/to/absurd-lowpoly-content-engine",
+        "run",
+        "python",
+        "-m",
+        "absurd_engine.mcp_server"
+      ],
+      "env": {
+        "ABSURD_LLM_PROVIDER": "mock"
+      }
+    }
+  }
+}

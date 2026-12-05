@@ -26,6 +26,7 @@ dev = [
 
 [project.scripts]
 absurd = "absurd_engine.cli:app"
+absurd-mcp = "absurd_engine.mcp_server:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/absurd_engine"]
