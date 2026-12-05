@@ -57,25 +57,27 @@ def parse_keyword_and_duration(query: str, explicit_seconds: int | None = None) 
         cleaned = re.sub(r"\b(?:for|in|at)\s+(?=\d{1,3}\s*(?:s|sec|secs|second|seconds)\b)", "", cleaned, flags=re.IGNORECASE)
         cleaned = _TIME_RE.sub("", cleaned).strip(" -,:;")
     cleaned = re.sub(
-        r"\b(?:give\s+me\s+a\s+prompt\s+of|i\s+want\s+a\s+(?:viral\s+)?script(?:\s+under)?|create\s+a\s+(?:viral\s+)?script\s+for|generate\s+a\s+(?:viral\s+)?script\s+for|build\s+a\s+(?:viral\s+)?script\s+for|need\s+a\s+script\s+for|make\s+a\s+script\s+for|write\s+a\s+script\s+for)\b",
+        r"\b(?:give\s+me\s+(?:a\s+)?(?:prompt|script)\s+(?:of|for)|i\s+want\s+a\s+(?:viral\s+)?script(?:\s+under)?|(?:create|generate|build|need|make|write)\s+(?:a\s+)?(?:youtube\s+short\s+|horror\s+comedy\s+|deadpan\s+reel\s+|viral\s+)?(?:prompt|script|ad)\s+(?:for|about|on|of))\b",
         "",
         cleaned,
         flags=re.IGNORECASE,
     )
+    cleaned = re.sub(r"^.*?\b(?:script|ad|reel)\s+(?:for|about|on)\s+(?:a\s+|an\s+)?", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\b(?:there\s+is\s+(?:a|an)\s+|so\s+we\s+want\s+to\s+make\s+(?:a|an)\s+|to\s+promote\s+it)\b", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\bwith\s+(?:a\s+)?mix\s+of\s+anime\s+(?:and|plus|\+)\s+real[\s-]*world\b", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"^(?:script\s+for\s+(?:a\s+|an\s+)?)", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\b(?:split|divide|divided)\b", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"\b(?:with|into|in)?\s*(?:\d+|two|three|four|five|six)?\s*parts?\b", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"^(?:for|with|in|from|on|at|to|of)\s*[:.,-]?\s*", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"(?:\b(?:from|with|for|in|at|of|under)\b[\s.,;:-]*)+$", "", cleaned, flags=re.IGNORECASE)
-    style_stripped = re.sub(r"\b(?:cinematic|realistic|anime|real[\s-]*world)\b", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\b(?:with|into|in)?[\s-]*(?:\d+|two|three|four|five|six)?[\s-]*parts?\b", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\bwith\s+(?:anime|cinematic|realistic|deadpan|hinglish)\s*(?:style)?\b", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"^(?:for|with|in|from|on|at|to|of|about)\s*[:.,-]?\s*(?:a\s+|an\s+)?", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"(?:[\s.,;:+?-]|\b(?:from|with|for|in|at|of|under|style)\b)+$", "", cleaned, flags=re.IGNORECASE)
+    style_stripped = re.sub(r"\b(?:cinematic|realistic|anime|real[\s-]*world|deadpan|in\s+hinglish|hinglish)\b", "", cleaned, flags=re.IGNORECASE)
     if re.search(r"\b(job fair|hiring|event|expo|workshop|festival|goa)\b", style_stripped, re.I):
         style_stripped = re.sub(r"\b(?:marketing\s+app|app)\b", "", style_stripped, flags=re.IGNORECASE)
-    style_stripped = re.sub(r"[\s.,;:-]+", " ", style_stripped).strip()
+    style_stripped = re.sub(r"[\s.,;:+?-]+", " ", style_stripped).strip()
     if style_stripped:
         cleaned = style_stripped
-    cleaned = re.sub(r"[\s.,;:-]+", " ", cleaned).strip()
+    cleaned = re.sub(r"(?:[\s.,;:+?-]|\b(?:from|with|for|in|at|of|under|style)\b)+$", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"[\s.,;:+?-]+", " ", cleaned).strip()
     return (cleaned or "everyday chaos"), (duration or 20)
 
 
@@ -86,12 +88,12 @@ def parse_requested_part_count(query: str) -> tuple[bool, int]:
     """Return (wants_split, exact_part_count clamped to 2..6)."""
     wants_split = bool(
         re.search(
-            r"\b(split|divide|divided|\d+\s*parts?|(?:two|three|four|five|six)\s*parts?|in\s*parts?|separate\s*parts?)\b",
+            r"\b(split|divide|divided|\d+[\s-]*parts?|(?:two|three|four|five|six)[\s-]*parts?|in\s*parts?|separate\s*parts?)\b",
             query,
             re.I,
         )
     )
-    m = re.search(r"\b(\d+|two|three|four|five|six)\s*parts?\b", query, re.I)
+    m = re.search(r"\b(\d+|two|three|four|five|six)[\s-]*parts?\b", query, re.I)
     if m:
         tok = m.group(1).lower()
         count = _WORD_TO_NUM[tok] if tok in _WORD_TO_NUM else int(tok)
@@ -146,6 +148,11 @@ def _pad_or_trim_words(text: str, target_words: int, used_extensions: set[str] |
         "Everyone freezes.",
         "Nobody blinks.",
         "Total silence.",
+        "Zero hesitation.",
+        "Pure chaos.",
+        "Watch this.",
+        "Look closer.",
+        "Time ticks.",
     ]
     used = used_extensions if used_extensions is not None else set()
     if len(words) <= target_words + 2:
@@ -202,15 +209,18 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
     q = f"{keyword} {raw_query}"
     is_hinglish = tone.lower() == "hinglish" or bool(re.search(r"\b(hinglish|hindi|desi|yaar|bhai|papa|mummy|dost|rishtedar)\b", q, re.I))
     is_auto_ad = bool(re.search(r"\b(car|bike|ev|suv|sedan|supercar|engine|headlight|drift|highway|automobile|showroom|test drive)\b", q, re.I))
-    is_event_promo = bool(re.search(r"\b(job fair|hiring|walk-?in|career|recruitment|event|expo|workshop|festival|goa|promote)\b", q, re.I))
+    is_event_promo = bool(re.search(r"\b(job fair|hiring|walk-?in|career|recruitment|event|expo|workshop|festival|college fest|fest|goa|promote|promo)\b", q, re.I))
+    is_wedding = bool(re.search(r"\b(wedding|dj|baraat|sangeet|shaadi|dulha|dulhan)\b", q, re.I))
+    is_landlord = bool(re.search(r"\b(landlord|deposit|painting charges|broker|flatmate|pg|hostel warden)\b", q, re.I))
     is_family = bool(re.search(r"\b(dad|papa|mom|mummy|parent|rishtedar|aunt|uncle|sharma|wifi|router|tv|ac|remote)\b", q, re.I))
     is_dating = bool(re.search(r"\b(breakup|ex|crush|date|tinder|hinge|ghost|text|reply|love|situationship)\b", q, re.I))
     is_fitness = bool(re.search(r"\b(gym|protein|trainer|workout|leg day|diet|creatine|cardio|scam)\b", q, re.I))
-    is_delivery = bool(re.search(r"\b(zomato|swiggy|zepto|blinkit|delivery|order|1am|rider|coupon|parcel)\b", q, re.I))
+    is_delivery = bool(re.search(r"\b(zomato|swiggy|zepto|blinkit|delivery|order|rider|coupon|parcel)\b", q, re.I))
     is_civic = bool(re.search(r"\b(monsoon|pothole|bmc|traffic|metro|auto|rickshaw|train|local|rain)\b", q, re.I))
-    is_marketing = bool(re.search(r"\b(social media|content|marketing|reel|plan|ad|roas|growth|brand|funnel|hook)\b", q, re.I))
-    is_food = bool(re.search(r"\b(chai|tea|coffee|maggi|food|samosa|pizza|biryani|cafe|stall|hotel)\b", q, re.I))
-    is_money = bool(re.search(r"\b(invoice|client|landlord|deposit|salary|rent|tax|gst|upi|budget|startup|pitch|deck|founder)\b", q, re.I))
+    is_food = bool(re.search(r"\b(chai|tea|coffee|cold brew|maggi|food|samosa|pizza|biryani|cafe|stall|hotel|snack)\b", q, re.I))
+    is_brand_ad = bool(re.search(r"\b(brand|skincare|serum|sneaker|app|saas|ai\s+resume|builder|fintech|upi\s+app|d2c|launch|product)\b", q, re.I))
+    is_money = bool(re.search(r"\b(invoice|client|salary|rent|tax|gst|upi|budget|startup|pitch|deck|founder)\b", q, re.I))
+    is_marketing = bool(re.search(r"\b(social media|content|marketing|roas|growth|funnel|hook|algorithm)\b", q, re.I))
 
     payoff_tag = meme_line if meme_line else "System hang!"
 
@@ -232,6 +242,26 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
             "Wait—why does a family car sound like a jet?",
             "Zero chrome flex, pure midnight aerodynamics.",
             "Book the test drive before the showroom closes.",
+        ]
+
+    if is_wedding:
+        return [
+            f"1 AM at {keyword}—everyone ready to dance, then heartbreak drops.",
+            "Uncle in a velvet blazer freezes mid-bhangra.",
+            "The bride's cousin runs to the console waving fifty rupees.",
+            "Bass drops straight into a 2009 heartbreak remix.",
+            "Half the baraat starts crying over paneer tikka.",
+            "One dhol beat later, the whole dance floor forgets everything.",
+        ]
+
+    if is_landlord:
+        return [
+            f"Moved out spotless—{keyword} suddenly needs a museum restoration.",
+            "He points at one invisible scratch like it is a crime scene.",
+            "Broker vanishes faster than Wi-Fi during a thunderstorm.",
+            "Invoice arrives with three coats of imaginary Italian paint.",
+            "You send the move-in photos from day one.",
+            "Silence on WhatsApp—deposit lands in five minutes.",
         ]
 
     if is_hinglish and is_dating:
@@ -297,15 +327,6 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
             "Read at 11:04, still silent at midnight.",
             "Left on read; time to delete the app.",
         ]
-    if is_marketing:
-        return [
-            "Posting daily with zero hook pays rent to the algorithm.",
-            "Everyone picked fonts while opening tension stayed zero.",
-            "Ad spend burns overnight on a broken checkout button.",
-            "One broken bio link leaked forty warm buyers.",
-            "Comment section asks for the price nobody replied to.",
-            "Fix the first line and watch saves double.",
-        ]
     if is_food:
         return [
             f"Promised {keyword} in two minutes—watch says twenty.",
@@ -315,6 +336,15 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
             "Extra ginger costs extra patience this morning.",
             "He slides a napkin over: still steeping.",
         ]
+    if is_brand_ad:
+        return [
+            f"Why is everyone suddenly switching to {keyword}?",
+            "Old routine takes twenty steps—this takes one tap.",
+            "Watch the real-world side-by-side test in real time.",
+            "Zero fake hype, just results you see in five seconds.",
+            "Your group chat is already asking for the link.",
+            f"Try {keyword} once before the drop sells out.",
+        ]
     if is_money:
         return [
             f"Loved {keyword} Monday, vanished by invoice Friday.",
@@ -323,6 +353,15 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
             "Accounting asks for one more stamp before month-end.",
             "Weekend reminder email gets an out-of-office reply.",
             "One polite cutoff got the transfer in ten minutes.",
+        ]
+    if is_marketing:
+        return [
+            "Posting daily with zero hook pays rent to the algorithm.",
+            "Everyone picked fonts while opening tension stayed zero.",
+            "Ad spend burns overnight on a broken checkout button.",
+            "One broken bio link leaked forty warm buyers.",
+            "Comment section asks for the price nobody replied to.",
+            "Fix the first line and watch saves double.",
         ]
     return [
         f"Thought {keyword} would be quick—big mistake.",

@@ -15,7 +15,7 @@ export function sanitizeChatText(raw: string): string {
 
 export function enforcePartLimit(reply: string, userPrompt: string): string {
   const wordMap: Record<string, number> = { two: 2, three: 3, four: 4, five: 5, six: 6 };
-  const m = userPrompt.match(/\b(\d+|two|three|four|five|six)\s*parts?\b/i);
+  const m = userPrompt.match(/\b(\d+|two|three|four|five|six)[\s-]*parts?\b/i);
   const parsed = m ? (wordMap[m[1].toLowerCase()] ?? parseInt(m[1], 10)) : 4;
   const maxParts = Math.max(2, Math.min(6, parsed));
   const parts = [...reply.matchAll(/(?:^|\n)####\s+([^\n]+)\n```[^\n]*\n([\s\S]*?)```/g)];

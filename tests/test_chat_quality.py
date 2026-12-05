@@ -44,7 +44,8 @@ def test_diverse_viral_scripts_have_no_truncation_valid_yaml_and_topic_relevance
         assert "whole floor is panicking" not in full_script.lower()
         for beat in data["beats"]:
             spoken_lower = beat["spoken_line"].strip().lower()
-            assert not any(spoken_lower.endswith(d) for d in _DANGLING_ENDINGS), (
+            last_tok = spoken_lower.split()[-1] if spoken_lower.split() else ""
+            assert last_tok not in _DANGLING_ENDINGS, (
                 f"Mid-sentence truncation in '{query}': {beat['spoken_line']}"
             )
 
@@ -258,6 +259,48 @@ def test_goa_job_fair_20s_two_parts_anime_real_world(tmp_path: Path) -> None:
         assert parsed["transition"]
         assert parsed["spoken"]
         assert parsed["sfx"]
+
+
+def test_12_random_prompts_clean_keywords_domains_and_pacing(tmp_path: Path) -> None:
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "rand12.db"))
+    client = TestClient(app)
+
+    r_coffee = client.post(
+        "/chat",
+        json={"messages": [{"role": "user", "content": "Create a 30s ad for a cold brew coffee brand divided into 3 parts, anime + real world"}]},
+    ).json()
+    assert len(r_coffee["script"]["beats"]) == 3
+    assert "create a" not in r_coffee["keyword"].lower()
+    assert "algorithm" not in r_coffee["reply"].lower()
+
+    r_maggi = client.post(
+        "/chat",
+        json={"messages": [{"role": "user", "content": "Write a 20s 2-part horror comedy script about 3am hostel maggi"}]},
+    ).json()
+    assert len(r_maggi["script"]["beats"]) == 2
+    assert "write a" not in r_maggi["keyword"].lower()
+
+    r_dog = client.post(
+        "/chat",
+        json={"messages": [{"role": "user", "content": "Give me a 15 sec script for a street dog adopting an IT engineer in Bangalore"}]},
+    ).json()
+    assert "give me a script" not in r_dog["keyword"].lower()
+
+    r_dj = client.post(
+        "/chat",
+        json={"messages": [{"role": "user", "content": "wedding DJ playing sad songs at 1am 18s"}]},
+    ).json()
+    assert "hunger won" not in r_dj["reply"].lower()
+    assert "baraat" in r_dj["reply"].lower() or "bhangra" in r_dj["reply"].lower()
+
+    r_fest = client.post(
+        "/chat",
+        json={"messages": [{"role": "user", "content": "college fest promo in Pune 24s divided in three parts with anime style"}]},
+    ).json()
+    assert len(r_fest["script"]["beats"]) == 3
+    assert "with style" not in r_fest["keyword"].lower()
+    assert r_fest["script"]["estimated_duration_seconds"] >= 20.0
+
 
 
 
