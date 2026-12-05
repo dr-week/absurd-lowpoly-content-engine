@@ -32,8 +32,6 @@ export function renderAppShell(params: {
             <h1>Absurd Studio · ${tabLabels[activeTab]}</h1>
           </div>
           <div class="ambient-header__metrics">
-            <button type="button" class="btn btn--icon" data-action="toggle-theme" title="Theme">${config.theme === 'studio' ? Glyphs.moon(15) : Glyphs.sun(15)}</button>
-            <button type="button" class="btn btn--icon" data-action="open-drawer" title="BYOK &amp; Vault Settings">${Glyphs.sliders(15)}</button>
             ${renderProfileAvatarHtml()}
           </div>
         </div>

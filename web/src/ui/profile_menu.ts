@@ -23,6 +23,10 @@ export function renderProfileAvatarHtml(): string {
           <strong>${signedIn ? 'Google Drive Connected' : 'Guest · Local Only'}</strong>
           <span class="pill">${signedIn ? 'appDataFolder' : 'IndexedDB'}</span>
         </div>
+        <div class="profile-popover__actions" style="display:flex;gap:6px;padding:8px 12px 0;">
+          <button type="button" class="btn" data-action="open-drawer" style="flex:1;">Settings &amp; Tools</button>
+          <button type="button" class="btn" data-action="toggle-theme" style="flex:1;">Theme</button>
+        </div>
         <div class="profile-popover__section">
           <label for="profile-client-id">Google OAuth Client ID</label>
           <input id="profile-client-id" type="text" placeholder="123456-abc.apps.googleusercontent.com" value="${localStorage.getItem(CLIENT_ID_KEY) ?? ''}" />
