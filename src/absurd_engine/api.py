@@ -511,6 +511,13 @@ def create_app(settings: EngineSettings | None = None) -> FastAPI:
         ctrl = _get_ui_controller(cfg)
         return ctrl.run_batch(list(payload.get("actions") or []))
 
+    @app.post("/research/ground")
+    async def api_research_ground(payload: dict[str, Any]) -> dict[str, Any]:
+        from absurd_engine.research_grounding import synthesize_research_brief
+
+        topic = str(payload.get("topic") or payload.get("query") or "everyday chaos")
+        return synthesize_research_brief(topic, cfg).model_dump(mode="json")
+
     return app
 
 

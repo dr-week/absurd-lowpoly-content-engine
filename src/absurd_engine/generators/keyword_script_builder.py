@@ -10,6 +10,7 @@ from functools import lru_cache
 from absurd_engine.llm.base import BaseLLMProvider
 from absurd_engine.llm.mock import MockLLMProvider
 from absurd_engine.mechanics import pick_mechanic
+from absurd_engine.research_grounding import synthesize_research_brief
 from absurd_engine.schemas import (
     KeywordScriptBeat,
     KeywordScriptRequest,
@@ -125,6 +126,7 @@ def generate_keyword_script(
     part_titles = ["Part 1", "Part 2", "Part 3", "Part 4"]
 
     if isinstance(provider, MockLLMProvider):
+        brief = synthesize_research_brief(keyword)
         rng = random.Random()
         char_a = rng.choice(_CHAR_A_POOL)
         char_b = rng.choice(_CHAR_B_POOL)
@@ -218,6 +220,10 @@ def generate_keyword_script(
                 '  curiosity_score: "98%"',
                 f'  surreal_mechanic: "{mechanic.name}"',
                 f'  pov_overlay: "POV: {keyword}"',
+                "research_grounding:",
+                f'  domain: "{brief.domain}"',
+                f'  logical_angle: "{brief.logical_angle}"',
+                f'  hook_strategy: "{brief.hook_strategy}"',
                 "characters:",
                 f'  character_a: "{char_a}"',
                 f'  character_b: "{char_b}"',
@@ -238,12 +244,18 @@ def generate_keyword_script(
             full_script=full_script,
         )
 
+    brief = synthesize_research_brief(keyword)
     return provider.generate_structured(
         system_prompt=(
             f"Write a {target_sec}-second ({beat_count}-beat, ~{target_total_words} spoken words at 2.3 w/s) "
-            f"conversational script for the keyword '{keyword}' in tone '{req.tone}'."
+            f"script for '{keyword}' in tone '{req.tone}'. "
+            f"Domain: {brief.domain}. Logical angle: {brief.logical_angle}. Hook strategy: {brief.hook_strategy}. "
+            f"Groundings: {'; '.join(brief.knowledge_principles[:2])}."
         ),
-        user_prompt=f"Keyword: {keyword}\nTarget duration: {target_sec} seconds\nTarget total words: {target_total_words}",
+        user_prompt=(
+            f"Keyword: {keyword}\nTarget duration: {target_sec} seconds\n"
+            f"Google News Signals: {brief.google_news_signals}\nTarget total words: {target_total_words}"
+        ),
         schema=KeywordScriptResult,
         temperature=0.85,
     )

@@ -319,6 +319,17 @@ MCP_TOOLS: list[dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "research_topic_grounding",
+        "description": "Synthesize a ResearchBrief combining SQLite FTS5 KnowledgeBase, Winners Memory, and free Google News RSS for logical script decisions.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "topic": {"type": "string"},
+            },
+            "required": ["topic"],
+        },
+    },
 ]
 
 
@@ -614,6 +625,12 @@ async def handle_mcp_request(payload: dict[str, Any], settings: EngineSettings) 
                     "audit_issues": len(issues),
                 }
                 return {"jsonrpc": "2.0", "id": req_id, "result": _tool_result(report)}
+
+            if name == "research_topic_grounding":
+                from absurd_engine.research_grounding import synthesize_research_brief
+
+                brief = synthesize_research_brief(str(args["topic"]), settings)
+                return {"jsonrpc": "2.0", "id": req_id, "result": _tool_result(brief.model_dump(mode="json"))}
 
             return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}
         except Exception as exc:

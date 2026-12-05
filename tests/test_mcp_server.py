@@ -302,4 +302,20 @@ def test_mcp_batch_control_and_random_chat_stress(tmp_path: Path) -> None:
     assert smoke["single_has_design_language"] is True
     assert smoke["split_parts_count"] == 4
 
+    ground_mcp = client.post(
+        "/mcp",
+        json={
+            "jsonrpc": "2.0",
+            "id": 301,
+            "method": "tools/call",
+            "params": {"name": "research_topic_grounding", "arguments": {"topic": "social media plan"}},
+        },
+    ).json()["result"]["content"][0]["json"]
+    assert ground_mcp["domain"] == "paid_social_marketing"
+    assert ground_mcp["logical_angle"]
+    assert ground_mcp["hook_strategy"]
+
+    ground_rest = client.post("/research/ground", json={"topic": "chai stall"}).json()
+    assert ground_rest["domain"] == "food_street_culture"
+
 
