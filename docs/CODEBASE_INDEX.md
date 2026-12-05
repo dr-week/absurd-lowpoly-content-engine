@@ -24,7 +24,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/generators/anime_reel_builder.py` | 477 | `render_anime_reel_yaml`, `render_voiceover_srt`, `generate_anime_reel` | Module: <10s 9:16 Anime-Meets-Reality Reel Script & Video Prompt Generator. |
 | `src/absurd_engine/generators/event_reel_builder.py` | 134 | `render_event_reel_yaml`, `generate_event_reel` | Module: <10s 9:16 Wide+Drone Commercial / Event Reel Prompt Generator (<80 LOC). |
 | `src/absurd_engine/generators/idea_generator.py` | 67 | `build_idea_user_prompt`, `generate_ideas` | Module 1: Surreal & unpredictable Indian low-poly premise generator. |
-| `src/absurd_engine/generators/keyword_script_builder.py` | 279 | `parse_keyword_and_duration`, `parse_requested_part_count`, `generate_keyword_script` | Module: Any-Keyword & Custom-Duration Script Generator (2.3 words/sec pacing). |
+| `src/absurd_engine/generators/keyword_script_builder.py` | 277 | `parse_keyword_and_duration`, `parse_requested_part_count`, `generate_keyword_script` | Module: Any-Keyword & Custom-Duration Script Generator (2.3 words/sec pacing). |
 | `src/absurd_engine/generators/pipeline.py` | 178 | `generate_episode` | End-to-end episode generation pipeline: Fused (1-call) or Modular (3-call) + Auto-Repair Lint Loop. |
 | `src/absurd_engine/generators/poster_builder.py` | 133 | `generate_poster_storyboard`, `generate_poster_prompt` | Module: Flat Front-Facing 9:16 Luxury Invitation & Poster Prompt Builder. |
 | `src/absurd_engine/generators/retention_script_builder.py` | 62 | `generate_retention_script` | Module: 5-Part Behavioral Video Retention Architect & Scriptwriter. |
@@ -39,7 +39,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/llm/http_client.py` | 57 | `ResilientHTTPMixin` | Shared HTTP helper with connection reuse and exponential backoff for 429/503/timeouts. |
 | `src/absurd_engine/llm/mock.py` | 578 | `MockLLMProvider` | Deterministic offline mock provider for instant testing without API keys. |
 | `src/absurd_engine/llm/openai_compat.py` | 66 | `OpenAICompatProvider` | OpenAI-compatible provider (OpenAI, OpenRouter, Groq, Together, Ollama, vLLM, LM Studio). |
-| `src/absurd_engine/mcp_server.py` | 715 | `handle_mcp_request`, `run_stdio_server`, `main` | Full JSON-RPC 2.0 Model Context Protocol (MCP) server for Absurd Low-Poly Content Engine. |
+| `src/absurd_engine/mcp_server.py` | 716 | `handle_mcp_request`, `run_stdio_server`, `main` | Full JSON-RPC 2.0 Model Context Protocol (MCP) server for Absurd Low-Poly Content Engine. |
 | `src/absurd_engine/mechanics.py` | 90 | `SurrealMechanic`, `get_mechanic`, `pick_mechanic` | Phase 2: Broken-Physics Mechanic Library for 1998 PS1/N64 absurdist variety. |
 | `src/absurd_engine/meme_dialog_db.py` | 171 | `MemeDialogEntry`, `MemeDialogDB` | SQLite FTS5 Database of Famous Short Viral Meme, Instagram Reels & TikTok Dialogs. |
 | `src/absurd_engine/parody.py` | 104 | `sanitize_parody_text`, `strip_video_forbidden`, `find_exact_proper_name_leaks`, `has_emoji` | Phonetic lookalike parody sanitizer, parallel-dimension rules, and forbidden-token strippers. |
@@ -100,7 +100,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/backup_sync.ts` | 71 | `StudioBackupPayload`, `exportStudioBackup`, `restoreStudioBackup` |
 | `web/src/engine/character_variability.ts` | 109 | `CharacterArchetype`, `formatCastPair`, `pickSituationCastDirective`, `cycleSituationCast` |
 | `web/src/engine/chat/chat_engine.ts` | 102 | `sanitizeChatText`, `enforcePartLimit`, `generateChatReply` |
-| `web/src/engine/chat/chat_prompts.ts` | 253 | `CHAT_STARTERS`, `CHAT_SLASH_CHIPS`, `buildChatSystemPrompt`, `buildOfflineCowriterReply` |
+| `web/src/engine/chat/chat_prompts.ts` | 244 | `CHAT_STARTERS`, `CHAT_SLASH_CHIPS`, `buildChatSystemPrompt`, `buildOfflineCowriterReply` |
 | `web/src/engine/chat/chat_providers.ts` | 112 | `callByokChatProvider`, `callFreeChatProvider`, `callChromeNanoProvider`, `fetchOnlineKeywordContext` |
 | `web/src/engine/chrome_nano.ts` | 46 | `isChromeNanoAvailable`, `generateWithChromeNano` |
 | `web/src/engine/comedy_craft.ts` | 125 | `ComedyMechanism`, `COMEDY_MECHANISMS`, `pickComedyMechanism`, `WRITERS_ROOM_RULES`, `CraftScore`, `scoreComedyCraft` |
