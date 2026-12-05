@@ -311,6 +311,8 @@ def _build_mock_spec(
     pov_line: str | None = None,
     avoid_characters: list[str] | None = None,
     avoid_count: int = 0,
+    locked_character_a: str | None = None,
+    locked_character_b: str | None = None,
 ) -> AnimeReelSpec:
     avoid = {c.strip() for c in (avoid_characters or []) if c.strip()}
     chosen = _MOCK_ARCHETYPES[avoid_count % len(_MOCK_ARCHETYPES)]
@@ -332,7 +334,9 @@ def _build_mock_spec(
     beat1_line = f"Wait—why do we accept {phrase.lower()}?"
     if len(beat1_line.split()) > 10:
         beat1_line = "Wait—why do we always fall for this?"
-    char_a, char_b = _generate_unique_character_pair(avoid, avoid_count)
+    gen_a, gen_b = _generate_unique_character_pair(avoid, avoid_count)
+    char_a = (locked_character_a or "").strip() or gen_a
+    char_b = (locked_character_b or "").strip() or gen_b
     return AnimeReelSpec(
         motion_treatment=MOTION_STYLES[avoid_count % len(MOTION_STYLES)],
         story_logic=chosen["story_logic"],
@@ -417,6 +421,8 @@ def generate_anime_reel(
     avoid_characters: list[str] | None = None,
     avoid_story_logic: list[str] | None = None,
     avoid_topics: list[str] | None = None,
+    locked_character_a: str | None = None,
+    locked_character_b: str | None = None,
 ) -> AnimeReelResult:
     """Generate a <10s 9:16 anime-meets-reality reel YAML prompt (<80 lines) with anti-repetition context."""
     if isinstance(provider, MockLLMProvider):
@@ -425,9 +431,15 @@ def generate_anime_reel(
             pov_line,
             avoid_characters=avoid_characters,
             avoid_count=len(avoid_topics or []),
+            locked_character_a=locked_character_a,
+            locked_character_b=locked_character_b,
         )
     else:
         context_parts = []
+        if locked_character_a:
+            context_parts.append(f"LOCK character_a EXACTLY as: {locked_character_a}")
+        if locked_character_b:
+            context_parts.append(f"LOCK character_b EXACTLY as: {locked_character_b}")
         if avoid_characters:
             context_parts.append("NEVER reuse these recent characters: " + "; ".join(avoid_characters[:8]))
         if avoid_story_logic:

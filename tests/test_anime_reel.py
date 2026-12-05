@@ -75,3 +75,36 @@ def test_ab_arena_returns_3_unique_variants_and_winner(tmp_path):
     assert 0 <= data["winner_index"] < 3
     chars = {v["spec"]["character_a"] for v in data["variants"]}
     assert len(chars) == 3
+
+
+def test_character_lock_winners_and_production_bundle(tmp_path):
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "bundle.db"))
+    client = TestClient(app)
+
+    locked_a = "hot relatable cel-shaded anime founder, cobalt trench, sleek ponytail"
+    res = client.post(
+        "/anime-reels/generate",
+        json={
+            "topic": "POV: founder automates everything",
+            "locked_character_a": locked_a,
+        },
+    )
+    assert res.status_code == 200
+    reel_id = res.json()["reel_id"]
+    assert res.json()["spec"]["character_a"] == locked_a
+
+    m = client.post(
+        f"/anime-reels/{reel_id}/metrics",
+        json={"views": 12400, "saves": 410, "ctr_percent": 3.2, "cpa": 14.5},
+    )
+    assert m.status_code == 200
+    winners = client.get("/anime-reels/winners").json()
+    assert winners[0]["reel_id"] == reel_id
+    assert winners[0]["saves"] == 410
+
+    bundle = client.get(f"/anime-reels/{reel_id}/bundle")
+    assert bundle.status_code == 200
+    bdata = bundle.json()
+    assert bdata["character_lock"]["character_a"] == locked_a
+    assert len(bdata["sfx_checklist"]) >= 1
+    assert "00:00:0" in bdata["voiceover_srt"]

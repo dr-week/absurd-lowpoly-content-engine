@@ -56,6 +56,9 @@ from absurd_engine.schemas import (
     PosterStoryboardRequest,
     PosterStoryboardResult,
     PremiseIdea,
+    ProductionBundleResponse,
+    ReelMetricsRecord,
+    ReelMetricsRequest,
     RetentionScriptRequest,
     RetentionScriptSpec,
     StoryboardResult,
@@ -214,6 +217,8 @@ def create_app(settings: EngineSettings | None = None) -> FastAPI:
                 avoid_characters=ctx["avoid_characters"],
                 avoid_story_logic=ctx["avoid_story_logic"],
                 avoid_topics=ctx["avoid_topics"],
+                locked_character_a=req.locked_character_a,
+                locked_character_b=req.locked_character_b,
             )
         except LLMProviderError as exc:
             raise HTTPException(status_code=502, detail=str(exc)) from exc
@@ -225,12 +230,40 @@ def create_app(settings: EngineSettings | None = None) -> FastAPI:
     async def api_list_anime_reels(limit: int = 20) -> list[AnimeReelSummary]:
         return store.list_anime_reels(limit=limit)
 
+    @app.get("/anime-reels/winners", response_model=list[ReelMetricsRecord])
+    async def api_list_winning_reels(limit: int = 10) -> list[ReelMetricsRecord]:
+        return store.list_winning_reels(limit=limit)
+
     @app.get("/anime-reels/{reel_id}", response_model=AnimeReelResult)
     async def api_get_anime_reel(reel_id: str) -> AnimeReelResult:
         item = store.get_anime_reel(reel_id)
         if item is None:
             raise HTTPException(status_code=404, detail="Anime reel not found")
         return item
+
+    @app.post("/anime-reels/{reel_id}/metrics", response_model=ReelMetricsRecord)
+    async def api_record_reel_metrics(reel_id: str, metrics: ReelMetricsRequest) -> ReelMetricsRecord:
+        if store.get_anime_reel(reel_id) is None:
+            raise HTTPException(status_code=404, detail="Anime reel not found")
+        return store.save_reel_metrics(reel_id, metrics)
+
+    @app.get("/anime-reels/{reel_id}/bundle", response_model=ProductionBundleResponse)
+    async def api_get_production_bundle(reel_id: str) -> ProductionBundleResponse:
+        item = store.get_anime_reel(reel_id)
+        if item is None:
+            raise HTTPException(status_code=404, detail="Anime reel not found")
+        sfx_list = [s.strip() for s in item.spec.ambience_sfx.split(",") if s.strip()]
+        return ProductionBundleResponse(
+            reel_id=reel_id,
+            topic=item.topic,
+            yaml_prompt=item.yaml_prompt,
+            voiceover_srt=item.voiceover_srt,
+            character_lock={
+                "character_a": item.spec.character_a,
+                "character_b": item.spec.character_b,
+            },
+            sfx_checklist=sfx_list,
+        )
 
     @app.get("/viral-bank")
     async def api_list_viral_bank(category: ViralCategory | None = None) -> dict[str, Any]:

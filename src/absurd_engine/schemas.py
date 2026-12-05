@@ -336,6 +336,8 @@ class AnimeReelSpec(BaseModel):
 class AnimeReelRequest(BaseModel):
     topic: str = Field(..., min_length=3)
     pov_line: str | None = None
+    locked_character_a: str | None = None
+    locked_character_b: str | None = None
     save_to_db: bool = True
 
 
@@ -350,6 +352,27 @@ class AnimeReelResult(BaseModel):
     surprise_factor: int = 0
     curiosity_score: int = 0
     voiceover_srt: str = ""
+
+
+class ReelMetricsRequest(BaseModel):
+    views: int = Field(default=0, ge=0)
+    saves: int = Field(default=0, ge=0)
+    ctr_percent: float = Field(default=0.0, ge=0.0)
+    cpa: float = Field(default=0.0, ge=0.0)
+
+
+class ReelMetricsRecord(ReelMetricsRequest):
+    reel_id: str
+    recorded_at: str
+
+
+class ProductionBundleResponse(BaseModel):
+    reel_id: str
+    topic: str
+    yaml_prompt: str
+    voiceover_srt: str
+    character_lock: dict[str, str]
+    sfx_checklist: list[str]
 
 
 class AnimeReelABResponse(BaseModel):

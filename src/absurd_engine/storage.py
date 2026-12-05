@@ -7,7 +7,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-from absurd_engine.schemas import AnimeReelResult, AnimeReelSummary, EpisodeBundle, EpisodeSummary
+from absurd_engine.schemas import (
+    AnimeReelResult,
+    AnimeReelSummary,
+    EpisodeBundle,
+    EpisodeSummary,
+    ReelMetricsRecord,
+    ReelMetricsRequest,
+)
 
 
 class EpisodeStore:
@@ -54,6 +61,18 @@ class EpisodeStore:
                     style TEXT NOT NULL,
                     line_count INTEGER NOT NULL,
                     result_json TEXT NOT NULL
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS reel_metrics (
+                    reel_id TEXT PRIMARY KEY,
+                    recorded_at TEXT NOT NULL,
+                    views INTEGER NOT NULL,
+                    saves INTEGER NOT NULL,
+                    ctr_percent REAL NOT NULL,
+                    cpa REAL NOT NULL
                 )
                 """
             )
@@ -201,3 +220,47 @@ class EpisodeStore:
             "avoid_story_logic": [item.story_logic for item in recent],
             "avoid_topics": [item.topic for item in recent],
         }
+
+    def save_reel_metrics(self, reel_id: str, metrics: ReelMetricsRequest) -> ReelMetricsRecord:
+        recorded_at = datetime.now(timezone.utc).isoformat()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO reel_metrics (
+                    reel_id, recorded_at, views, saves, ctr_percent, cpa
+                ) VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (reel_id, recorded_at, metrics.views, metrics.saves, metrics.ctr_percent, metrics.cpa),
+            )
+            conn.commit()
+        return ReelMetricsRecord(
+            reel_id=reel_id,
+            recorded_at=recorded_at,
+            views=metrics.views,
+            saves=metrics.saves,
+            ctr_percent=metrics.ctr_percent,
+            cpa=metrics.cpa,
+        )
+
+    def list_winning_reels(self, limit: int = 10) -> list[ReelMetricsRecord]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT reel_id, recorded_at, views, saves, ctr_percent, cpa
+                FROM reel_metrics
+                ORDER BY saves DESC, ctr_percent DESC, views DESC
+                LIMIT ?
+                """,
+                (limit,),
+            ).fetchall()
+        return [
+            ReelMetricsRecord(
+                reel_id=r["reel_id"],
+                recorded_at=r["recorded_at"],
+                views=r["views"],
+                saves=r["saves"],
+                ctr_percent=r["ctr_percent"],
+                cpa=r["cpa"],
+            )
+            for r in rows
+        ]
