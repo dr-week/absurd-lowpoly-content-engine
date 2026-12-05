@@ -56,14 +56,16 @@ def parse_keyword_and_duration(query: str, explicit_seconds: int | None = None) 
             duration = max(3, min(180, int(match.group(1))))
         cleaned = _TIME_RE.sub("", cleaned).strip(" -,:;")
     cleaned = re.sub(
-        r"^(need\s+a\s+script\s+for|script\s+for|make\s+a\s+script\s+for|write\s+a\s+script\s+for)\s+",
+        r"^(?:create|generate|build|need|make|write)\s+(?:a\s+)?(?:viral\s+)?script\s+for\s+(?:a\s+|an\s+)?",
         "",
         cleaned,
         flags=re.IGNORECASE,
     )
+    cleaned = re.sub(r"^(?:script\s+for\s+(?:a\s+|an\s+)?)", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\b(?:split|divide)\b", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"\b(?:into|in)?\s*\d*\s*parts?\b", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"\s+", " ", cleaned).strip(" -,:;")
+    cleaned = re.sub(r"\b(?:with|into|in)?\s*\d*\s*parts?\b", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"(?:\b(?:from|with|for|in|at)\b[\s.,;:-]*)+$", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip(" .,-:;")
     return (cleaned or "everyday chaos"), (duration or 20)
 
 
@@ -176,6 +178,7 @@ def _fetch_meme_payoff(keyword: str, is_hinglish: bool) -> str:
 def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_line: str) -> list[str]:
     q = f"{keyword} {raw_query}"
     is_hinglish = bool(re.search(r"\b(hinglish|hindi|desi|yaar|bhai|papa|mummy|dost|rishtedar)\b", q, re.I))
+    is_auto_ad = bool(re.search(r"\b(car|bike|ev|suv|sedan|supercar|engine|headlight|drift|highway|automobile|showroom|test drive)\b", q, re.I))
     is_family = bool(re.search(r"\b(dad|papa|mom|mummy|parent|rishtedar|aunt|uncle|sharma|wifi|router|tv|ac|remote)\b", q, re.I))
     is_dating = bool(re.search(r"\b(breakup|ex|crush|date|tinder|hinge|ghost|text|reply|love|situationship)\b", q, re.I))
     is_fitness = bool(re.search(r"\b(gym|protein|trainer|workout|leg day|diet|creatine|cardio|scam)\b", q, re.I))
@@ -186,6 +189,16 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
     is_money = bool(re.search(r"\b(invoice|client|landlord|deposit|salary|rent|tax|gst|upi|budget|startup|pitch|deck|founder)\b", q, re.I))
 
     payoff_tag = meme_line if meme_line else "System hang!"
+
+    if is_auto_ad:
+        return [
+            "Everyone thinks it is a normal sedan—until the headlights wake up.",
+            "2D anime speedlines slice across wet midnight asphalt.",
+            "One silent downshift turns traffic into frozen low-poly statues.",
+            "Wait—why does a family car sound like a jet?",
+            "Zero chrome flex, pure midnight aerodynamics.",
+            "Book the test drive before the showroom closes.",
+        ]
 
     if is_hinglish and is_dating:
         return [
@@ -371,8 +384,24 @@ def generate_keyword_script(
             )
             cursor = end_t
         total_words = sum(b.word_count for b in beats)
+        has_visual_cue = bool(re.search(r"\b(anime|cinematic|realistic|low-?poly|visual|ad|commercial)\b", req.query, re.I))
         if wants_split:
-            blocks = [f"#### {part_titles[i]} ({b.time_window})\n```text\n{b.spoken_line}\n```" for i, b in enumerate(beats)]
+            if has_visual_cue:
+                style_tag = "2D anime speedlines + photorealistic cinematic lighting, 9:16"
+                cam_pool = ["low-angle tracking shot", "tight 35mm whip-pan", "dutch-tilt close-up", "static deadpan wide", "drone pull-back", "macro headlight flare"]
+                blocks = [
+                    (
+                        f"#### {part_titles[i]} ({b.time_window})\n"
+                        f"```text\n"
+                        f"Style: {style_tag}\n"
+                        f"Camera: {cam_pool[i % len(cam_pool)]}\n"
+                        f"Spoken: {b.spoken_line}\n"
+                        f"```"
+                    )
+                    for i, b in enumerate(beats)
+                ]
+            else:
+                blocks = [f"#### {part_titles[i]} ({b.time_window})\n```text\n{b.spoken_line}\n```" for i, b in enumerate(beats)]
             full_script = "\n\n".join(blocks)
         else:
             transitions = ["hard-cut", "snap-zoom-in", "whip-pan", "deadpan-freeze"]

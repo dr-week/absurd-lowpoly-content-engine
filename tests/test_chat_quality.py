@@ -154,3 +154,22 @@ def test_variable_times_and_parts_even_windows_no_duplicates(tmp_path: Path) -> 
     assert t2["script"]["target_duration_seconds"] == 18
     assert len(t2["script"]["beats"]) == 3
 
+
+def test_car_viral_ad_anime_cinematic_20s_2_parts(tmp_path: Path) -> None:
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "car_ad.db"))
+    client = TestClient(app)
+
+    q = "Create a script for a car viral add with anime plus realistic cinematic, viral, curious reel script from 20 sec. With 2 parts"
+    res = client.post("/chat", json={"messages": [{"role": "user", "content": q}]})
+    assert res.status_code == 200
+    data = res.json()
+    script = data["script"]
+    assert script["target_duration_seconds"] == 20
+    assert len(script["beats"]) == 2
+    assert "from . With" not in data["keyword"]
+    assert "algorithm" not in data["reply"].lower()
+    assert "headlights" in data["reply"].lower() or "sedan" in data["reply"].lower() or "car" in data["reply"].lower()
+    assert data["reply"].count("#### Part ") == 2
+    assert "2D anime" in data["reply"]
+
+
