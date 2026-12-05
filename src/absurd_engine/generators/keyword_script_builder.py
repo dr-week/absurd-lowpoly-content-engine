@@ -115,17 +115,38 @@ def generate_keyword_script(
             )
             cursor = end_t
         total_words = sum(b.word_count for b in beats)
-        blocks = [
-            f"#### {part_titles[i]} ({b.time_window})\n```text\n{b.spoken_line}\n```"
-            for i, b in enumerate(beats)
-        ]
+        wants_split = bool(re.search(r"\b(split|divide|4\s*parts|in\s*parts|separate\s*parts)\b", req.query, re.I))
+        if wants_split:
+            blocks = [
+                f"#### {part_titles[i]} ({b.time_window})\n```text\n{b.spoken_line}\n```"
+                for i, b in enumerate(beats)
+            ]
+            full_script = "\n\n".join(blocks)
+        else:
+            lines = [
+                f'topic: "{keyword}"',
+                f'duration: "{target_sec}s"',
+                "design_language:",
+                '  aspect_ratio: "9:16 (1080x1920)"',
+                '  safe_zone: "middle 60% (Y: 420-1450px)"',
+                '  palette: "Editorial Daylight (#F7F4EF / #161618 / #E85D2A)"',
+                '  style: "1998 PS1 low-poly / 2D anime-meets-reality, flat shading"',
+                '  kinetic_ui: "cubic-bezier(0.16, 1, 0.3, 1), 2-5 word badges"',
+                f'pov_overlay: "POV: {keyword}"',
+                "script:",
+                *[
+                    f'  - part: "{part_titles[i]} ({b.time_window})"\n    spoken: "{b.spoken_line}"'
+                    for i, b in enumerate(beats)
+                ],
+            ]
+            full_script = "```yaml\n" + "\n".join(lines) + "\n```"
         return KeywordScriptResult(
             keyword=keyword,
             target_duration_seconds=target_sec,
             estimated_duration_seconds=round(total_words / WORDS_PER_SECOND, 1),
             total_words=total_words,
             beats=beats,
-            full_script="\n\n".join(blocks),
+            full_script=full_script,
         )
 
     return provider.generate_structured(

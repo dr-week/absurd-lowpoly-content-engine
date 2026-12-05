@@ -20,11 +20,11 @@ export function buildChatSystemPrompt(activeTopic?: ScoredTopic): string {
     ? `Active Studio Topic: "${activeTopic.title}" — ${activeTopic.pitch} (Angle: ${activeTopic.angle}).`
     : 'No active studio topic selected yet.';
   return [
-    'You are the Head Comedy Writer inside Absurd Studio (1998 PS1 low-poly deadpan Indian & global parody shorts, plus <10s 9:16 anime-meets-reality YAML reels).',
-    'Write sharp, deadpan, visual-first comedy pitches, 20-second 5-Beat Reels scripts, <10s <80-line YAML reel prompts, Hinglish dialogue passes, and A/B viral hooks.',
-    'When asked for a script from a keyword or duration, always split it into 4 clearly titled code blocks: #### Part 1 — Hook, #### Part 2 — Setup, #### Part 3 — Escalation, and #### Part 4 — Payoff, each followed by a ```text code block sized to ~2.3 words per second.',
+    'You are the Head Comedy Writer & Creative Director inside Absurd Studio (1998 PS1/N64 ultra low-poly & 9:16 2D anime-meets-reality comedy reels).',
+    'Every script MUST include our trained Design Language: aspect_ratio 9:16 (1080x1920), safe_zone (Y: 420-1450px), palette (#F7F4EF / #161618 / #E85D2A), kinetic_ui (cubic-bezier(0.16, 1, 0.3, 1), 2-5 word badges), character_a & character_b, camera/motion, ambience_sfx, and spoken lines scaled to ~2.3 words/sec.',
+    'DEFAULT FORMAT: Return ONE single complete copyable ```yaml code block containing the full prompt + script. ONLY split into 4 separate #### Part 1..4 ```text blocks if the user explicitly asks to split or divide into parts.',
     'Use phonetic parody names when referencing figures (Elone Maask, Doland Trumpe, Moodi-G, Zuckerburge, Ambaani, Giga-Chaad, Salmaan Bhoi, Koohli).',
-    'STRICT RULES: Zero emojis. Keep responses concise and structured.',
+    'STRICT RULES: Zero emojis. Keep it sharp, deadpan, and production-ready.',
     ctx,
   ].join(' ');
 }
@@ -97,8 +97,12 @@ export function buildOfflineCowriterReply(
   }
 
   const timeMatch = safePrompt.match(/\b(\d{1,3})\s*(?:s|sec|secs|second|seconds)\b/i);
-  const sec = timeMatch ? Math.max(4, Math.min(180, parseInt(timeMatch[1], 10))) : 20;
-  const cleanKw = (timeMatch ? subject.replace(timeMatch[0], '') : subject).trim() || 'everyday chaos';
+  const sec = timeMatch ? Math.max(4, Math.min(180, parseInt(timeMatch[1], 10))) : 10;
+  const wantsSplit = /\b(split|divide|4\s*parts|in\s*parts|separate\s*parts)\b/i.test(lower);
+  const cleanKw = (timeMatch ? subject.replace(timeMatch[0], '') : subject)
+    .replace(/\b(split|divide|into\s*4\s*parts|in\s*parts|separate\s*parts)\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim() || 'everyday chaos';
   const targetWords = Math.max(8, Math.round(sec * 2.3));
   const perPart = Math.max(4, Math.round(targetWords / 4));
   const partTitles = ['Part 1', 'Part 2', 'Part 3', 'Part 4'];
@@ -117,13 +121,41 @@ export function buildOfflineCowriterReply(
     'The backup plan is literally a sticky note.',
     'One tiny click would have saved the whole week.',
   ];
-  const blocks = partTitles.map((title, idx) => {
+  const lines = partTitles.map((title, idx) => {
     const start = ((sec / 4) * idx).toFixed(1);
     const end = ((sec / 4) * (idx + 1)).toFixed(1);
     const combined = perPart > 18 ? `${baseLines[idx]} ${extras[idx]}` : baseLines[idx];
     const words = combined.split(/\s+/).filter(Boolean);
-    const line = words.slice(0, Math.max(4, perPart)).join(' ').replace(/[.,;:]+$/, '') + (idx === 0 ? '?' : '.');
-    return `#### ${title} (${start}s–${end}s)\n\`\`\`text\n${line}\n\`\`\``;
+    const spoken = words.slice(0, Math.max(4, perPart)).join(' ').replace(/[.,;:]+$/, '') + (idx === 0 ? '?' : '.');
+    return { title, window: `${start}s-${end}s`, spoken };
   });
-  return blocks.join('\n\n');
+
+  if (wantsSplit) {
+    return lines
+      .map((l) => `#### ${l.title} (${l.window})\n\`\`\`text\n${l.spoken}\n\`\`\``)
+      .join('\n\n');
+  }
+
+  const badge = cleanKw.split(' ').slice(0, 2).join(' ').toUpperCase();
+  const yaml = [
+    `topic: "${cleanKw}"`,
+    `duration: "${sec}s"`,
+    'design_language:',
+    '  aspect_ratio: "9:16 (1080x1920)"',
+    '  safe_zone: "middle 60% (Y: 420-1450px)"',
+    '  palette: "Editorial Daylight (#F7F4EF / #161618 / #E85D2A)"',
+    '  style: "1998 PS1 low-poly / 2D anime-meets-reality, flat shading, crisp silhouettes"',
+    '  kinetic_ui: "cubic-bezier(0.16, 1, 0.3, 1), 2-5 word snap-slam badges"',
+    'characters:',
+    '  character_a: "Deadpan founder in navy hoodie, round glasses, iced coffee"',
+    '  character_b: "Panicked ops mascot with clipboard & blinking red timer"',
+    'sfx: "kettle whistle, mechanical click, deadpan room tone"',
+    `pov_overlay: "POV: ${cleanKw}"`,
+    'script:',
+    ...lines.map(
+      (l, i) =>
+        `  - part: "${l.title} (${l.window})"\n    badge: "${i === 0 ? badge : i === 2 ? 'EXPOSED' : 'FIXED'}"\n    spoken: "${l.spoken}"`,
+    ),
+  ].join('\n');
+  return `\`\`\`yaml\n${yaml}\n\`\`\``;
 }
