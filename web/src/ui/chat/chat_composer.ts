@@ -96,7 +96,7 @@ export function renderChatComposer(params: {
       title: 'Voice Dictation (Web Speech API)',
       ariaLabel: 'Voice Dictation',
     });
-    micBtn.innerHTML = uiGlyphs.chat();
+    micBtn.innerHTML = uiGlyphs.mic();
     micBtn.addEventListener('click', () => {
       startVoiceDictation((transcript) => {
         input.value = input.value ? `${input.value} ${transcript}` : transcript;

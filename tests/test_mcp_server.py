@@ -227,3 +227,65 @@ def test_mcp_ui_controller_every_button_and_random_chats(tmp_path: Path) -> None
     assert mcp_call(60, "ui_navigate", {"view": "logs"})["active_view"] == "logs"
     assert mcp_call(61, "ui_click_button", {"button_id": "btn-clear-logs"})["state"]["action_log"] == []
 
+
+def test_mcp_batch_control_and_random_chat_stress(tmp_path: Path) -> None:
+    import random
+
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "batch_mcp.db"))
+    client = TestClient(app)
+
+    # 1. Single-call batch control: set theme -> send chat -> copy part 2 -> open stage -> play
+    batch_res = client.post(
+        "/mcp",
+        json={
+            "jsonrpc": "2.0",
+            "id": 100,
+            "method": "tools/call",
+            "params": {
+                "name": "ui_batch_actions",
+                "arguments": {
+                    "actions": [
+                        {"op": "set_theme", "theme": "noir"},
+                        {"op": "send_chat", "message": "tiffin box heist 22s"},
+                        {"op": "click_button", "button_id": "btn-copy-part-2"},
+                        {"op": "click_button", "button_id": "btn-open-in-stage"},
+                        {"op": "click_button", "button_id": "btn-stage-play"},
+                    ]
+                },
+            },
+        },
+    ).json()["result"]["content"][0]["json"]
+    assert batch_res["executed"] == 5
+    assert batch_res["state"]["theme"] == "noir"
+    assert batch_res["state"]["active_view"] == "stage"
+    assert batch_res["state"]["stage_playing"] is True
+    assert batch_res["state"]["clipboard_text"]
+
+    # 2. Very random 25-prompt chat stress test across varied lengths & phrasing
+    rng = random.Random(42)
+    topics = [
+        "chai tapri wifi", "wedding DJ battery", "landlord painting bill", "startup intern coffee",
+        "train upper berth", "gym mirror selfie", "client says quick tweak", "zomato 1am craving",
+        "parent WhatsApp forward", "passport photo booth", "haircut regret", "monsoon pothole",
+        "office AC war", "credit card reward trap", "dentist small talk", "elevator awkward silence",
+        "expired coupon drama", "zoom unmute fail", "hostel maggi tax", "parcel neighbor",
+        "rickshaw no change", "meeting could be email", "phone 1% battery", "weekend laundry mountain",
+        "free sample hustle",
+    ]
+    for idx, topic in enumerate(topics):
+        sec = rng.choice([8, 12, 15, 20, 25, 30, 45, 60])
+        res = client.post(
+            "/mcp",
+            json={
+                "jsonrpc": "2.0",
+                "id": 200 + idx,
+                "method": "tools/call",
+                "params": {"name": "ui_send_chat", "arguments": {"message": f"{topic} {sec}s"}},
+            },
+        ).json()["result"]["content"][0]["json"]
+        script = res["script"]
+        assert script["target_duration_seconds"] == sec
+        assert len(script["beats"]) == 4
+        assert abs(script["estimated_duration_seconds"] - sec) <= 2.0
+
+

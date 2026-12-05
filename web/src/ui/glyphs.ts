@@ -8,7 +8,12 @@ export type GlyphName =
   | 'shield'
   | 'sparkles'
   | 'sliders'
-  | 'clock';
+  | 'clock'
+  | 'plus'
+  | 'check'
+  | 'close'
+  | 'chat'
+  | 'mic';
 
 const PATHS: Record<GlyphName, string> = {
   send: '<path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/>',
@@ -21,6 +26,11 @@ const PATHS: Record<GlyphName, string> = {
   sparkles: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/>',
   sliders: '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/>',
   clock: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>',
+  plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  close: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>',
 };
 
 export function renderGlyph(name: GlyphName, cls = 'studio-glyph'): string {
@@ -39,11 +49,12 @@ export const uiGlyphs = {
   sparkles: (cls?: string) => renderGlyph('sparkles', cls),
   sliders: (cls?: string) => renderGlyph('sliders', cls),
   clock: (cls?: string) => renderGlyph('clock', cls),
-  plus: (cls?: string) => renderGlyph('sparkles', cls),
-  check: (cls?: string) => renderGlyph('sparkles', cls),
-  close: (cls?: string) => renderGlyph('pause', cls),
+  plus: (cls?: string) => renderGlyph('plus', cls),
+  check: (cls?: string) => renderGlyph('check', cls),
+  close: (cls?: string) => renderGlyph('close', cls),
   frame: (cls?: string) => renderGlyph('shield', cls),
-  chat: (cls?: string) => renderGlyph('send', cls),
+  chat: (cls?: string) => renderGlyph('chat', cls),
+  mic: (cls?: string) => renderGlyph('mic', cls),
   save: (cls?: string) => renderGlyph('copy', cls),
   spark: (cls?: string) => renderGlyph('sparkles', cls),
   reset: (cls?: string) => renderGlyph('clock', cls),

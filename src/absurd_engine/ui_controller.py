@@ -309,3 +309,25 @@ class UIController:
             return {"clicked": button_id, "state": self.get_state()}
 
         return {"clicked": button_id, "state": self.get_state()}
+
+    def run_batch(self, actions: list[dict[str, Any]]) -> dict[str, Any]:
+        """Execute a sequence of UI actions (navigate, set_theme, send_chat, click_button) in 1 fast call."""
+        results: list[dict[str, Any]] = []
+        for step in actions:
+            op = step.get("op") or step.get("action")
+            if op == "navigate":
+                self.navigate(str(step["view"]))  # type: ignore[arg-type]
+                results.append({"op": "navigate", "view": self.state.active_view})
+            elif op == "set_theme":
+                self.set_theme(str(step["theme"]))  # type: ignore[arg-type]
+                results.append({"op": "set_theme", "theme": self.state.theme})
+            elif op == "send_chat":
+                dur = step.get("duration_seconds")
+                out = self.send_chat(str(step["message"]), duration_seconds=int(dur) if dur is not None else None)
+                results.append({"op": "send_chat", "keyword": out["script"]["keyword"], "parts": len(out["script"]["beats"])})
+            elif op == "click_button":
+                out = self.click_button(str(step["button_id"]), payload=step.get("payload"))
+                results.append({"op": "click_button", "button_id": step["button_id"], "toast": self.state.last_toast})
+            else:
+                raise ValueError(f"Unknown batch op: {op}")
+        return {"executed": len(results), "results": results, "state": self.get_state()}

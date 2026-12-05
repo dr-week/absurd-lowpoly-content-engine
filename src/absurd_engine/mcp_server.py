@@ -283,6 +283,32 @@ MCP_TOOLS: list[dict[str, Any]] = [
             "required": ["message"],
         },
     },
+    {
+        "name": "ui_batch_actions",
+        "description": "Execute multiple UI actions (navigate, set_theme, send_chat, click_button) in a single fast MCP call.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "actions": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "op": {"type": "string", "enum": ["navigate", "set_theme", "send_chat", "click_button"]},
+                            "view": {"type": "string"},
+                            "theme": {"type": "string"},
+                            "message": {"type": "string"},
+                            "duration_seconds": {"type": "integer"},
+                            "button_id": {"type": "string"},
+                            "payload": {"type": "object"},
+                        },
+                        "required": ["op"],
+                    },
+                },
+            },
+            "required": ["actions"],
+        },
+    },
 ]
 
 
@@ -387,18 +413,22 @@ async def handle_mcp_request(payload: dict[str, Any], settings: EngineSettings) 
                 avoid_topics = list(ctx["avoid_topics"])
                 topic = str(args["topic"])
                 pov_line = args.get("pov_line")
-                variants = []
-                for idx in range(3):
-                    res = generate_anime_reel(
-                        llm,
-                        topic,
-                        pov_line=pov_line,
-                        avoid_characters=avoid_chars,
-                        avoid_story_logic=ctx["avoid_story_logic"],
-                        avoid_topics=avoid_topics + [f"ab-{idx}"],
+                variants = list(
+                    await asyncio.gather(
+                        *(
+                            asyncio.to_thread(
+                                generate_anime_reel,
+                                llm,
+                                topic,
+                                pov_line=pov_line,
+                                avoid_characters=avoid_chars,
+                                avoid_story_logic=ctx["avoid_story_logic"],
+                                avoid_topics=avoid_topics + [f"ab-{idx}"],
+                            )
+                            for idx in range(3)
+                        )
                     )
-                    avoid_chars.extend([res.spec.character_a, res.spec.character_b])
-                    variants.append(res)
+                )
                 winner_idx = max(range(3), key=lambda i: (variants[i].viral_score, variants[i].surprise_factor))
                 data = {
                     "topic": topic,
@@ -531,6 +561,11 @@ async def handle_mcp_request(payload: dict[str, Any], settings: EngineSettings) 
                 ui = _get_ui_controller(settings)
                 dur = args.get("duration_seconds")
                 res = ui.send_chat(str(args["message"]), duration_seconds=int(dur) if dur is not None else None)
+                return {"jsonrpc": "2.0", "id": req_id, "result": _tool_result(res)}
+
+            if name == "ui_batch_actions":
+                ui = _get_ui_controller(settings)
+                res = ui.run_batch(list(args.get("actions") or []))
                 return {"jsonrpc": "2.0", "id": req_id, "result": _tool_result(res)}
 
             return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}
