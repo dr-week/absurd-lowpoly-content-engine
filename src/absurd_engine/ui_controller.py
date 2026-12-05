@@ -80,6 +80,7 @@ class UIControllerState(BaseModel):
     last_keyword_script: dict[str, Any] | None = None
     last_anime_reel: dict[str, Any] | None = None
     saved_reels_count: int = 0
+    seq: int = 0
     action_log: list[dict[str, str]] = Field(default_factory=list)
 
 
@@ -91,6 +92,7 @@ class UIController:
         self.state = UIControllerState()
 
     def _log(self, action: str, detail: str = "") -> None:
+        self.state.seq += 1
         self.state.action_log.append(
             {
                 "ts": datetime.now(timezone.utc).isoformat(),

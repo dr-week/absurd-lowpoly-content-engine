@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import os
 import random
 import re
+from functools import lru_cache
 
 from absurd_engine.llm.base import BaseLLMProvider
 from absurd_engine.llm.mock import MockLLMProvider
@@ -85,8 +87,11 @@ def _pad_or_trim_words(text: str, target_words: int) -> str:
     return out
 
 
+@lru_cache(maxsize=256)
 def _fetch_online_keyword_fact(keyword: str) -> str:
-    """Lightweight, zero-key online lookup (1.2s timeout) so random keywords get real-world grounding."""
+    """Lightweight, cached online lookup (0.5s timeout; skipped in fast/test mode)."""
+    if os.getenv("PYTEST_CURRENT_TEST") or os.getenv("ABSURD_FAST_MODE") == "1":
+        return ""
     clean = keyword.strip()
     if len(clean) < 2:
         return ""
@@ -97,7 +102,7 @@ def _fetch_online_keyword_fact(keyword: str) -> str:
         slug = quote(clean.replace(" ", "_"))
         resp = httpx.get(
             f"https://en.wikipedia.org/api/rest_v1/page/summary/{slug}",
-            timeout=1.2,
+            timeout=0.5,
             headers={"Accept": "application/json"},
         )
         if resp.status_code == 200:

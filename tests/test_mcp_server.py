@@ -288,4 +288,18 @@ def test_mcp_batch_control_and_random_chat_stress(tmp_path: Path) -> None:
         assert len(script["beats"]) == 4
         assert abs(script["estimated_duration_seconds"] - sec) <= 2.0
 
+    smoke = client.post(
+        "/mcp",
+        json={
+            "jsonrpc": "2.0",
+            "id": 300,
+            "method": "tools/call",
+            "params": {"name": "mcp_fast_smoke_test", "arguments": {"query": "social media plan 10s"}},
+        },
+    ).json()["result"]["content"][0]["json"]
+    assert smoke["passed"] is True
+    assert smoke["total_ms"] < 1000
+    assert smoke["single_has_design_language"] is True
+    assert smoke["split_parts_count"] == 4
+
 

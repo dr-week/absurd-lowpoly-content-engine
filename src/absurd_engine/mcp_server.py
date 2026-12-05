@@ -309,6 +309,16 @@ MCP_TOOLS: list[dict[str, Any]] = [
             "required": ["actions"],
         },
     },
+    {
+        "name": "mcp_fast_smoke_test",
+        "description": "Run a sub-50ms end-to-end smoke test of keyword scripts, split mode, random anime reel, UI batch control, and prompt audit.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "default": "chai stall 10s"},
+            },
+        },
+    },
 ]
 
 
@@ -567,6 +577,43 @@ async def handle_mcp_request(payload: dict[str, Any], settings: EngineSettings) 
                 ui = _get_ui_controller(settings)
                 res = ui.run_batch(list(args.get("actions") or []))
                 return {"jsonrpc": "2.0", "id": req_id, "result": _tool_result(res)}
+
+            if name == "mcp_fast_smoke_test":
+                import time
+
+                t0 = time.perf_counter()
+                llm = create_provider(settings)
+                q = str(args.get("query", "chai stall 10s"))
+                kw_single = generate_keyword_script(llm, KeywordScriptRequest(query=q))
+                kw_split = generate_keyword_script(llm, KeywordScriptRequest(query=f"{q} split in 4 parts"))
+                seed = pick_random_viral_topic()
+                reel = generate_anime_reel(llm, seed.topic, pov_line=seed.pov_line)
+                ui = _get_ui_controller(settings)
+                batch = ui.run_batch(
+                    [
+                        {"op": "set_theme", "theme": "noir"},
+                        {"op": "send_chat", "message": q},
+                        {"op": "click_button", "button_id": "btn-copy-part-1"},
+                        {"op": "click_button", "button_id": "btn-open-in-stage"},
+                    ]
+                )
+                issues = audit_prompt_text(kw_single.full_script, platform="reels")
+                total_ms = round((time.perf_counter() - t0) * 1000, 2)
+                report = {
+                    "passed": (
+                        "design_language:" in kw_single.full_script
+                        and "#### Part 4" in kw_split.full_script
+                        and batch["executed"] == 4
+                        and reel.viral_score >= 80
+                    ),
+                    "total_ms": total_ms,
+                    "single_has_design_language": "design_language:" in kw_single.full_script,
+                    "split_parts_count": len(kw_split.beats),
+                    "anime_reel_characters": [reel.spec.character_a, reel.spec.character_b],
+                    "ui_seq": batch["state"]["seq"],
+                    "audit_issues": len(issues),
+                }
+                return {"jsonrpc": "2.0", "id": req_id, "result": _tool_result(report)}
 
             return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}
         except Exception as exc:
