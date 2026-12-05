@@ -335,6 +335,18 @@ MCP_TOOLS: list[dict[str, Any]] = [
         "description": "Automatically scan and return the live modular codebase index (backend Python, frontend TypeScript, SCSS).",
         "inputSchema": {"type": "object", "properties": {}},
     },
+    {
+        "name": "search_meme_dialogs",
+        "description": "Search the SQLite FTS5 database of famous short viral meme, Instagram Reels, and TikTok dialogs.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "Search query or topic (e.g. 'budget', 'client', 'hook')"},
+                "limit": {"type": "integer", "default": 5},
+            },
+            "required": ["query"],
+        },
+    },
 ]
 
 
@@ -641,6 +653,12 @@ async def handle_mcp_request(payload: dict[str, Any], settings: EngineSettings) 
                 from absurd_engine.code_indexer import build_codebase_index
 
                 return {"jsonrpc": "2.0", "id": req_id, "result": _tool_result(build_codebase_index())}
+
+            if name == "search_meme_dialogs":
+                from absurd_engine.meme_dialog_db import MemeDialogDB
+
+                hits = MemeDialogDB(settings.db_path).search(str(args.get("query", "")), limit=int(args.get("limit", 5)))
+                return {"jsonrpc": "2.0", "id": req_id, "result": _tool_result(hits)}
 
             return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}
         except Exception as exc:

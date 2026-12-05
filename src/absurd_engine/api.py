@@ -542,6 +542,25 @@ def create_app(settings: EngineSettings | None = None) -> FastAPI:
 
         return list_chat_logs()
 
+    @app.get("/meme-dialogs")
+    async def api_list_meme_dialogs(platform: str | None = None, best_beat: str | None = None, limit: int = 50) -> list[dict[str, Any]]:
+        from absurd_engine.meme_dialog_db import MemeDialogDB
+
+        return MemeDialogDB(cfg.db_path).list_all(platform=platform, best_beat=best_beat, limit=limit)
+
+    @app.get("/meme-dialogs/search")
+    async def api_search_meme_dialogs(q: str, limit: int = 10) -> list[dict[str, Any]]:
+        from absurd_engine.meme_dialog_db import MemeDialogDB
+
+        return MemeDialogDB(cfg.db_path).search(q, limit=limit)
+
+    @app.post("/meme-dialogs")
+    async def api_add_meme_dialog(payload: dict[str, Any]) -> dict[str, Any]:
+        from absurd_engine.meme_dialog_db import MemeDialogDB, MemeDialogEntry
+
+        entry = MemeDialogEntry(**payload)
+        return MemeDialogDB(cfg.db_path).add_dialog(entry)
+
     return app
 
 

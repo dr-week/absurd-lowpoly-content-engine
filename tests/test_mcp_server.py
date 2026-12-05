@@ -336,4 +336,20 @@ def test_mcp_batch_control_and_random_chat_stress(tmp_path: Path) -> None:
     assert logs_res.status_code == 200
     assert any(item["thread_id"] == "mcp_ui" and item["lines"] >= 1 for item in logs_res.json())
 
+    # Meme / Instagram / TikTok short dialog DB
+    dialogs = client.get("/meme-dialogs").json()
+    assert len(dialogs) >= 25
+    search_hits = client.get("/meme-dialogs/search", params={"q": "budget"}).json()
+    assert len(search_hits) >= 1
+    mcp_dialogs = client.post(
+        "/mcp",
+        json={
+            "jsonrpc": "2.0",
+            "id": 303,
+            "method": "tools/call",
+            "params": {"name": "search_meme_dialogs", "arguments": {"query": "client", "limit": 3}},
+        },
+    ).json()["result"]["content"][0]["json"]
+    assert len(mcp_dialogs) >= 1
+
 
