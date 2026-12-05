@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T14:58:50.455428+00:00",
+  "updated_at": "2026-12-05T23:40:27.505864+00:00",
   "count": 30,
   "keywords": [
     "scientists",
@@ -19,6 +19,7 @@
     "secret",
     "these",
     "time",
+    "year-old",
     "abbey's",
     "alien",
     "american",
@@ -34,7 +35,6 @@
     "blackbirds",
     "born",
     "brain-computer",
-    "brewing",
     "brick",
     "build"
   ],
@@ -44,6 +44,12 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Fri, 04 Dec 2026 12:53:21 EST",
       "url": "https://www.sciencedaily.com/releases/2026/12/261201200715.htm"
+    },
+    {
+      "title": "Scientists finally crack the secret code of a 400-year-old shipwreck lock",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Sat, 05 Dec 2026 11:49:51 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261201005910.htm"
     },
     {
       "title": "Two gorillas form an ingenious “living ladder” to outsmart an electric fence",
@@ -212,12 +218,6 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Thu, 19 Nov 2026 05:59:55 EST",
       "url": "https://www.sciencedaily.com/releases/2026/11/261118065528.htm"
-    },
-    {
-      "title": "Why do farts smell so bad? The secret is brewing in your gut",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Wed, 18 Nov 2026 06:55:21 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261118065521.htm"
     }
   ]
 }
