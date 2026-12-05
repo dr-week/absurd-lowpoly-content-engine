@@ -1,9 +1,9 @@
 # Modular Codebase Index (Auto-Generated)
 
-- **Backend Python Modules:** `41`
+- **Backend Python Modules:** `42`
 - **Frontend TypeScript Modules:** `139`
 - **SCSS Stylesheets:** `14`
-- **Total Indexed Files:** `194`
+- **Total Indexed Files:** `195`
 
 Run `uv run python -m absurd_engine.code_indexer` to refresh this index automatically.
 
@@ -13,7 +13,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | :--- | :---: | :--- | :--- |
 | `src/absurd_engine/__init__.py` | 3 | — | Absurd Low-Poly Content Engine — backend for PS1/N64 absurdist storyboards and video prompts. |
 | `src/absurd_engine/ad_buying.py` | 78 | `AdCampaignMetrics`, `AdActionRecommendation`, `evaluate_ad_campaign` | Phase 1-2 Bounded Ad-Buying Guardrail, Fatigue Detector & HITL Decision Engine. |
-| `src/absurd_engine/api.py` | 548 | `VideoFromIdeaRequest`, `EpisodeExportResponse`, `BatchExportResponse`, `LintEpisodeRequest`, `create_app` | FastAPI backend for the Absurd Low-Poly Content Engine (UI-ready REST API). |
+| `src/absurd_engine/api.py` | 567 | `VideoFromIdeaRequest`, `EpisodeExportResponse`, `BatchExportResponse`, `LintEpisodeRequest`, `create_app` | FastAPI backend for the Absurd Low-Poly Content Engine (UI-ready REST API). |
 | `src/absurd_engine/benchmark.py` | 172 | `estimate_tokens`, `BenchmarkComparison`, `run_token_benchmark` | Token efficiency benchmark: compares manual prompting, v1 modular, and v2 fused engine. |
 | `src/absurd_engine/chat_logger.py` | 58 | `log_chat_turn`, `list_chat_logs` | Automatic Chat System Logger — writes structured JSONL logs into `logs/chat/`. |
 | `src/absurd_engine/cli.py` | 294 | `trends`, `idea`, `generate`, `batch`, `history` | Typer + Rich CLI for generating PS1/N64 absurdist ideas, storyboards, 20s video prompts, trends, and |
@@ -39,8 +39,9 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/llm/http_client.py` | 57 | `ResilientHTTPMixin` | Shared HTTP helper with connection reuse and exponential backoff for 429/503/timeouts. |
 | `src/absurd_engine/llm/mock.py` | 578 | `MockLLMProvider` | Deterministic offline mock provider for instant testing without API keys. |
 | `src/absurd_engine/llm/openai_compat.py` | 66 | `OpenAICompatProvider` | OpenAI-compatible provider (OpenAI, OpenRouter, Groq, Together, Ollama, vLLM, LM Studio). |
-| `src/absurd_engine/mcp_server.py` | 697 | `handle_mcp_request`, `run_stdio_server`, `main` | Full JSON-RPC 2.0 Model Context Protocol (MCP) server for Absurd Low-Poly Content Engine. |
+| `src/absurd_engine/mcp_server.py` | 715 | `handle_mcp_request`, `run_stdio_server`, `main` | Full JSON-RPC 2.0 Model Context Protocol (MCP) server for Absurd Low-Poly Content Engine. |
 | `src/absurd_engine/mechanics.py` | 90 | `SurrealMechanic`, `get_mechanic`, `pick_mechanic` | Phase 2: Broken-Physics Mechanic Library for 1998 PS1/N64 absurdist variety. |
+| `src/absurd_engine/meme_dialog_db.py` | 171 | `MemeDialogEntry`, `MemeDialogDB` | SQLite FTS5 Database of Famous Short Viral Meme, Instagram Reels & TikTok Dialogs. |
 | `src/absurd_engine/parody.py` | 104 | `sanitize_parody_text`, `strip_video_forbidden`, `find_exact_proper_name_leaks`, `has_emoji` | Phonetic lookalike parody sanitizer, parallel-dimension rules, and forbidden-token strippers. |
 | `src/absurd_engine/playbook.py` | 446 | `FrameSlot`, `BeatWindow`, `VisualStyleProfile` | Canonical Playbook rules, templates, timing windows, and aesthetic constraints. |
 | `src/absurd_engine/prompt_auditor.py` | 97 | `PromptAuditIssue`, `PromptAuditRequest`, `PromptAuditResponse`, `audit_prompt_text` | Prompt Continuity & Quality Auditor (ported from Prompting-Buddha). |
