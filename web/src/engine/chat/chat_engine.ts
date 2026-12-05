@@ -51,18 +51,23 @@ export async function generateChatReply(
   try {
     if (base && lastUser) {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 3000);
+      const timer = setTimeout(() => ctrl.abort(), 15000);
       try {
         if (config.sourceMode === 'backend' || config.sourceMode === 'standalone' || config.sourceMode === 'live-free') {
-          const res = await fetch(`${base}/scripts/from-keyword`, {
+          const res = await fetch(`${base}/chat`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ query: lastUser }),
+            body: JSON.stringify({
+              messages: messages.map((m) => ({ role: m.role, content: m.content })),
+              message: lastUser,
+              active_topic: activeTopic?.title ?? '',
+            }),
             signal: ctrl.signal,
           });
           if (res.ok) {
-            const data = (await res.json()) as { full_script?: string };
-            if (data.full_script?.trim()) return finalize(data.full_script);
+            const data = (await res.json()) as { reply?: string; is_mock?: boolean };
+            const shouldUseBackend = config.sourceMode !== 'live-free' || data.is_mock === false;
+            if (shouldUseBackend && data.reply?.trim()) return finalize(data.reply);
           }
         } else {
           const gRes = await fetch(`${base}/research/ground`, {
@@ -74,7 +79,7 @@ export async function generateChatReply(
           if (gRes.ok) {
             const brief = (await gRes.json()) as { domain?: string; logical_angle?: string; hook_strategy?: string };
             if (brief.logical_angle) {
-              system += ` Grounding (${brief.domain ?? 'general'}): ${brief.logical_angle} Hook strategy: ${brief.hook_strategy ?? ''}.`;
+              system += ` Internal creative direction (do NOT echo these labels in output): ${brief.logical_angle} ${brief.hook_strategy ?? ''}.`;
             }
           }
         }

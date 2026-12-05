@@ -75,6 +75,20 @@ def parse_requested_part_count(query: str) -> tuple[bool, int]:
     return wants_split, max(2, min(6, count))
 
 
+_DANGLING_WORDS = frozenset(
+    {
+        "a", "an", "the", "in", "on", "at", "to", "for", "of", "with", "into",
+        "from", "by", "as", "while", "now", "and", "or", "but", "is", "are",
+        "was", "were", "be", "my", "your", "our", "his", "her", "their", "this",
+        "that", "these", "those", "all", "whole", "every", "still",
+    }
+)
+
+
+def _yaml_str(text: str) -> str:
+    return text.replace('"', "'").replace("\n", " ").strip()
+
+
 def _pad_or_trim_words(text: str, target_words: int) -> str:
     words = text.split()
     extensions = [
@@ -89,23 +103,143 @@ def _pad_or_trim_words(text: str, target_words: int) -> str:
         "Everyone freezes.",
         "Nobody blinks.",
     ]
-    while len(words) < target_words:
-        remaining = target_words - len(words)
-        added = False
-        for ext in extensions:
-            ext_words = ext.split()
-            if len(ext_words) <= remaining + 1:
-                words.extend(ext_words)
-                added = True
+    if len(words) <= target_words + 2:
+        while len(words) < target_words:
+            remaining = target_words - len(words)
+            added = False
+            for ext in extensions:
+                ext_words = ext.split()
+                if len(ext_words) <= remaining + 1:
+                    words.extend(ext_words)
+                    added = True
+                    break
+            if not added:
                 break
-        if not added:
-            break
-    if len(words) > target_words + 2:
-        words = words[:target_words]
-    out = " ".join(words).rstrip(".,;:-")
+    else:
+        clauses = [c.strip() for c in re.split(r"(?<=[.!?;])\s+|—", text.strip()) if c.strip()]
+        kept: list[str] = []
+        for cl in clauses:
+            cl_words = cl.split()
+            if not kept or len(kept) + len(cl_words) <= target_words + 2:
+                kept.extend(cl_words)
+            else:
+                break
+        words = kept
+        if len(words) > target_words + 2:
+            words = words[: max(3, target_words)]
+            while len(words) > 3 and words[-1].split("—")[-1].lower().rstrip(".,;:-?!") in _DANGLING_WORDS:
+                words.pop()
+    out = " ".join(words).rstrip(".,;:-—")
     if not out.endswith(("?", "!")):
         out += "."
     return out
+
+
+def _fetch_meme_payoff(keyword: str, is_hinglish: bool) -> str:
+    try:
+        from absurd_engine.meme_dialog_db import MemeDialogDB
+
+        db = MemeDialogDB()
+        hits = db.search(keyword, limit=3)
+        if hits:
+            return hits[0].dialog_line
+        if is_hinglish:
+            return "Khatam. Tata. Goodbye. Gaya."
+    except Exception:
+        pass
+    return ""
+
+
+def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_line: str) -> list[str]:
+    q = f"{keyword} {raw_query}"
+    is_hinglish = bool(re.search(r"\b(hinglish|hindi|desi|yaar|bhai|papa|mummy|dost|rishtedar)\b", q, re.I))
+    is_family = bool(re.search(r"\b(dad|papa|mom|mummy|parent|rishtedar|aunt|uncle|sharma|wifi|router|tv|ac|remote)\b", q, re.I))
+    is_dating = bool(re.search(r"\b(breakup|ex|crush|date|tinder|hinge|ghost|text|reply|love|situationship)\b", q, re.I))
+    is_fitness = bool(re.search(r"\b(gym|protein|trainer|workout|leg day|diet|creatine|cardio|scam)\b", q, re.I))
+    is_delivery = bool(re.search(r"\b(zomato|swiggy|zepto|blinkit|delivery|order|1am|rider|coupon|parcel)\b", q, re.I))
+    is_civic = bool(re.search(r"\b(monsoon|pothole|bmc|traffic|metro|auto|rickshaw|train|local|rain)\b", q, re.I))
+    is_marketing = bool(re.search(r"\b(social media|content|marketing|reel|plan|ad|roas|growth|brand|funnel|hook)\b", q, re.I))
+    is_food = bool(re.search(r"\b(chai|tea|coffee|maggi|food|samosa|pizza|biryani|cafe|stall|hotel)\b", q, re.I))
+    is_money = bool(re.search(r"\b(invoice|client|landlord|deposit|salary|rent|tax|gst|upi|budget|startup|pitch|deck|founder)\b", q, re.I))
+
+    payoff_tag = meme_line if meme_line else "System hang!"
+
+    if is_hinglish and is_dating:
+        return [
+            "Raat 2 baje 'we need to talk' aaya.",
+            "Screenshot teen group chats mein forward hua.",
+            "Typing dikh raha hai—phir gayab.",
+            f"Read receipt on, reply zero. {payoff_tag}",
+        ]
+    if is_hinglish:
+        return [
+            f"Bhai, {keyword} ka scene full serious hai.",
+            "Plan simple tha—phir sab ulta pad gaya.",
+            "Sab ek dusre ko dekh ke chup hain.",
+            f"Ek second mein game palat gaya. {payoff_tag}",
+        ]
+    if is_family:
+        return [
+            f"Dad touches {keyword} once—whole house loses signal.",
+            "He blames my phone instead of the blinking red light.",
+            "Mom yells from the kitchen to unplug everything.",
+            "It works after one slap—nobody questions physics.",
+        ]
+    if is_delivery:
+        return [
+            f"Ordered {keyword} hungry—map shows rider in another timezone.",
+            "He calls from outside the gate with zero signal.",
+            "Bag arrives hot, wrong item, extra cutlery.",
+            "Five-star rating anyway because hunger won.",
+        ]
+    if is_fitness:
+        return [
+            f"Signed up for {keyword}—left with three supplements.",
+            "Trainer says normal food is basically poison now.",
+            "Legs shake walking down two stairs outside.",
+            "Still ordered cheese burst on the way home.",
+        ]
+    if is_civic:
+        return [
+            f"Stepped out for {keyword}—now swimming to the bus stop.",
+            "Auto driver quotes double fare with a straight face.",
+            "One giant splash hits only my clean shoes.",
+            "Reached office wet, late, still holding iced coffee.",
+        ]
+    if is_dating:
+        return [
+            f"Sent one risky {keyword}—now staring at three dots.",
+            "Friends already drafted four toxic backup replies.",
+            "Three dots vanish—phone goes face down.",
+            "Left on read; time to delete the app.",
+        ]
+    if is_marketing:
+        return [
+            "Posting daily with zero hook pays rent to the algorithm.",
+            "Everyone picked fonts while opening tension stayed zero.",
+            "One broken bio link leaked forty warm buyers.",
+            "Fix the first line and watch saves double.",
+        ]
+    if is_food:
+        return [
+            f"Promised {keyword} in two minutes—watch says twenty.",
+            "The kettle screams like an alarm while nobody moves.",
+            "Three buyers stare at empty cups in silence.",
+            "He slides a napkin over: still steeping.",
+        ]
+    if is_money:
+        return [
+            f"Loved {keyword} Monday, vanished by invoice Friday.",
+            "Everyone enters a week-long meeting with zero signature.",
+            "Revised deck has seventeen fonts and zero numbers.",
+            "One polite cutoff got the transfer in ten minutes.",
+        ]
+    return [
+        f"Thought {keyword} would be quick—big mistake.",
+        f"Two seconds later, {keyword} triggers {mechanic_name}.",
+        "Everyone stares deadpan while the timer hits zero.",
+        f"Next time, check {keyword} before pressing go.",
+    ]
 
 
 @lru_cache(maxsize=256)
@@ -144,46 +278,18 @@ def generate_keyword_script(
     target_total_words = max(8, round(target_sec * WORDS_PER_SECOND))
     beat_count = 4
     part_titles = ["Part 1", "Part 2", "Part 3", "Part 4"]
+    is_hinglish = bool(re.search(r"\b(hinglish|hindi|desi)\b", req.query, re.I))
+    meme_line = _fetch_meme_payoff(keyword, is_hinglish)
+    brief = synthesize_research_brief(keyword)
 
     if isinstance(provider, MockLLMProvider):
-        brief = synthesize_research_brief(keyword)
         rng = random.Random()
         char_a = rng.choice(_CHAR_A_POOL)
         char_b = rng.choice(_CHAR_B_POOL)
         motion = rng.choice(_MOTION_STYLES)
         mechanic = pick_mechanic()
-        is_marketing = bool(re.search(r"\b(social media|content|marketing|reel|plan|ad|roas|growth|brand|funnel|hook)\b", keyword, re.I))
-        is_food = bool(re.search(r"\b(chai|tea|coffee|maggi|food|samosa|pizza|biryani|cafe|stall|hotel)\b", keyword, re.I))
-        is_money = bool(re.search(r"\b(invoice|client|landlord|deposit|salary|rent|tax|gst|upi|budget|startup)\b", keyword, re.I))
+        domain_lines = _pick_domain_lines(keyword, req.query, mechanic.name, meme_line)
 
-        if is_marketing:
-            domain_lines = [
-                "Posting daily with zero hook is paying rent to the algorithm.",
-                "Everyone picked fonts while the first three seconds had zero tension.",
-                "One broken bio link leaked forty warm buyers before noon.",
-                "Fix the opening line and watch saves double tonight.",
-            ]
-        elif is_food:
-            domain_lines = [
-                f"He promised {keyword} in two minutes—my watch says twenty.",
-                "The kettle whistles like an air-raid siren while nobody moves.",
-                "Three buyers stare at an empty cup like it owes rent.",
-                "He slides a napkin over and whispers, still steeping.",
-            ]
-        elif is_money:
-            domain_lines = [
-                f"Client loved {keyword} Monday, then vanished by invoice Friday.",
-                "Suddenly everyone is in a week-long meeting with zero signature.",
-                "The revised quote now has seventeen fonts and zero due date.",
-                "One polite cutoff got the transfer in ten minutes.",
-            ]
-        else:
-            domain_lines = [
-                f"We ignored {keyword} all week—now the whole floor is panicking.",
-                f"One tiny tweak turned {keyword} into {mechanic.name}.",
-                "Everyone nods at the screen while the warning light blinks red.",
-                f"Five seconds of prep on {keyword} saves the entire launch.",
-            ]
         base_per_beat = target_total_words // beat_count
         remainder = target_total_words % beat_count
         beats: list[KeywordScriptBeat] = []
@@ -224,28 +330,28 @@ def generate_keyword_script(
             transitions = ["hard-cut", "snap-zoom-in", "whip-pan", "deadpan-freeze"]
             cameras = ["wide-eye-level", "tight-45mm", "dutch-tilt", "static-deadpan"]
             actions = [
-                f'character_a_only freezes staring at "{keyword}" about to break',
+                f"character_a_only freezes staring at '{keyword}' about to go wrong",
                 f"character_b_only slaps a crooked sticky note while {mechanic.visual_cue.lower()}",
-                "character_a_only grips the desk as a red warning badge snaps in",
+                "character_a_only grips the frame as a red warning badge snaps in",
                 "character_b_only stares deadpan into the lens without blinking",
             ]
             lines = [
-                f'topic: "{keyword}"',
+                f'topic: "{_yaml_str(keyword)}"',
                 f'duration: "{target_sec}s"',
                 'aspect_ratio: "9:16"',
-                f'style: "{motion}, 1998 PS1 low-poly / 2D anime-meets-reality, flat shading"',
+                f'style: "{_yaml_str(motion)}, 1998 PS1 low-poly / 2D anime-meets-reality, flat shading"',
                 "colors:",
                 '  canvas: "#F7F4EF"',
                 '  ink: "#161618"',
                 '  accent: "#E85D2A"',
                 '  gold: "#D4A359"',
-                f'pov_overlay: "POV: {keyword}"',
+                f'pov_overlay: "POV: {_yaml_str(keyword)}"',
                 "characters:",
-                f'  character_a: "{char_a}"',
-                f'  character_b: "{char_b}"',
+                f'  character_a: "{_yaml_str(char_a)}"',
+                f'  character_b: "{_yaml_str(char_b)}"',
                 "scenes:",
                 *[
-                    f'  - part: "{part_titles[i]} ({b.time_window})"\n    action: "{actions[i]}"\n    camera: "{cameras[i]}"\n    transition: "{transitions[i]}"\n    spoken: "{b.spoken_line}"'
+                    f'  - part: "{part_titles[i]} ({b.time_window})"\n    action: "{_yaml_str(actions[i])}"\n    camera: "{cameras[i]}"\n    transition: "{transitions[i]}"\n    spoken: "{_yaml_str(b.spoken_line)}"'
                     for i, b in enumerate(beats)
                 ],
                 'sfx: "1 crisp mechanical click, 1 kettle tension riser, deadpan room tone"',
@@ -260,17 +366,17 @@ def generate_keyword_script(
             full_script=full_script,
         )
 
-    brief = synthesize_research_brief(keyword)
+    meme_hint = f" Optional viral payoff cue: '{meme_line}'." if meme_line else ""
     return provider.generate_structured(
         system_prompt=(
             f"Write a {target_sec}-second ({beat_count}-beat, ~{target_total_words} spoken words at 2.3 w/s) "
-            f"script for '{keyword}' in tone '{req.tone}'. "
-            f"Domain: {brief.domain}. Logical angle: {brief.logical_angle}. Hook strategy: {brief.hook_strategy}. "
-            f"Groundings: {'; '.join(brief.knowledge_principles[:2])}."
+            f"viral comedy script for '{keyword}' in tone '{req.tone}'. "
+            f"Creative angle: {brief.logical_angle}. Hook idea: {brief.hook_strategy}.{meme_hint} "
+            "Do NOT output internal labels like viral_score, research_grounding, logical_angle, or CSS metrics."
         ),
         user_prompt=(
             f"Keyword: {keyword}\nTarget duration: {target_sec} seconds\n"
-            f"Google News Signals: {brief.google_news_signals}\nTarget total words: {target_total_words}"
+            f"News context: {brief.google_news_signals}\nTarget total words: {target_total_words}"
         ),
         schema=KeywordScriptResult,
         temperature=0.85,

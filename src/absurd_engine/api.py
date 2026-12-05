@@ -524,6 +524,91 @@ def create_app(settings: EngineSettings | None = None) -> FastAPI:
 
         return build_codebase_index()
 
+    @app.post("/chat")
+    async def api_chat(payload: dict[str, Any]) -> dict[str, Any]:
+        import re
+        from absurd_engine.chat_logger import log_chat_turn
+        from absurd_engine.llm.mock import MockLLMProvider
+
+        raw_messages = payload.get("messages") if isinstance(payload.get("messages"), list) else []
+        last_user = str(payload.get("message") or "").strip()
+        if not last_user and raw_messages:
+            for msg in reversed(raw_messages):
+                if isinstance(msg, dict) and msg.get("role") == "user":
+                    last_user = str(msg.get("content") or msg.get("text") or "").strip()
+                    if last_user:
+                        break
+        if not last_user:
+            raise HTTPException(status_code=422, detail="message or messages is required")
+
+        thread_id = str(payload.get("thread_id") or "web_chat")
+        active_topic = str(payload.get("active_topic") or "").strip()
+        dur_raw = payload.get("duration_seconds")
+        duration_seconds = int(dur_raw) if dur_raw is not None else None
+
+        is_refinement = bool(
+            re.search(
+                r"\b(hinglish|hindi|punch\s*up|funnier|twist|shorter|longer|3\s*hooks|make\s+it|rewrite|part\s*\d)\b|^/(hinglish|twist|3-hooks|5-beat)",
+                last_user,
+                re.I,
+            )
+        )
+        effective_topic = active_topic
+        if not effective_topic and is_refinement:
+            for msg in raw_messages:
+                if isinstance(msg, dict) and msg.get("role") == "user":
+                    cand = str(msg.get("content") or msg.get("text") or "").strip()
+                    if cand and cand != last_user:
+                        effective_topic = cand
+                        break
+
+        if re.search(r"\b3\s*hooks\b|^/3-hooks", last_user, re.I):
+            topic = effective_topic or "everyday chaos"
+            hooks = [
+                f"1. Wait—nobody told you what happens when {topic} goes wrong at 1 AM?",
+                f"2. Everyone flexes {topic} until the bill lands on the table.",
+                f"3. Three seconds into {topic}, and the whole plan is already on fire.",
+            ]
+            reply = "#### 3 Hook Variants\n```text\n" + "\n".join(hooks) + "\n```"
+            log_chat_turn(thread_id, last_user, reply, meta={"intent": "3_hooks", "topic": topic})
+            return {"reply": reply, "is_mock": isinstance(provider, MockLLMProvider), "keyword": topic}
+
+        query_for_gen = last_user
+        tone = "deadpan"
+        if is_refinement and effective_topic:
+            query_for_gen = f"{effective_topic} {last_user}"
+            if re.search(r"\b(hinglish|hindi)\b|^/hinglish", last_user, re.I):
+                tone = "hinglish"
+            elif re.search(r"\b(punch\s*up|funnier|twist)\b|^/twist", last_user, re.I):
+                tone = "savage"
+
+        try:
+            res = generate_keyword_script(
+                provider,
+                KeywordScriptRequest(query=query_for_gen, duration_seconds=duration_seconds, tone=tone),
+            )
+        except LLMProviderError as exc:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+        data = res.model_dump(mode="json")
+        log_chat_turn(
+            thread_id,
+            last_user,
+            data["full_script"],
+            meta={
+                "keyword": data["keyword"],
+                "target_duration_seconds": data["target_duration_seconds"],
+                "total_words": data["total_words"],
+                "is_refinement": is_refinement,
+            },
+        )
+        return {
+            "reply": data["full_script"],
+            "is_mock": isinstance(provider, MockLLMProvider),
+            "keyword": data["keyword"],
+            "script": data,
+        }
+
     @app.post("/chat/log")
     async def api_log_chat(payload: dict[str, Any]) -> dict[str, Any]:
         from absurd_engine.chat_logger import log_chat_turn
