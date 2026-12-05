@@ -71,20 +71,8 @@ export function renderChatView(opts: {
   titleBox.prepend(drawerToggleBtn);
 
   const shortcuts = Object.assign(document.createElement('div'), { className: 'chat-topbar__shortcuts' });
-  const isByok = opts.config.sourceMode === 'gemini' || opts.config.sourceMode === 'groq' || opts.config.sourceMode === 'openrouter';
-  const modePill = Object.assign(document.createElement('button'), {
-    type: 'button',
-    className: `pill ${isByok ? 'pill--positive' : ''}`.trim(),
-    title: 'Open BYOK & Key Vault Settings',
-    textContent: isByok ? `BYOK (${opts.config.sourceMode})` : 'Local Blueprint',
-  });
-  modePill.style.cursor = 'pointer';
-  modePill.insertAdjacentHTML('afterbegin', uiGlyphs.shield());
-  modePill.addEventListener('click', () => document.querySelector<HTMLElement>('[data-action="open-drawer"]')?.click());
-  shortcuts.appendChild(modePill);
-
   if (opts.activeTopic) {
-    shortcuts.appendChild(Object.assign(document.createElement('span'), { className: 'pill pill--accent', textContent: `Context: ${opts.activeTopic.title.slice(0, 28)}` }));
+    shortcuts.appendChild(Object.assign(document.createElement('span'), { className: 'pill pill--accent', textContent: opts.activeTopic.title.slice(0, 28) }));
   }
   topbar.append(titleBox, shortcuts);
 

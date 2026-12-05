@@ -1,4 +1,3 @@
-import { computeAnalytics } from '../engine/telemetry';
 import { Glyphs } from '../glyphs';
 import type { ActiveTab, EngineConfig, RatingLogEntry } from '../types';
 import { esc } from './escape';
@@ -12,8 +11,7 @@ export function renderAppShell(params: {
   savedCount: number;
   surfaceHtml: string;
 }): string {
-  const { config, activeTab, drawerOpen, logs, savedCount, surfaceHtml } = params;
-  const stats = computeAnalytics(logs);
+  const { config, activeTab, drawerOpen, savedCount, surfaceHtml } = params;
   const isLiveAi = config.sourceMode === 'gemini' || config.sourceMode === 'groq' || config.sourceMode === 'openrouter';
 
   const tabLabels: Record<ActiveTab, string> = {
@@ -34,7 +32,6 @@ export function renderAppShell(params: {
             <h1>Absurd Studio · ${tabLabels[activeTab]}</h1>
           </div>
           <div class="ambient-header__metrics">
-            <span class="pill" title="${stats.totalVotes} votes logged">${esc(config.sourceMode)} · <strong>${stats.approvalRate}%</strong></span>
             <button type="button" class="btn btn--icon" data-action="toggle-theme" title="Theme">${config.theme === 'studio' ? Glyphs.moon(15) : Glyphs.sun(15)}</button>
             <button type="button" class="btn btn--icon" data-action="open-drawer" title="BYOK &amp; Vault Settings">${Glyphs.sliders(15)}</button>
             ${renderProfileAvatarHtml()}
