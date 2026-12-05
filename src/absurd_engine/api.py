@@ -21,6 +21,7 @@ from absurd_engine.generators import (
     generate_episode,
     generate_event_reel,
     generate_ideas,
+    generate_keyword_script,
     generate_poster_prompt,
     generate_poster_storyboard,
     generate_retention_script,
@@ -50,6 +51,8 @@ from absurd_engine.schemas import (
     EventReelRequest,
     EventReelResult,
     IdeaRequest,
+    KeywordScriptRequest,
+    KeywordScriptResult,
     LintReport,
     PosterRequest,
     PosterResult,
@@ -355,6 +358,13 @@ def create_app(settings: EngineSettings | None = None) -> FastAPI:
     async def api_generate_retention_script(req: RetentionScriptRequest) -> RetentionScriptSpec:
         try:
             return generate_retention_script(provider, req)
+        except LLMProviderError as exc:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    @app.post("/scripts/from-keyword", response_model=KeywordScriptResult)
+    async def api_generate_keyword_script(req: KeywordScriptRequest) -> KeywordScriptResult:
+        try:
+            return generate_keyword_script(provider, req)
         except LLMProviderError as exc:
             raise HTTPException(status_code=502, detail=str(exc)) from exc
 

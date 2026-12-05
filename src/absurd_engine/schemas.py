@@ -502,3 +502,25 @@ class RetentionScriptSpec(BaseModel):
 class RetentionScriptRequest(BaseModel):
     topic: str = Field(..., min_length=3)
     format: str = "60-second Vertical Short"
+
+
+class KeywordScriptRequest(BaseModel):
+    query: str = Field(..., min_length=1)
+    duration_seconds: int | None = Field(default=None, ge=3, le=180)
+    tone: str = "deadpan conversational"
+
+
+class KeywordScriptBeat(BaseModel):
+    beat_number: int
+    time_window: str
+    spoken_line: str
+    word_count: int
+
+
+class KeywordScriptResult(BaseModel):
+    keyword: str
+    target_duration_seconds: int
+    estimated_duration_seconds: float
+    total_words: int
+    beats: list[KeywordScriptBeat]
+    full_script: str

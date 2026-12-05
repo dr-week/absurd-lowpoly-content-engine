@@ -91,6 +91,22 @@ export function buildOfflineCowriterReply(prompt: string, activeTopic?: ScoredTo
     ].join('\n\n');
   }
 
+  const timeMatch = prompt.match(/\b(\d{1,3})\s*(?:s|sec|secs|second|seconds)\b/i);
+  if (timeMatch && !lower.includes('anime reel') && !lower.includes('yaml')) {
+    const sec = Math.max(3, Math.min(180, parseInt(timeMatch[1], 10)));
+    const cleanKw = subject.replace(timeMatch[0], '').trim() || 'everyday chaos';
+    const targetWords = Math.max(7, Math.round(sec * 2.3));
+    const beatCount = sec <= 12 ? 3 : sec <= 25 ? 4 : 5;
+    const perBeat = Math.max(4, Math.round(targetWords / beatCount));
+    const lines = Array.from({ length: beatCount }, (_, idx) => {
+      const start = ((sec / beatCount) * idx).toFixed(1);
+      const end = ((sec / beatCount) * (idx + 1)).toFixed(1);
+      const base = `Beat ${idx + 1} on ${cleanKw} keeps the tension rising until we ask why this keeps happening`.split(' ');
+      return `[${start}s-${end}s] ${base.slice(0, perBeat).join(' ')}.`;
+    });
+    return `${cleanKw} (${sec}s · ~${targetWords}w)\n\n${lines.join('\n\n')}`;
+  }
+
   const compiled = compileScript({
     topic: subject.slice(0, 80),
     niche: lower.includes('chaos') || lower.includes('roast') ? 'tech' : 'history',

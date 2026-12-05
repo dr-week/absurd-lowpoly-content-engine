@@ -9,6 +9,7 @@ from absurd_engine.generators.event_reel_builder import (
     render_event_reel_yaml,
 )
 from absurd_engine.generators.idea_generator import generate_ideas
+from absurd_engine.generators.keyword_script_builder import generate_keyword_script
 from absurd_engine.generators.pipeline import generate_episode
 from absurd_engine.generators.poster_builder import (
     generate_poster_prompt,
