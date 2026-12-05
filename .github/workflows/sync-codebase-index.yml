@@ -1,0 +1,32 @@
+name: Sync Modular Codebase Index
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/absurd_engine/**/*.py"
+      - "web/src/**/*.ts"
+      - "web/src/styles/*.scss"
+
+permissions:
+  contents: write
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Regenerate docs/CODEBASE_INDEX.md
+        run: PYTHONPATH=src python -m absurd_engine.code_indexer
+      - name: Commit updated index if changed
+        run: |
+          if ! git diff --quiet docs/CODEBASE_INDEX.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add docs/CODEBASE_INDEX.md
+            git commit -m "docs: auto-sync modular codebase index [skip ci]"
+            git push
+          fi

@@ -55,7 +55,7 @@ flowchart LR
 - `POST /audit/prompt`, `GET /viral-bank`, `POST /stealth-sales/*`, `POST /ad-buying/evaluate` — Continuity auditor, Danger.Labs bank, stealth sales, and bounded `±15%` ad-buying guardrails.
 - `POST /mcp` & `absurd-mcp` (`stdio`) + `/ui/*` — 23-tool MCP server ([`mcp_config.example.json`](mcp_config.example.json)) controlling all generators, `UIController` buttons, `ui_batch_actions`, and `mcp_fast_smoke_test`.
 
-**Docs:** [System Eval & API](docs/SYSTEM_EVAL_AND_API.md) · [Free APIs & Integration Plan](docs/FREE_APIS_AND_INTEGRATION_PLAN.md) · [Chatbot Stress Test](docs/CHATBOT_STRESS_TEST.md)
+**Docs:** [Codebase Index (193 files)](docs/CODEBASE_INDEX.md) · [System Eval & API](docs/SYSTEM_EVAL_AND_API.md) · [Free APIs & Integration Plan](docs/FREE_APIS_AND_INTEGRATION_PLAN.md) · [Chatbot Stress Test](docs/CHATBOT_STRESS_TEST.md)
 
 ---
 
