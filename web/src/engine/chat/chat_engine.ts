@@ -18,6 +18,25 @@ export async function generateChatReply(
   const system = buildChatSystemPrompt(activeTopic);
 
   try {
+    const base = (config.backendUrl || '').trim().replace(/\/+$/, '');
+    if (base && lastUser) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 3000);
+      try {
+        const res = await fetch(`${base}/scripts/from-keyword`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: lastUser }),
+          signal: ctrl.signal,
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { full_script?: string };
+          if (data.full_script?.trim()) return sanitizeChatText(data.full_script);
+        }
+      } finally {
+        clearTimeout(timer);
+      }
+    }
     if (config.sourceMode === 'gemini' || config.sourceMode === 'groq' || config.sourceMode === 'openrouter') {
       const out = await callByokChatProvider(config, system, messages);
       if (out.trim()) return sanitizeChatText(out);

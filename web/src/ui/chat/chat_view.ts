@@ -107,6 +107,9 @@ export function renderChatView(opts: {
         box.dispatchEvent(new Event('input', { bubbles: true }));
       }
     },
+    onUpdateMessage: (msgId, nextContent) => {
+      void chatStore.updateMessageContent(msgId, nextContent).then(() => rerender());
+    },
     onSendToStudio: opts.onSendToStudio,
     onOpenInStage: opts.onOpenInStage,
     onToast: opts.onToast,

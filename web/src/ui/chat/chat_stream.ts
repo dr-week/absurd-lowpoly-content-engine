@@ -9,6 +9,7 @@ export function renderChatStream(params: {
   onSendStarter: (prompt: string) => void;
   onRegenerate?: () => void;
   onEditPrompt?: (prompt: string) => void;
+  onUpdateMessage?: (msgId: string, nextContent: string) => void;
   onSendToStudio: (ideaText: string) => void;
   onOpenInStage: (scriptTopic: string) => void;
   onToast: (msg: string) => void;
@@ -44,12 +45,20 @@ export function renderChatStream(params: {
 
     if (partMatches.length >= 2) {
       const bubble = Object.assign(document.createElement('div'), { className: 'chat-msg__bubble chat-msg__parts' });
-      for (const m of partMatches) {
+      partMatches.forEach((m, idx) => {
         const title = m[1].trim();
         const codeText = m[2].trim();
         const card = Object.assign(document.createElement('div'), { className: 'chat-part-card' });
         const head = Object.assign(document.createElement('div'), { className: 'chat-part-card__head' });
         const titleEl = Object.assign(document.createElement('strong'), { textContent: title });
+        const btnGroup = Object.assign(document.createElement('div'), { style: 'display:flex;gap:5px;align-items:center;' });
+
+        const editPartBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'pill', title: `Edit ${title}`, textContent: 'Edit' });
+        editPartBtn.style.cursor = 'pointer';
+
+        const regenPartBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'pill', title: `Punch up ${title}`, textContent: '↻' });
+        regenPartBtn.style.cursor = 'pointer';
+
         const copyPartBtn = Object.assign(document.createElement('button'), {
           type: 'button',
           className: 'pill',
@@ -62,12 +71,58 @@ export function renderChatStream(params: {
           void navigator.clipboard?.writeText(codeText);
           params.onToast(`Copied ${title}`);
         });
-        head.append(titleEl, copyPartBtn);
+
         const pre = Object.assign(document.createElement('pre'), { className: 'chat-part-card__code' });
         pre.appendChild(Object.assign(document.createElement('code'), { textContent: codeText }));
+
+        editPartBtn.addEventListener('click', () => {
+          const existing = card.querySelector('textarea');
+          if (existing) return;
+          const editor = Object.assign(document.createElement('textarea'), {
+            className: 'chat-part-card__code',
+            value: codeText,
+            rows: 3,
+          });
+          editor.style.width = '100%';
+          editor.style.border = '0';
+          editor.style.background = 'var(--nova-color-surface-elevated)';
+          editor.style.color = 'var(--nova-color-text)';
+          const saveBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'pill pill--positive', textContent: 'Save' });
+          saveBtn.style.cursor = 'pointer';
+          saveBtn.addEventListener('click', () => {
+            const nextVal = editor.value.trim();
+            if (!nextVal) return;
+            const rebuilt = partMatches
+              .map((pm, pIdx) => `#### ${pm[1].trim()}\n\`\`\`text\n${pIdx === idx ? nextVal : pm[2].trim()}\n\`\`\``)
+              .join('\n\n');
+            params.onUpdateMessage?.(msg.id, rebuilt);
+            params.onToast(`Saved ${title}`);
+          });
+          pre.replaceWith(editor);
+          btnGroup.prepend(saveBtn);
+          editor.focus();
+        });
+
+        regenPartBtn.addEventListener('click', () => {
+          const twists = [
+            'Wait—check the screen again. The timer just jumped backwards.',
+            'Deadpan silence. Nobody blinks while the meter keeps climbing.',
+            'Plot twist: the receipt prints 400 pages before anyone can stop it.',
+            'Hard cut to a tiny sticky note that changes the entire deal.',
+          ];
+          const punched = `${codeText} ${twists[(idx + Date.now()) % twists.length]}`;
+          const rebuilt = partMatches
+            .map((pm, pIdx) => `#### ${pm[1].trim()}\n\`\`\`text\n${pIdx === idx ? punched : pm[2].trim()}\n\`\`\``)
+            .join('\n\n');
+          params.onUpdateMessage?.(msg.id, rebuilt);
+          params.onToast(`Punched up ${title}`);
+        });
+
+        btnGroup.append(editPartBtn, regenPartBtn, copyPartBtn);
+        head.append(titleEl, btnGroup);
         card.append(head, pre);
         bubble.appendChild(card);
-      }
+      });
       item.appendChild(bubble);
     } else if (codeMatches.length >= 1) {
       const bubble = Object.assign(document.createElement('div'), { className: 'chat-msg__bubble chat-msg__parts' });
@@ -142,6 +197,28 @@ export function renderChatStream(params: {
         params.onToast('Exported script .txt');
       });
 
+      const exportSrtBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'pill', textContent: 'Export .srt' });
+      exportSrtBtn.style.cursor = 'pointer';
+      exportSrtBtn.addEventListener('click', () => {
+        const fmt = (s: number) => {
+          const hrs = String(Math.floor(s / 3600)).padStart(2, '0');
+          const mins = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+          const secs = String(Math.floor(s % 60)).padStart(2, '0');
+          return `${hrs}:${mins}:${secs},000`;
+        };
+        const blocks = partMatches.length >= 2
+          ? partMatches.map((pm, idx) => `${idx + 1}\n${fmt(idx * 4)} --> ${fmt((idx + 1) * 4)}\n${pm[2].trim()}`)
+          : [`1\n00:00:00,000 --> 00:00:15,000\n${msg.content.trim()}`];
+        const blob = new Blob([blocks.join('\n\n') + '\n'], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `absurd-voiceover-${Date.now()}.srt`;
+        a.click();
+        URL.revokeObjectURL(url);
+        params.onToast('Exported ElevenLabs .srt');
+      });
+
       const regenBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'pill', textContent: 'Regenerate' });
       regenBtn.style.cursor = 'pointer';
       regenBtn.insertAdjacentHTML('afterbegin', uiGlyphs.reset());
@@ -154,7 +231,7 @@ export function renderChatStream(params: {
         className: 'pill pill--positive',
         textContent: `Viral ${viralPct}% · ${linesCount}L`,
       });
-      actions.append(scorePill, stageBtn, studioBtn, copyBtn, exportBtn, regenBtn);
+      actions.append(scorePill, stageBtn, studioBtn, copyBtn, exportBtn, exportSrtBtn, regenBtn);
       item.appendChild(actions);
     }
     stream.appendChild(item);

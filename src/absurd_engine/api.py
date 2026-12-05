@@ -481,7 +481,35 @@ def create_app(settings: EngineSettings | None = None) -> FastAPI:
     async def api_mcp(payload: dict[str, Any]) -> dict[str, Any]:
         from absurd_engine.mcp_server import handle_mcp_request
 
-        return await handle_mcp_request(payload, cfg)
+        resp = await handle_mcp_request(payload, cfg)
+        return resp or {"jsonrpc": "2.0", "result": None}
+
+    @app.get("/ui/state")
+    async def api_ui_state() -> dict[str, Any]:
+        from absurd_engine.mcp_server import _get_ui_controller
+
+        return _get_ui_controller(cfg).get_state()
+
+    @app.get("/ui/controls")
+    async def api_ui_controls() -> list[dict[str, str]]:
+        from absurd_engine.mcp_server import _get_ui_controller
+
+        return _get_ui_controller(cfg).list_controls()
+
+    @app.post("/ui/command")
+    async def api_ui_command(payload: dict[str, Any]) -> dict[str, Any]:
+        from absurd_engine.mcp_server import _get_ui_controller
+
+        ctrl = _get_ui_controller(cfg)
+        button_id = str(payload.get("button_id", ""))
+        return ctrl.click_button(button_id, payload=payload.get("payload"))
+
+    @app.post("/ui/batch")
+    async def api_ui_batch(payload: dict[str, Any]) -> dict[str, Any]:
+        from absurd_engine.mcp_server import _get_ui_controller
+
+        ctrl = _get_ui_controller(cfg)
+        return ctrl.run_batch(list(payload.get("actions") or []))
 
     return app
 

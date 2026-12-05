@@ -131,6 +131,16 @@ class ChatStore {
     }
   }
 
+  async updateMessageContent(msgId: string, nextContent: string): Promise<void> {
+    if (!this.activeThread) return;
+    const msg = this.activeThread.messages.find((m) => m.id === msgId);
+    if (!msg) return;
+    msg.content = nextContent;
+    this.activeThread.updatedAt = Date.now();
+    await saveChatThread(this.activeThread).catch(() => {});
+    publishSync('chat_updated', this.activeThread.id);
+  }
+
   async removeThread(id: string): Promise<void> {
     const profileId = getActiveProfileId();
     await deleteChatThread(id);
