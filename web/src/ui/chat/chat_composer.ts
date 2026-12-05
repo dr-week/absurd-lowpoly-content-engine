@@ -29,17 +29,9 @@ export function renderChatComposer(params: {
   const dock = Object.assign(document.createElement('form'), { className: 'chat-composer-dock' });
 
   const input = Object.assign(document.createElement('textarea'), {
-    placeholder: params.activeTopic ? params.activeTopic.title : 'Keyword + time (Tab to suggest)...',
+    placeholder: params.activeTopic ? params.activeTopic.title : 'Keyword + time...',
     value: params.initialDraft ?? '',
   });
-
-  const tabHint = Object.assign(document.createElement('div'), { className: 'chat-tab-hint' });
-  const syncTabHint = () => {
-    const sug = findTabSuggestion(input.value);
-    tabHint.textContent = sug ? `Tab ↹  ${sug}` : '';
-    tabHint.style.display = sug ? 'block' : 'none';
-  };
-  syncTabHint();
 
   const row = Object.assign(document.createElement('div'), { className: 'chat-composer-row' });
   const sendBtn = Object.assign(document.createElement('button'), {
@@ -49,14 +41,12 @@ export function renderChatComposer(params: {
   });
   sendBtn.innerHTML = `${uiGlyphs.send()}<span>${params.busy ? '...' : 'Send'}</span>`;
 
-  input.addEventListener('input', syncTabHint);
   input.addEventListener('keydown', (ev) => {
     if (ev.key === 'Tab' && !ev.shiftKey) {
       const sug = findTabSuggestion(input.value);
       if (sug) {
         ev.preventDefault();
         input.value = sug;
-        syncTabHint();
       }
       return;
     }
@@ -81,13 +71,12 @@ export function renderChatComposer(params: {
     micBtn.addEventListener('click', () => {
       startVoiceDictation((transcript) => {
         input.value = input.value ? `${input.value} ${transcript}` : transcript;
-        syncTabHint();
         input.focus();
       });
     });
     row.appendChild(micBtn);
   }
   row.append(input, sendBtn);
-  dock.append(tabHint, row);
+  dock.append(row);
   return dock;
 }
