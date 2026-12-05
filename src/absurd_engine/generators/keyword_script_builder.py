@@ -78,19 +78,31 @@ def parse_requested_part_count(query: str) -> tuple[bool, int]:
 def _pad_or_trim_words(text: str, target_words: int) -> str:
     words = text.split()
     extensions = [
-        "Nobody blinks while the warning light keeps pulsing.",
-        "The backup plan is literally a torn sticky note.",
-        "Everyone nods like this is completely normal.",
-        "One five-second check would have saved the whole week.",
-        "Still, the group chat insists everything is fine.",
+        "Nobody blinks while the warning light pulses.",
+        "The backup plan is a torn sticky note.",
+        "Everyone nods like this is totally normal.",
+        "One five-second check saves the whole week.",
+        "Still, the group chat says it is fine.",
+        "The room goes completely silent.",
+        "Zero backup plan remains.",
+        "The timer keeps ticking.",
+        "Everyone freezes.",
+        "Nobody blinks.",
     ]
-    ext_idx = 0
-    while len(words) < target_words and ext_idx < len(extensions):
-        words.extend(extensions[ext_idx].split())
-        ext_idx += 1
-    if len(words) > target_words:
+    while len(words) < target_words:
+        remaining = target_words - len(words)
+        added = False
+        for ext in extensions:
+            ext_words = ext.split()
+            if len(ext_words) <= remaining + 1:
+                words.extend(ext_words)
+                added = True
+                break
+        if not added:
+            break
+    if len(words) > target_words + 2:
         words = words[:target_words]
-    out = " ".join(words).rstrip(".,;:")
+    out = " ".join(words).rstrip(".,;:-")
     if not out.endswith(("?", "!")):
         out += "."
     return out
@@ -220,28 +232,14 @@ def generate_keyword_script(
             lines = [
                 f'topic: "{keyword}"',
                 f'duration: "{target_sec}s"',
-                "design_language:",
-                '  aspect_ratio: "9:16 (1080x1920)"',
-                '  safe_zone: "middle 60% (Y: 420-1450px)"',
-                "  colors:",
-                '    canvas: "#F7F4EF"',
-                '    ink: "#161618"',
-                '    accent_cta: "#E85D2A"',
-                '    trim_gold: "#D4A359"',
-                f'  motion_treatment: "{motion}"',
-                '  kinetic_ui: "cubic-bezier(0.16, 1, 0.3, 1), 2-5 word snap-slam badges"',
-                '  frame_isolation: "strictly 1 character per frame"',
-                '  negative_constraints: "ZERO numbers on screen, ZERO neon/sparks/particle clutter"',
-                "viral_mechanics:",
-                '  viral_score: "97%"',
-                '  surprise_score: "96%"',
-                '  curiosity_score: "98%"',
-                f'  surreal_mechanic: "{mechanic.name}"',
-                f'  pov_overlay: "POV: {keyword}"',
-                "research_grounding:",
-                f'  domain: "{brief.domain}"',
-                f'  logical_angle: "{brief.logical_angle}"',
-                f'  hook_strategy: "{brief.hook_strategy}"',
+                'aspect_ratio: "9:16"',
+                f'style: "{motion}, 1998 PS1 low-poly / 2D anime-meets-reality, flat shading"',
+                "colors:",
+                '  canvas: "#F7F4EF"',
+                '  ink: "#161618"',
+                '  accent: "#E85D2A"',
+                '  gold: "#D4A359"',
+                f'pov_overlay: "POV: {keyword}"',
                 "characters:",
                 f'  character_a: "{char_a}"',
                 f'  character_b: "{char_b}"',

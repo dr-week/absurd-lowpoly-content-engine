@@ -629,13 +629,14 @@ async def handle_mcp_request(payload: dict[str, Any], settings: EngineSettings) 
                 total_ms = round((time.perf_counter() - t0) * 1000, 2)
                 report = {
                     "passed": (
-                        "design_language:" in kw_single.full_script
+                        "aspect_ratio:" in kw_single.full_script
+                        and "scenes:" in kw_single.full_script
                         and "#### Part 4" in kw_split.full_script
                         and batch["executed"] == 4
                         and reel.viral_score >= 80
                     ),
                     "total_ms": total_ms,
-                    "single_has_design_language": "design_language:" in kw_single.full_script,
+                    "single_has_scene_spec": "aspect_ratio:" in kw_single.full_script and "scenes:" in kw_single.full_script,
                     "split_parts_count": len(kw_split.beats),
                     "anime_reel_characters": [reel.spec.character_a, reel.spec.character_b],
                     "ui_seq": batch["state"]["seq"],

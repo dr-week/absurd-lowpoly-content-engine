@@ -299,7 +299,7 @@ def test_mcp_batch_control_and_random_chat_stress(tmp_path: Path) -> None:
     ).json()["result"]["content"][0]["json"]
     assert smoke["passed"] is True
     assert smoke["total_ms"] < 1000
-    assert smoke["single_has_design_language"] is True
+    assert smoke["single_has_scene_spec"] is True
     assert smoke["split_parts_count"] == 4
 
     ground_mcp = client.post(

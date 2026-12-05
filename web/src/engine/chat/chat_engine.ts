@@ -92,7 +92,7 @@ export async function generateChatReply(
     }
     if (config.sourceMode !== 'standalone') {
       const freeOut = await callFreeChatProvider(system, messages);
-      if (freeOut && freeOut.includes('design_language:')) return finalize(freeOut);
+      if (freeOut && freeOut.includes('scenes:') && freeOut.includes('aspect_ratio:')) return finalize(freeOut);
     }
   } catch {
     // Fall back to deterministic structured script generator
