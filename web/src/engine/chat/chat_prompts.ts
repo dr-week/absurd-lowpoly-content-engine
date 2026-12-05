@@ -100,15 +100,22 @@ export function buildOfflineCowriterReply(
   const sec = timeMatch ? Math.max(4, Math.min(180, parseInt(timeMatch[1], 10))) : 10;
   const wantsSplit = /\b(split|divide|4\s*parts|in\s*parts|separate\s*parts)\b/i.test(lower);
   const cleanKw = (timeMatch ? subject.replace(timeMatch[0], '') : subject)
+    .replace(/^(need\s+a\s+script\s+for|script\s+for|make\s+a\s+script\s+for|video\s+on)\s+/i, '')
     .replace(/\b(split|divide|into\s*4\s*parts|in\s*parts|separate\s*parts)\b/gi, '')
     .replace(/\s+/g, ' ')
     .trim() || 'everyday chaos';
   const targetWords = Math.max(8, Math.round(sec * 2.3));
-  const perPart = Math.max(4, Math.round(targetWords / 4));
+  const perPart = Math.max(6, Math.round(targetWords / 4));
   const partTitles = ['Part 1', 'Part 2', 'Part 3', 'Part 4'];
   const setupLine = onlineContext?.trim()
-    ? `${onlineContext.trim()} Yet someone still turned ${cleanKw} into an ordeal.`
-    : `At first ${cleanKw} looks simple, until someone adds one absurd rule nobody approved.`;
+    ? `${onlineContext.trim()} Yet ${cleanKw} still breaks.`
+    : `At first ${cleanKw} looks fine, until one tiny flaw stalls everything.`;
+  const shortLines = [
+    `Why does ${cleanKw} fail right at launch?`,
+    `Everyone ignores ${cleanKw} until metrics drop.`,
+    `Now ${cleanKw} triggers chaos across the team.`,
+    `One quick fix saves ${cleanKw} immediately.`,
+  ];
   const baseLines = [
     `Wait—why does ${cleanKw} always turn into an emergency right when it matters?`,
     setupLine,
@@ -124,9 +131,11 @@ export function buildOfflineCowriterReply(
   const lines = partTitles.map((title, idx) => {
     const start = ((sec / 4) * idx).toFixed(1);
     const end = ((sec / 4) * (idx + 1)).toFixed(1);
-    const combined = perPart > 18 ? `${baseLines[idx]} ${extras[idx]}` : baseLines[idx];
-    const words = combined.split(/\s+/).filter(Boolean);
-    const spoken = words.slice(0, Math.max(4, perPart)).join(' ').replace(/[.,;:]+$/, '') + (idx === 0 ? '?' : '.');
+    const spoken = perPart <= 9
+      ? shortLines[idx]
+      : perPart > 18
+        ? `${baseLines[idx]} ${extras[idx]}`
+        : baseLines[idx];
     return { title, window: `${start}s-${end}s`, spoken };
   });
 
