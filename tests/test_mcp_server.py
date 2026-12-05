@@ -326,4 +326,14 @@ def test_mcp_batch_control_and_random_chat_stress(tmp_path: Path) -> None:
     assert idx_mcp["counts"]["frontend_modules"] >= 20
     assert client.get("/codebase/index").status_code == 200
 
+    # Exact part-count control (2 parts, 3 parts) & automatic logs/chat/ creation
+    res2 = client.post("/scripts/from-keyword", json={"query": "chai stall 12s split in 2 parts"}).json()
+    assert res2["full_script"].count("#### Part ") == 2
+    res3 = client.post("/scripts/from-keyword", json={"query": "gym trainer 18s divide into 3 parts"}).json()
+    assert res3["full_script"].count("#### Part ") == 3
+
+    logs_res = client.get("/chat/logs")
+    assert logs_res.status_code == 200
+    assert any(item["thread_id"] == "mcp_ui" and item["lines"] >= 1 for item in logs_res.json())
+
 

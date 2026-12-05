@@ -1,6 +1,7 @@
 import { autoNameThread } from '../src/ui/chat/chat_state';
+import { buildOfflineCowriterReply } from '../src/engine/chat/chat_prompts';
 import { describe, it, expect } from 'vitest';
-import { generateChatReply } from '../src/engine/chat/chat_engine';
+import { enforcePartLimit, generateChatReply } from '../src/engine/chat/chat_engine';
 import type { EngineConfig } from '../src/types';
 
 const baseConfig: EngineConfig = {
@@ -31,5 +32,15 @@ describe('chat_engine (bot replies)', () => {
     expect(autoNameThread('chai stall 15s')).toBe('Chai Stall · 15s');
     expect(autoNameThread('/anime-reel freelancer invoice 45 sec')).toBe('Freelancer Invoice · 45s');
     expect(autoNameThread('metro rush')).toBe('Metro Rush');
+  });
+
+  it('splits into exact requested part count and caps runaway parts', () => {
+    const two = buildOfflineCowriterReply('chai stall 12s split in 2 parts');
+    expect([...two.matchAll(/#### Part \d/g)].length).toBe(2);
+    const three = buildOfflineCowriterReply('gym trainer 18s divide into 3 parts');
+    expect([...three.matchAll(/#### Part \d/g)].length).toBe(3);
+    const runaway = Array.from({ length: 8 }, (_, i) => `#### Part ${i + 1}\n\`\`\`text\nLine ${i + 1}\n\`\`\``).join('\n\n');
+    const capped = enforcePartLimit(runaway, 'chai stall split in 3 parts');
+    expect([...capped.matchAll(/#### Part \d/g)].length).toBe(3);
   });
 });

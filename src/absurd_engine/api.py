@@ -524,6 +524,24 @@ def create_app(settings: EngineSettings | None = None) -> FastAPI:
 
         return build_codebase_index()
 
+    @app.post("/chat/log")
+    async def api_log_chat(payload: dict[str, Any]) -> dict[str, Any]:
+        from absurd_engine.chat_logger import log_chat_turn
+
+        log_path = log_chat_turn(
+            thread_id=str(payload.get("thread_id") or "web_chat"),
+            user_prompt=str(payload.get("user_prompt") or ""),
+            assistant_reply=str(payload.get("assistant_reply") or ""),
+            meta=payload.get("meta") if isinstance(payload.get("meta"), dict) else {},
+        )
+        return {"logged": True, "path": str(log_path)}
+
+    @app.get("/chat/logs")
+    async def api_list_chat_logs() -> list[dict[str, Any]]:
+        from absurd_engine.chat_logger import list_chat_logs
+
+        return list_chat_logs()
+
     return app
 
 

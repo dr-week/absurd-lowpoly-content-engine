@@ -13,6 +13,26 @@ export function sanitizeChatText(raw: string): string {
   return raw.replace(EMOJI_RE, '').replace(/\n{3,}/g, '\n\n').trim();
 }
 
+export function enforcePartLimit(reply: string, userPrompt: string): string {
+  const m = userPrompt.match(/\b(\d+)\s*parts?\b/i);
+  const maxParts = m ? Math.max(2, Math.min(6, parseInt(m[1], 10))) : 4;
+  const parts = [...reply.matchAll(/(?:^|\n)####\s+([^\n]+)\n```[^\n]*\n([\s\S]*?)```/g)];
+  if (parts.length <= maxParts) return reply;
+  return parts
+    .slice(0, maxParts)
+    .map((p, idx) => `#### Part ${idx + 1}\n\`\`\`text\n${p[2].trim()}\n\`\`\``)
+    .join('\n\n');
+}
+
+function logChatTurnAsync(base: string, userPrompt: string, reply: string): void {
+  if (!base) return;
+  void fetch(`${base}/chat/log`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ thread_id: 'web_chat', user_prompt: userPrompt, assistant_reply: reply }),
+  }).catch(() => {});
+}
+
 export async function generateChatReply(
   config: EngineConfig,
   messages: ChatMessage[],
@@ -20,9 +40,15 @@ export async function generateChatReply(
 ): Promise<string> {
   const lastUser = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
   let system = buildChatSystemPrompt(activeTopic);
+  const base = (config.backendUrl || '').trim().replace(/\/+$/, '');
+
+  const finalize = (raw: string) => {
+    const out = enforcePartLimit(sanitizeChatText(raw), lastUser);
+    logChatTurnAsync(base, lastUser, out);
+    return out;
+  };
 
   try {
-    const base = (config.backendUrl || '').trim().replace(/\/+$/, '');
     if (base && lastUser) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 3000);
@@ -36,7 +62,7 @@ export async function generateChatReply(
           });
           if (res.ok) {
             const data = (await res.json()) as { full_script?: string };
-            if (data.full_script?.trim()) return sanitizeChatText(data.full_script);
+            if (data.full_script?.trim()) return finalize(data.full_script);
           }
         } else {
           const gRes = await fetch(`${base}/research/ground`, {
@@ -58,19 +84,19 @@ export async function generateChatReply(
     }
     if (config.sourceMode === 'gemini' || config.sourceMode === 'groq' || config.sourceMode === 'openrouter') {
       const out = await callByokChatProvider(config, system, messages);
-      if (out.trim()) return sanitizeChatText(out);
+      if (out.trim()) return finalize(out);
     }
     if (config.sourceMode === 'chrome-nano') {
       const nanoOut = await callChromeNanoProvider(system, messages);
-      if (nanoOut.trim()) return sanitizeChatText(nanoOut);
+      if (nanoOut.trim()) return finalize(nanoOut);
     }
     if (config.sourceMode !== 'standalone') {
       const freeOut = await callFreeChatProvider(system, messages);
-      if (freeOut && freeOut.includes('design_language:')) return sanitizeChatText(freeOut);
+      if (freeOut && freeOut.includes('design_language:')) return finalize(freeOut);
     }
   } catch {
     // Fall back to deterministic structured script generator
   }
 
-  return sanitizeChatText(buildOfflineCowriterReply(lastUser, activeTopic));
+  return finalize(buildOfflineCowriterReply(lastUser, activeTopic));
 }

@@ -14,3 +14,6 @@ build/
 /data/
 web/node_modules/
 web/dist/
+
+# Chat runtime logs
+logs/chat/*.jsonl

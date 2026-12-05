@@ -121,7 +121,9 @@ class UIController:
         self._log("set_theme", theme)
         return self.get_state()
 
-    def send_chat(self, message: str, duration_seconds: int | None = None) -> dict[str, Any]:
+    def send_chat(self, message: str, duration_seconds: int | None = None, thread_id: str = "mcp_ui") -> dict[str, Any]:
+        from absurd_engine.chat_logger import log_chat_turn
+
         llm = create_provider(self.settings)
         self.state.active_view = "chat"
         self.state.active_topic = message
@@ -143,7 +145,17 @@ class UIController:
                 "full_script": data["full_script"],
             }
         )
-        self.state.last_toast = f"Generated 4-part script ({data['target_duration_seconds']}s)"
+        log_chat_turn(
+            thread_id,
+            message,
+            data["full_script"],
+            meta={
+                "keyword": data["keyword"],
+                "target_duration_seconds": data["target_duration_seconds"],
+                "total_words": data["total_words"],
+            },
+        )
+        self.state.last_toast = f"Generated script ({data['target_duration_seconds']}s)"
         self._log("send_chat", f"{message} -> {data['target_duration_seconds']}s ({data['total_words']}w)")
         return {"script": data, "state": self.get_state()}
 

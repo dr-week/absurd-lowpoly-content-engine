@@ -62,9 +62,17 @@ def parse_keyword_and_duration(query: str, explicit_seconds: int | None = None) 
         flags=re.IGNORECASE,
     )
     cleaned = re.sub(r"\b(?:split|divide)\b", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"\b(?:into|in)\s*(?:4\s*)?parts?\b", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\b(?:into|in)?\s*\d*\s*parts?\b", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\s+", " ", cleaned).strip(" -,:;")
     return (cleaned or "everyday chaos"), (duration or 20)
+
+
+def parse_requested_part_count(query: str) -> tuple[bool, int]:
+    """Return (wants_split, exact_part_count clamped to 2..6)."""
+    wants_split = bool(re.search(r"\b(split|divide|\d+\s*parts?|in\s*parts?|separate\s*parts?)\b", query, re.I))
+    m = re.search(r"\b(\d+)\s*parts?\b", query, re.I)
+    count = int(m.group(1)) if m else 4
+    return wants_split, max(2, min(6, count))
 
 
 def _pad_or_trim_words(text: str, target_words: int) -> str:
@@ -183,12 +191,22 @@ def generate_keyword_script(
             )
             cursor = end_t
         total_words = sum(b.word_count for b in beats)
-        wants_split = bool(re.search(r"\b(split|divide|4\s*parts|in\s*parts|separate\s*parts)\b", req.query, re.I))
+        wants_split, split_count = parse_requested_part_count(req.query)
         if wants_split:
-            blocks = [
-                f"#### {part_titles[i]} ({b.time_window})\n```text\n{b.spoken_line}\n```"
-                for i, b in enumerate(beats)
-            ]
+            if split_count <= len(beats):
+                selected = beats[: split_count - 1]
+                tail_text = " ".join(b.spoken_line for b in beats[split_count - 1 :])
+                tail_win = f"{beats[split_count - 1].time_window.split('-')[0]}-{beats[-1].time_window.split('-')[1]}"
+                merged = [
+                    *[(f"Part {i + 1}", b.time_window, b.spoken_line) for i, b in enumerate(selected)],
+                    (f"Part {split_count}", tail_win, tail_text),
+                ]
+            else:
+                merged = [(f"Part {i + 1}", b.time_window, b.spoken_line) for i, b in enumerate(beats)]
+                while len(merged) < split_count:
+                    idx = len(merged) + 1
+                    merged.append((f"Part {idx}", f"{target_sec}s-{target_sec}s", f"Final CTA: lock {keyword} before launch."))
+            blocks = [f"#### {title} ({win})\n```text\n{txt}\n```" for title, win, txt in merged]
             full_script = "\n\n".join(blocks)
         else:
             transitions = ["hard-cut", "snap-zoom-in", "whip-pan", "deadpan-freeze"]

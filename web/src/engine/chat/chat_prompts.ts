@@ -97,12 +97,13 @@ export function buildOfflineCowriterReply(
 
   const timeMatch = safePrompt.match(/\b(\d{1,3})\s*(?:s|sec|secs|second|seconds)\b/i);
   const sec = timeMatch ? Math.max(4, Math.min(180, parseInt(timeMatch[1], 10))) : 10;
-  const wantsSplit = /\b(split|divide|4\s*parts|in\s*parts|separate\s*parts)\b/i.test(lower);
+  const wantsSplit = /\b(split|divide|\d+\s*parts?|in\s*parts?|separate\s*parts?)\b/i.test(lower);
+  const countMatch = safePrompt.match(/\b(\d+)\s*parts?\b/i);
+  const splitCount = countMatch ? Math.max(2, Math.min(6, parseInt(countMatch[1], 10))) : 4;
   const cleanKw = (timeMatch ? subject.replace(timeMatch[0], '') : subject)
     .replace(/^(need\s+a\s+script\s+for|script\s+for|make\s+a\s+script\s+for|video\s+on)\s+/i, '')
     .replace(/\b(?:split|divide)\b/gi, '')
-    .replace(/\b(?:into|in)\s*(?:4\s*)?parts?\b/gi, '')
-    .replace(/\b4\s*parts?\b/gi, '')
+    .replace(/\b(?:into|in)?\s*\d*\s*parts?\b/gi, '')
     .replace(/\s+/g, ' ')
     .trim() || 'everyday chaos';
   const targetWords = Math.max(8, Math.round(sec * 2.3));
@@ -184,7 +185,26 @@ export function buildOfflineCowriterReply(
   });
 
   if (wantsSplit) {
-    return lines
+    const merged: Array<{ title: string; window: string; spoken: string }> = [];
+    if (splitCount <= lines.length) {
+      for (let i = 0; i < splitCount - 1; i++) {
+        merged.push({ title: `Part ${i + 1}`, window: lines[i].window, spoken: lines[i].spoken });
+      }
+      const tailStart = lines[splitCount - 1].window.split('-')[0];
+      const tailEnd = lines[lines.length - 1].window.split('-')[1];
+      merged.push({
+        title: `Part ${splitCount}`,
+        window: `${tailStart}-${tailEnd}`,
+        spoken: lines.slice(splitCount - 1).map((l) => l.spoken).join(' '),
+      });
+    } else {
+      lines.forEach((l, i) => merged.push({ title: `Part ${i + 1}`, window: l.window, spoken: l.spoken }));
+      while (merged.length < splitCount) {
+        const idx = merged.length + 1;
+        merged.push({ title: `Part ${idx}`, window: `${sec}.0s-${sec}.0s`, spoken: `Final CTA: lock ${cleanKw} before launch.` });
+      }
+    }
+    return merged
       .map((l) => `#### ${l.title} (${l.window})\n\`\`\`text\n${l.spoken}\n\`\`\``)
       .join('\n\n');
   }
