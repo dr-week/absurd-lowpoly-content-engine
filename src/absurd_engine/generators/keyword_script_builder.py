@@ -49,6 +49,30 @@ def _pad_or_trim_words(text: str, target_words: int) -> str:
     return out
 
 
+def _fetch_online_keyword_fact(keyword: str) -> str:
+    """Lightweight, zero-key online lookup (1.2s timeout) so random keywords get real-world grounding."""
+    clean = keyword.strip()
+    if len(clean) < 2:
+        return ""
+    try:
+        import httpx
+        from urllib.parse import quote
+
+        slug = quote(clean.replace(" ", "_"))
+        resp = httpx.get(
+            f"https://en.wikipedia.org/api/rest_v1/page/summary/{slug}",
+            timeout=1.2,
+            headers={"Accept": "application/json"},
+        )
+        if resp.status_code == 200:
+            extract = str(resp.json().get("extract") or "").strip()
+            first = extract.split(". ")[0].strip()
+            return first[:130]
+    except Exception:
+        return ""
+    return ""
+
+
 def generate_keyword_script(
     provider: BaseLLMProvider,
     req: KeywordScriptRequest,
@@ -60,9 +84,15 @@ def generate_keyword_script(
     part_titles = ["Part 1", "Part 2", "Part 3", "Part 4"]
 
     if isinstance(provider, MockLLMProvider):
+        online_fact = _fetch_online_keyword_fact(keyword)
+        setup_line = (
+            f"{online_fact} Yet someone still turned {keyword} into a crisis."
+            if online_fact
+            else f"At first {keyword} looks simple, then someone adds one absurd rule."
+        )
         templates = [
             f"Wait—why does {keyword} always turn into a full emergency?",
-            f"At first {keyword} looks simple, then someone adds one absurd rule.",
+            setup_line,
             f"Now everyone is staring at {keyword} like it controls the whole building.",
             f"Wait—was the real fix for {keyword} sitting right in front of us?",
         ]

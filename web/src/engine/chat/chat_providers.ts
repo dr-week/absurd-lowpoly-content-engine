@@ -73,3 +73,40 @@ export async function callFreeChatProvider(
     clearTimeout(timer);
   }
 }
+
+export async function callChromeNanoProvider(system: string, history: ChatMessage[]): Promise<string> {
+  const g = globalThis as unknown as {
+    LanguageModel?: { create?: (opts?: { systemPrompt?: string }) => Promise<{ prompt: (s: string) => Promise<string> }> };
+    ai?: { languageModel?: { create?: (opts?: { systemPrompt?: string }) => Promise<{ prompt: (s: string) => Promise<string> }> } };
+  };
+  const factory = g.LanguageModel ?? g.ai?.languageModel;
+  if (!factory?.create) return '';
+  const session = await factory.create({ systemPrompt: system });
+  const lastUser = [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
+  const out = await session.prompt(lastUser);
+  return (out ?? '').trim();
+}
+
+export async function fetchOnlineKeywordContext(query: string, timeoutMs = 1200): Promise<string> {
+  const clean = (query ?? '')
+    .replace(/\b\d{1,3}\s*(?:s|sec|secs|second|seconds)\b/gi, '')
+    .trim();
+  if (!clean || clean.length < 2) return '';
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const slug = encodeURIComponent(clean.replace(/\s+/g, '_'));
+    const resp = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${slug}`, {
+      signal: ctrl.signal,
+      headers: { Accept: 'application/json' },
+    });
+    if (!resp.ok) return '';
+    const data = (await resp.json()) as { extract?: string };
+    const sentence = (data.extract ?? '').split(/(?<=[.!?])\s+/)[0]?.trim() ?? '';
+    return sentence.slice(0, 140);
+  } catch {
+    return '';
+  } finally {
+    clearTimeout(timer);
+  }
+}

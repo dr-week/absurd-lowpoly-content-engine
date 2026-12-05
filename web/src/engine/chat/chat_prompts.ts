@@ -1,5 +1,4 @@
 import type { ScoredTopic } from '../../types.ts';
-import { compileScript } from '../script/script_compiler.ts';
 
 export const CHAT_STARTERS = [
   { title: '5-Beat Hinglish Reel', sub: 'Deadpan society lift audit script', prompt: 'Write a 5-beat Hinglish comedy script about a mandatory Aadhaar scan inside the society lift.' },
@@ -30,10 +29,15 @@ export function buildChatSystemPrompt(activeTopic?: ScoredTopic): string {
   ].join(' ');
 }
 
-export function buildOfflineCowriterReply(prompt: string, activeTopic?: ScoredTopic): string {
-  const lower = prompt.toLowerCase();
+export function buildOfflineCowriterReply(
+  prompt: string,
+  activeTopic?: ScoredTopic,
+  onlineContext?: string,
+): string {
+  const safePrompt = (prompt ?? '').trim();
+  const lower = safePrompt.toLowerCase();
   const subject =
-    prompt
+    safePrompt
       .replace(/^(write|make|give me|create|punch up|convert|rewrite|pitch|anime reel yaml[^:]*:)\s*/i, '')
       .replace(/5-beat\s*(script|reel)?\s*(on|for|about)?/i, '')
       .trim() ||
@@ -92,39 +96,34 @@ export function buildOfflineCowriterReply(prompt: string, activeTopic?: ScoredTo
     ].join('\n\n');
   }
 
-  const timeMatch = prompt.match(/\b(\d{1,3})\s*(?:s|sec|secs|second|seconds)\b/i);
-  if (timeMatch && !lower.includes('anime reel') && !lower.includes('yaml')) {
-    const sec = Math.max(4, Math.min(180, parseInt(timeMatch[1], 10)));
-    const cleanKw = subject.replace(timeMatch[0], '').trim() || 'everyday chaos';
-    const targetWords = Math.max(8, Math.round(sec * 2.3));
-    const perPart = Math.max(4, Math.round(targetWords / 4));
-    const partTitles = ['Part 1', 'Part 2', 'Part 3', 'Part 4'];
-    const baseLines = [
-      `Wait—why does ${cleanKw} always turn into an emergency right when it matters?`,
-      `At first ${cleanKw} looks simple, until someone adds one absurd rule nobody approved.`,
-      `Now the whole room stares at ${cleanKw} while the deadline clock keeps ticking down.`,
-      `Turns out the fix for ${cleanKw} was sitting on the desk the entire time.`,
-    ];
-    const extras = [
-      'Everyone nods like this is totally normal.',
-      'Nobody wants to check the actual numbers.',
-      'The backup plan is literally a sticky note.',
-      'One tiny click would have saved the whole week.',
-    ];
-    const blocks = partTitles.map((title, idx) => {
-      const start = ((sec / 4) * idx).toFixed(1);
-      const end = ((sec / 4) * (idx + 1)).toFixed(1);
-      const combined = perPart > 18 ? `${baseLines[idx]} ${extras[idx]}` : baseLines[idx];
-      const words = combined.split(' ');
-      const line = words.slice(0, Math.max(4, perPart)).join(' ').replace(/[.,;:]+$/, '') + (idx === 0 ? '?' : '.');
-      return `#### ${title} (${start}s–${end}s)\n\`\`\`text\n${line}\n\`\`\``;
-    });
-    return blocks.join('\n\n');
-  }
-
-  const compiled = compileScript({
-    topic: subject.slice(0, 80),
-    niche: lower.includes('chaos') || lower.includes('roast') ? 'tech' : 'history',
+  const timeMatch = safePrompt.match(/\b(\d{1,3})\s*(?:s|sec|secs|second|seconds)\b/i);
+  const sec = timeMatch ? Math.max(4, Math.min(180, parseInt(timeMatch[1], 10))) : 20;
+  const cleanKw = (timeMatch ? subject.replace(timeMatch[0], '') : subject).trim() || 'everyday chaos';
+  const targetWords = Math.max(8, Math.round(sec * 2.3));
+  const perPart = Math.max(4, Math.round(targetWords / 4));
+  const partTitles = ['Part 1', 'Part 2', 'Part 3', 'Part 4'];
+  const setupLine = onlineContext?.trim()
+    ? `${onlineContext.trim()} Yet someone still turned ${cleanKw} into an ordeal.`
+    : `At first ${cleanKw} looks simple, until someone adds one absurd rule nobody approved.`;
+  const baseLines = [
+    `Wait—why does ${cleanKw} always turn into an emergency right when it matters?`,
+    setupLine,
+    `Now the whole room stares at ${cleanKw} while the deadline clock keeps ticking down.`,
+    `Turns out the fix for ${cleanKw} was sitting on the desk the entire time.`,
+  ];
+  const extras = [
+    'Everyone nods like this is totally normal.',
+    'Nobody wants to check the actual numbers.',
+    'The backup plan is literally a sticky note.',
+    'One tiny click would have saved the whole week.',
+  ];
+  const blocks = partTitles.map((title, idx) => {
+    const start = ((sec / 4) * idx).toFixed(1);
+    const end = ((sec / 4) * (idx + 1)).toFixed(1);
+    const combined = perPart > 18 ? `${baseLines[idx]} ${extras[idx]}` : baseLines[idx];
+    const words = combined.split(/\s+/).filter(Boolean);
+    const line = words.slice(0, Math.max(4, perPart)).join(' ').replace(/[.,;:]+$/, '') + (idx === 0 ? '?' : '.');
+    return `#### ${title} (${start}s–${end}s)\n\`\`\`text\n${line}\n\`\`\``;
   });
-  return `${compiled.title} (${compiled.totalDurationSec}s · ${compiled.wordCount}w)\n\n${compiled.rehearsalText}`;
+  return blocks.join('\n\n');
 }
