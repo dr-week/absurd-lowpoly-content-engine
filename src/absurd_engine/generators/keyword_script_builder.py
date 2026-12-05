@@ -130,24 +130,38 @@ def generate_keyword_script(
         char_b = rng.choice(_CHAR_B_POOL)
         motion = rng.choice(_MOTION_STYLES)
         mechanic = pick_mechanic()
-        online_fact = _fetch_online_keyword_fact(keyword)
-        setup_line = (
-            f"{online_fact} Yet someone still ran {keyword} off a sticky note."
-            if online_fact
-            else f"Watch {keyword} look calm for two seconds before {mechanic.name} hits the room."
-        )
-        short_templates = [
-            f"Why is {keyword} burning your week?",
-            f"Watch {keyword} hit {mechanic.name}.",
-            f"Now {keyword} freezes mid-click.",
-            f"One quick fix saves {keyword}.",
-        ]
-        templates = [
-            f"Stop scrolling—why is {keyword} quietly burning your entire week right now?",
-            setup_line,
-            f"Now {keyword} freezes mid-click while the whole team pretends nothing is broken.",
-            f"One tiny fix on {keyword} stops the leak before the next buyer bounces.",
-        ]
+        is_marketing = bool(re.search(r"\b(social media|content|marketing|reel|plan|ad|roas|growth|brand|funnel|hook)\b", keyword, re.I))
+        is_food = bool(re.search(r"\b(chai|tea|coffee|maggi|food|samosa|pizza|biryani|cafe|stall|hotel)\b", keyword, re.I))
+        is_money = bool(re.search(r"\b(invoice|client|landlord|deposit|salary|rent|tax|gst|upi|budget|startup)\b", keyword, re.I))
+
+        if is_marketing:
+            domain_lines = [
+                "Posting daily with zero hook is paying rent to the algorithm.",
+                "Everyone picked fonts while the first three seconds had zero tension.",
+                "One broken bio link leaked forty warm buyers before noon.",
+                "Fix the opening line and watch saves double tonight.",
+            ]
+        elif is_food:
+            domain_lines = [
+                f"He promised {keyword} in two minutes—my watch says twenty.",
+                "The kettle whistles like an air-raid siren while nobody moves.",
+                "Three buyers stare at an empty cup like it owes rent.",
+                "He slides a napkin over and whispers, still steeping.",
+            ]
+        elif is_money:
+            domain_lines = [
+                f"Client loved {keyword} Monday, then vanished by invoice Friday.",
+                "Suddenly everyone is in a week-long meeting with zero signature.",
+                "The revised quote now has seventeen fonts and zero due date.",
+                "One polite cutoff got the transfer in ten minutes.",
+            ]
+        else:
+            domain_lines = [
+                f"We ignored {keyword} all week—now the whole floor is panicking.",
+                f"One tiny tweak turned {keyword} into {mechanic.name}.",
+                "Everyone nods at the screen while the warning light blinks red.",
+                f"Five seconds of prep on {keyword} saves the entire launch.",
+            ]
         base_per_beat = target_total_words // beat_count
         remainder = target_total_words % beat_count
         beats: list[KeywordScriptBeat] = []
@@ -155,8 +169,7 @@ def generate_keyword_script(
         step = target_sec / beat_count
         for i in range(beat_count):
             w_target = base_per_beat + (1 if i < remainder else 0)
-            src_line = short_templates[i] if w_target <= 10 else templates[i]
-            line = _pad_or_trim_words(src_line, w_target)
+            line = _pad_or_trim_words(domain_lines[i], w_target)
             end_t = min(float(target_sec), round(cursor + step, 1))
             beats.append(
                 KeywordScriptBeat(

@@ -32,7 +32,6 @@ export function buildChatSystemPrompt(activeTopic?: ScoredTopic): string {
 export function buildOfflineCowriterReply(
   prompt: string,
   activeTopic?: ScoredTopic,
-  onlineContext?: string,
 ): string {
   const safePrompt = (prompt ?? '').trim();
   const lower = safePrompt.toLowerCase();
@@ -135,35 +134,52 @@ export function buildOfflineCowriterReply(
   const motion = motionPool[seed % motionPool.length];
   const mechanic = mechanicPool[seed % mechanicPool.length];
 
-  const setupLine = onlineContext?.trim()
-    ? `${onlineContext.trim()} Yet someone still ran ${cleanKw} off a sticky note.`
-    : `Watch ${cleanKw} look calm for two seconds before ${mechanic.name} hits the room.`;
-  const shortLines = [
-    `Stop scrolling—why is ${cleanKw} silently burning your week right now?`,
-    `Watch ${cleanKw} look calm right before ${mechanic.name} triggers.`,
-    `Now ${cleanKw} freezes mid-click while everyone pretends nothing broke.`,
-    `One five-second fix on ${cleanKw} stops the leak before buyers bounce.`,
-  ];
-  const baseLines = [
-    `Stop scrolling—why is ${cleanKw} quietly burning your entire week right now?`,
-    setupLine,
-    `Now ${cleanKw} freezes mid-click while the whole room stares at the blinking screen.`,
-    `One tiny fix on ${cleanKw} saves the launch before the next buyer bounces.`,
-  ];
-  const extras = [
-    'Nobody blinks while the warning badge snaps in.',
-    'The backup plan is literally a torn sticky note.',
-    'Everyone nods like this is completely normal.',
-    'One five-second check would have saved the whole month.',
-  ];
+  const isMarketing = /\b(social media|content|marketing|reel|plan|ad|roas|growth|brand|funnel|hook|views|followers)\b/i.test(cleanKw);
+  const isFood = /\b(chai|tea|coffee|maggi|food|samosa|pizza|biryani|cafe|stall|hotel)\b/i.test(cleanKw);
+  const isFitness = /\b(gym|workout|protein|trainer|diet|leg day|fitness)\b/i.test(cleanKw);
+  const isMoney = /\b(invoice|client|landlord|deposit|salary|rent|tax|gst|upi|budget|startup)\b/i.test(cleanKw);
+
+  const domainBeats = isMarketing
+    ? [
+        'Posting daily with zero hook is just paying rent to the algorithm.',
+        'Everyone obsessed over colors while the first three seconds had zero curiosity.',
+        'One broken link in bio quietly leaked forty warm buyers before noon.',
+        'Fix the opening line and the deadpan payoff—watch saves double tonight.',
+      ]
+    : isFood
+      ? [
+          `He promised ${cleanKw} in two minutes—my watch says twenty.`,
+          'The kettle is whistling like an air-raid siren while nobody moves.',
+          'Three customers are staring at an empty cup like it owes them rent.',
+          'He hands over a paper napkin and whispers, still steeping.',
+        ]
+      : isFitness
+        ? [
+            `Trainer said light warm-up for ${cleanKw}—now my soul left my knees.`,
+            'He added two plates while smiling like a bank loan officer.',
+            'I am gripping a protein shaker like it is an oxygen tank.',
+            'Turns out leg day was just walking back to the auto stand.',
+          ]
+        : isMoney
+          ? [
+              `Client loved ${cleanKw} on Monday, then vanished by invoice Friday.`,
+              'Suddenly everyone is in a week-long meeting with zero signature.',
+              'The revised quote now has seventeen fonts and zero due date.',
+              'One polite follow-up with a hard cutoff got the transfer in ten minutes.',
+            ]
+          : [
+              `We ignored ${cleanKw} all week—now the whole floor is on fire.`,
+              `One tiny unverified tweak turned ${cleanKw} into a three-hour circus.`,
+              'Everyone is nodding at the screen while the warning light blinks red.',
+              `Five seconds of prep on ${cleanKw} would have saved the entire launch.`,
+            ];
+
   const lines = partTitles.map((title, idx) => {
     const start = ((sec / 4) * idx).toFixed(1);
     const end = ((sec / 4) * (idx + 1)).toFixed(1);
-    const spoken = perPart <= 11
-      ? shortLines[idx]
-      : perPart > 18
-        ? `${baseLines[idx]} ${extras[idx]}`
-        : baseLines[idx];
+    const spoken = perPart > 18
+      ? `${domainBeats[idx]} Nobody blinks while the warning badge snaps in.`
+      : domainBeats[idx];
     return { title, window: `${start}s-${end}s`, spoken };
   });
 

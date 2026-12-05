@@ -5,7 +5,6 @@ import {
   callByokChatProvider,
   callChromeNanoProvider,
   callFreeChatProvider,
-  fetchOnlineKeywordContext,
 } from './chat_providers.ts';
 
 const EMOJI_RE = /[\p{Extended_Pictographic}\uFE0F]/gu;
@@ -52,12 +51,11 @@ export async function generateChatReply(
     }
     if (config.sourceMode !== 'standalone') {
       const freeOut = await callFreeChatProvider(system, messages);
-      if (freeOut) return sanitizeChatText(freeOut);
+      if (freeOut && freeOut.includes('design_language:')) return sanitizeChatText(freeOut);
     }
   } catch {
-    // Fall back to deterministic offline comedy co-writer + optional online context
+    // Fall back to deterministic structured script generator
   }
 
-  const onlineCtx = config.sourceMode === 'standalone' ? '' : await fetchOnlineKeywordContext(lastUser);
-  return sanitizeChatText(buildOfflineCowriterReply(lastUser, activeTopic, onlineCtx));
+  return sanitizeChatText(buildOfflineCowriterReply(lastUser, activeTopic));
 }
