@@ -318,4 +318,12 @@ def test_mcp_batch_control_and_random_chat_stress(tmp_path: Path) -> None:
     ground_rest = client.post("/research/ground", json={"topic": "chai stall"}).json()
     assert ground_rest["domain"] == "food_street_culture"
 
+    idx_mcp = client.post(
+        "/mcp",
+        json={"jsonrpc": "2.0", "id": 302, "method": "tools/call", "params": {"name": "get_codebase_index"}},
+    ).json()["result"]["content"][0]["json"]
+    assert idx_mcp["counts"]["backend_modules"] >= 20
+    assert idx_mcp["counts"]["frontend_modules"] >= 20
+    assert client.get("/codebase/index").status_code == 200
+
 

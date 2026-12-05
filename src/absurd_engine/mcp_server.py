@@ -330,6 +330,11 @@ MCP_TOOLS: list[dict[str, Any]] = [
             "required": ["topic"],
         },
     },
+    {
+        "name": "get_codebase_index",
+        "description": "Automatically scan and return the live modular codebase index (backend Python, frontend TypeScript, SCSS).",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
 ]
 
 
@@ -631,6 +636,11 @@ async def handle_mcp_request(payload: dict[str, Any], settings: EngineSettings) 
 
                 brief = synthesize_research_brief(str(args["topic"]), settings)
                 return {"jsonrpc": "2.0", "id": req_id, "result": _tool_result(brief.model_dump(mode="json"))}
+
+            if name == "get_codebase_index":
+                from absurd_engine.code_indexer import build_codebase_index
+
+                return {"jsonrpc": "2.0", "id": req_id, "result": _tool_result(build_codebase_index())}
 
             return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}
         except Exception as exc:
