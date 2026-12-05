@@ -1,9 +1,9 @@
 # Modular Codebase Index (Auto-Generated)
 
-- **Backend Python Modules:** `40`
+- **Backend Python Modules:** `41`
 - **Frontend TypeScript Modules:** `139`
 - **SCSS Stylesheets:** `14`
-- **Total Indexed Files:** `193`
+- **Total Indexed Files:** `194`
 
 Run `uv run python -m absurd_engine.code_indexer` to refresh this index automatically.
 
@@ -13,8 +13,9 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | :--- | :---: | :--- | :--- |
 | `src/absurd_engine/__init__.py` | 3 | — | Absurd Low-Poly Content Engine — backend for PS1/N64 absurdist storyboards and video prompts. |
 | `src/absurd_engine/ad_buying.py` | 78 | `AdCampaignMetrics`, `AdActionRecommendation`, `evaluate_ad_campaign` | Phase 1-2 Bounded Ad-Buying Guardrail, Fatigue Detector & HITL Decision Engine. |
-| `src/absurd_engine/api.py` | 530 | `VideoFromIdeaRequest`, `EpisodeExportResponse`, `BatchExportResponse`, `LintEpisodeRequest`, `create_app` | FastAPI backend for the Absurd Low-Poly Content Engine (UI-ready REST API). |
+| `src/absurd_engine/api.py` | 548 | `VideoFromIdeaRequest`, `EpisodeExportResponse`, `BatchExportResponse`, `LintEpisodeRequest`, `create_app` | FastAPI backend for the Absurd Low-Poly Content Engine (UI-ready REST API). |
 | `src/absurd_engine/benchmark.py` | 172 | `estimate_tokens`, `BenchmarkComparison`, `run_token_benchmark` | Token efficiency benchmark: compares manual prompting, v1 modular, and v2 fused engine. |
+| `src/absurd_engine/chat_logger.py` | 58 | `log_chat_turn`, `list_chat_logs` | Automatic Chat System Logger — writes structured JSONL logs into `logs/chat/`. |
 | `src/absurd_engine/cli.py` | 294 | `trends`, `idea`, `generate`, `batch`, `history` | Typer + Rich CLI for generating PS1/N64 absurdist ideas, storyboards, 20s video prompts, trends, and |
 | `src/absurd_engine/code_indexer.py` | 131 | `build_codebase_index`, `render_codebase_markdown`, `write_codebase_index_doc` | Automatic Modular Codebase Indexer for Absurd Low-Poly Content Engine. |
 | `src/absurd_engine/config.py` | 45 | `EngineSettings` | — |
@@ -23,7 +24,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/generators/anime_reel_builder.py` | 477 | `render_anime_reel_yaml`, `render_voiceover_srt`, `generate_anime_reel` | Module: <10s 9:16 Anime-Meets-Reality Reel Script & Video Prompt Generator. |
 | `src/absurd_engine/generators/event_reel_builder.py` | 134 | `render_event_reel_yaml`, `generate_event_reel` | Module: <10s 9:16 Wide+Drone Commercial / Event Reel Prompt Generator (<80 LOC). |
 | `src/absurd_engine/generators/idea_generator.py` | 67 | `build_idea_user_prompt`, `generate_ideas` | Module 1: Surreal & unpredictable Indian low-poly premise generator. |
-| `src/absurd_engine/generators/keyword_script_builder.py` | 261 | `parse_keyword_and_duration`, `generate_keyword_script` | Module: Any-Keyword & Custom-Duration Script Generator (2.3 words/sec pacing). |
+| `src/absurd_engine/generators/keyword_script_builder.py` | 279 | `parse_keyword_and_duration`, `parse_requested_part_count`, `generate_keyword_script` | Module: Any-Keyword & Custom-Duration Script Generator (2.3 words/sec pacing). |
 | `src/absurd_engine/generators/pipeline.py` | 178 | `generate_episode` | End-to-end episode generation pipeline: Fused (1-call) or Modular (3-call) + Auto-Repair Lint Loop. |
 | `src/absurd_engine/generators/poster_builder.py` | 133 | `generate_poster_storyboard`, `generate_poster_prompt` | Module: Flat Front-Facing 9:16 Luxury Invitation & Poster Prompt Builder. |
 | `src/absurd_engine/generators/retention_script_builder.py` | 62 | `generate_retention_script` | Module: 5-Part Behavioral Video Retention Architect & Scriptwriter. |
@@ -48,7 +49,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/stealth_sales.py` | 186 | `StealthReplyRequest`, `StealthReplyResponse`, `SocialDiagnoseRequest`, `SocialOption`, `SocialDiagnoseResponse` | Danger.Labs WhatsApp Stealth Sales, Konkani-English Rules & Trendjacking Pipeline Registry. |
 | `src/absurd_engine/storage.py` | 266 | `EpisodeStore` | Phase 4: Lightweight SQLite Episode Store for history, lookup, and anti-duplicate memory. |
 | `src/absurd_engine/trends.py` | 144 | `RSSFeedSource`, `clean_headline`, `parse_rss_xml`, `fetch_india_trends` | Phase 1: Live India RSS Trend & Offbeat News Ingestor (zero API keys required). |
-| `src/absurd_engine/ui_controller.py` | 335 | `UIButtonDef`, `UIControllerState`, `UIController` | Headless + Bridge UI/UX Controller so any AI agent can control every view and button via MCP. |
+| `src/absurd_engine/ui_controller.py` | 347 | `UIButtonDef`, `UIControllerState`, `UIController` | Headless + Bridge UI/UX Controller so any AI agent can control every view and button via MCP. |
 | `src/absurd_engine/validator.py` | 268 | `lint_episode` | Playbook Linter: validates premises, storyboards, and 20s video prompts against the canonical rules. |
 | `src/absurd_engine/viral_bank.py` | 349 | `ViralTopicSeed`, `pick_random_viral_topic` | Curated Viral Hook + Joke + Meme Bank & Client Education Topics. |
 
@@ -97,8 +98,8 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/alias_sanitizer.ts` | 96 | `sanitizeCopyrightNames`, `detectCharacterLock`, `sanitizeTopic` |
 | `web/src/engine/backup_sync.ts` | 71 | `StudioBackupPayload`, `exportStudioBackup`, `restoreStudioBackup` |
 | `web/src/engine/character_variability.ts` | 109 | `CharacterArchetype`, `formatCastPair`, `pickSituationCastDirective`, `cycleSituationCast` |
-| `web/src/engine/chat/chat_engine.ts` | 76 | `sanitizeChatText`, `generateChatReply` |
-| `web/src/engine/chat/chat_prompts.ts` | 233 | `CHAT_STARTERS`, `CHAT_SLASH_CHIPS`, `buildChatSystemPrompt`, `buildOfflineCowriterReply` |
+| `web/src/engine/chat/chat_engine.ts` | 102 | `sanitizeChatText`, `enforcePartLimit`, `generateChatReply` |
+| `web/src/engine/chat/chat_prompts.ts` | 253 | `CHAT_STARTERS`, `CHAT_SLASH_CHIPS`, `buildChatSystemPrompt`, `buildOfflineCowriterReply` |
 | `web/src/engine/chat/chat_providers.ts` | 112 | `callByokChatProvider`, `callFreeChatProvider`, `callChromeNanoProvider`, `fetchOnlineKeywordContext` |
 | `web/src/engine/chrome_nano.ts` | 46 | `isChromeNanoAvailable`, `generateWithChromeNano` |
 | `web/src/engine/comedy_craft.ts` | 125 | `ComedyMechanism`, `COMEDY_MECHANISMS`, `pickComedyMechanism`, `WRITERS_ROOM_RULES`, `CraftScore`, `scoreComedyCraft` |
