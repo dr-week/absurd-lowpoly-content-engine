@@ -1,28 +1,27 @@
 {
-  "updated_at": "2026-12-04T20:10:21.704938+00:00",
+  "updated_at": "2026-12-05T05:30:38.735131+00:00",
   "count": 30,
   "keywords": [
     "scientists",
-    "living",
-    "mysterious",
-    "beneath",
-    "black",
     "discover",
+    "mysterious",
+    "black",
     "evolution",
+    "living",
     "million-year-old",
+    "beneath",
     "brain",
     "cells",
     "decades",
-    "deep-sea",
     "hidden",
     "holes",
     "human",
     "secret",
-    "strange",
     "these",
     "time",
     "abbey's",
     "alien",
+    "american",
     "ancient",
     "anti-aging",
     "appears",
@@ -36,9 +35,16 @@
     "born",
     "brain-computer",
     "brewing",
-    "brick"
+    "brick",
+    "build"
   ],
   "trends": [
+    {
+      "title": "Scientists discover fish from the 1800s still swimming in an American river",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Fri, 04 Dec 2026 12:53:21 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261201200715.htm"
+    },
     {
       "title": "Two gorillas form an ingenious “living ladder” to outsmart an electric fence",
       "source": "ScienceDaily Strange & Offbeat",
@@ -212,12 +218,6 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Wed, 18 Nov 2026 06:55:21 EST",
       "url": "https://www.sciencedaily.com/releases/2026/11/261118065521.htm"
-    },
-    {
-      "title": "Something strange is living beneath the skin of deep-sea pigs",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Thu, 19 Nov 2026 05:33:03 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261118065512.htm"
     }
   ]
 }
