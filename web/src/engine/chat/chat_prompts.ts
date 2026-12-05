@@ -137,25 +137,40 @@ export function buildOfflineCowriterReply(
   }
 
   const badge = cleanKw.split(' ').slice(0, 2).join(' ').toUpperCase();
+  const transitions = ['hard-cut', 'snap-zoom-in', 'whip-pan', 'deadpan-freeze'];
+  const cameras = ['wide-eye-level', 'tight-45mm', 'dutch-tilt', 'static-deadpan'];
+  const actions = [
+    `Character A freezes holding a blinking tablet labeled "${badge}"`,
+    'Character B slaps a crooked sticky note onto a towering dashboard',
+    'Red warning light pulses across the monitor while paper slips scatter',
+    'Both characters stare deadpan straight into the lens without blinking',
+  ];
   const yaml = [
     `topic: "${cleanKw}"`,
     `duration: "${sec}s"`,
     'design_language:',
     '  aspect_ratio: "9:16 (1080x1920)"',
     '  safe_zone: "middle 60% (Y: 420-1450px)"',
-    '  palette: "Editorial Daylight (#F7F4EF / #161618 / #E85D2A)"',
+    '  colors:',
+    '    canvas: "#F7F4EF"',
+    '    ink: "#161618"',
+    '    accent_cta: "#E85D2A"',
+    '    trim_gold: "#D4A359"',
     '  style: "1998 PS1 low-poly / 2D anime-meets-reality, flat shading, crisp silhouettes"',
     '  kinetic_ui: "cubic-bezier(0.16, 1, 0.3, 1), 2-5 word snap-slam badges"',
+    'viral_mechanics:',
+    '  viral_score: "96%"',
+    '  curiosity_gap: "Shows the exact operational mistake 2 seconds before impact"',
+    `  pov_overlay: "POV: ${cleanKw}"`,
     'characters:',
     '  character_a: "Deadpan founder in navy hoodie, round glasses, iced coffee"',
-    '  character_b: "Panicked ops mascot with clipboard & blinking red timer"',
-    'sfx: "kettle whistle, mechanical click, deadpan room tone"',
-    `pov_overlay: "POV: ${cleanKw}"`,
-    'script:',
+    '  character_b: "Panicked 3D mascot with clipboard, visor & blinking red timer"',
+    'scenes:',
     ...lines.map(
       (l, i) =>
-        `  - part: "${l.title} (${l.window})"\n    badge: "${i === 0 ? badge : i === 2 ? 'EXPOSED' : 'FIXED'}"\n    spoken: "${l.spoken}"`,
+        `  - part: "${l.title} (${l.window})"\n    action: "${actions[i]}"\n    camera: "${cameras[i]}"\n    transition: "${transitions[i]}"\n    badge: "${i === 0 ? badge : i === 2 ? 'EXPOSED' : 'FIXED'}"\n    spoken: "${l.spoken}"`,
     ),
+    'sfx: "kettle whistle, mechanical click, tension riser, deadpan room tone"',
   ].join('\n');
   return `\`\`\`yaml\n${yaml}\n\`\`\``;
 }

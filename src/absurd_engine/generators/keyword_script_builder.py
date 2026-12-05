@@ -123,21 +123,40 @@ def generate_keyword_script(
             ]
             full_script = "\n\n".join(blocks)
         else:
+            transitions = ["hard-cut", "snap-zoom-in", "whip-pan", "deadpan-freeze"]
+            cameras = ["wide-eye-level", "tight-45mm", "dutch-tilt", "static-deadpan"]
+            actions = [
+                f'Character A freezes holding a blinking tablet on "{keyword}"',
+                "Character B slaps a crooked sticky note onto a towering dashboard",
+                "Red warning light pulses across the monitor while paper slips scatter",
+                "Both characters stare deadpan straight into the lens without blinking",
+            ]
             lines = [
                 f'topic: "{keyword}"',
                 f'duration: "{target_sec}s"',
                 "design_language:",
                 '  aspect_ratio: "9:16 (1080x1920)"',
                 '  safe_zone: "middle 60% (Y: 420-1450px)"',
-                '  palette: "Editorial Daylight (#F7F4EF / #161618 / #E85D2A)"',
+                "  colors:",
+                '    canvas: "#F7F4EF"',
+                '    ink: "#161618"',
+                '    accent_cta: "#E85D2A"',
+                '    trim_gold: "#D4A359"',
                 '  style: "1998 PS1 low-poly / 2D anime-meets-reality, flat shading"',
                 '  kinetic_ui: "cubic-bezier(0.16, 1, 0.3, 1), 2-5 word badges"',
-                f'pov_overlay: "POV: {keyword}"',
-                "script:",
+                "viral_mechanics:",
+                '  viral_score: "96%"',
+                '  curiosity_gap: "Shows the operational mistake 2 seconds before impact"',
+                f'  pov_overlay: "POV: {keyword}"',
+                "characters:",
+                '  character_a: "Deadpan founder in navy hoodie, round glasses, iced coffee"',
+                '  character_b: "Panicked 3D mascot with clipboard, visor & blinking red timer"',
+                "scenes:",
                 *[
-                    f'  - part: "{part_titles[i]} ({b.time_window})"\n    spoken: "{b.spoken_line}"'
+                    f'  - part: "{part_titles[i]} ({b.time_window})"\n    action: "{actions[i]}"\n    camera: "{cameras[i]}"\n    transition: "{transitions[i]}"\n    spoken: "{b.spoken_line}"'
                     for i, b in enumerate(beats)
                 ],
+                'sfx: "kettle whistle, mechanical click, tension riser, deadpan room tone"',
             ]
             full_script = "```yaml\n" + "\n".join(lines) + "\n```"
         return KeywordScriptResult(
