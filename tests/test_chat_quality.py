@@ -233,13 +233,31 @@ def test_goa_job_fair_20s_two_parts_anime_real_world(tmp_path: Path) -> None:
     res = client.post("/chat", json={"messages": [{"role": "user", "content": q}]})
     assert res.status_code == 200
     data = res.json()
+    reply = data["reply"]
     assert data["script"]["target_duration_seconds"] == 20
     assert len(data["script"]["beats"]) == 2
-    assert data["reply"].count("#### Part ") == 2
-    assert "goa" in data["keyword"].lower()
-    assert "give me a prompt" not in data["keyword"].lower()
-    assert "algorithm" not in data["reply"].lower()
-    assert "2D anime" in data["reply"]
+    assert reply.count("#### Part ") == 2
+    assert data["keyword"] == "job fair in Goa"
+    assert "algorithm" not in reply.lower()
+    for filler in ("torn sticky note", "warning light pulses", "room goes completely silent", "zero backup plan"):
+        assert filler not in reply.lower()
+
+    yaml_blocks = re.findall(r"```yaml\s*\n([\s\S]*?)```", reply)
+    assert len(yaml_blocks) == 2
+    for block in yaml_blocks:
+        parsed = yaml.safe_load(block)
+        assert parsed["duration"] == "20s"
+        assert parsed["aspect_ratio"] == "9:16"
+        assert "2D anime" in parsed["style"]
+        assert "real-world" in parsed["style"].lower()
+        assert parsed["pov_overlay"]
+        assert parsed["characters"]["character_a"]
+        assert parsed["characters"]["character_b"]
+        assert parsed["action"]
+        assert parsed["camera"]
+        assert parsed["transition"]
+        assert parsed["spoken"]
+        assert parsed["sfx"]
 
 
 

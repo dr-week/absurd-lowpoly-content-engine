@@ -70,6 +70,8 @@ def parse_keyword_and_duration(query: str, explicit_seconds: int | None = None) 
     cleaned = re.sub(r"^(?:for|with|in|from|on|at|to|of)\s*[:.,-]?\s*", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"(?:\b(?:from|with|for|in|at|of|under)\b[\s.,;:-]*)+$", "", cleaned, flags=re.IGNORECASE)
     style_stripped = re.sub(r"\b(?:cinematic|realistic|anime|real[\s-]*world)\b", "", cleaned, flags=re.IGNORECASE)
+    if re.search(r"\b(job fair|hiring|event|expo|workshop|festival|goa)\b", style_stripped, re.I):
+        style_stripped = re.sub(r"\b(?:marketing\s+app|app)\b", "", style_stripped, flags=re.IGNORECASE)
     style_stripped = re.sub(r"[\s.,;:-]+", " ", style_stripped).strip()
     if style_stripped:
         cleaned = style_stripped
@@ -334,9 +336,9 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
 
 def _select_domain_lines(lines: list[str], count: int) -> list[str]:
     if count <= 2:
-        return [lines[0], lines[-1]]
+        return [" ".join(lines[:3]), " ".join(lines[3:6])]
     if count == 3:
-        return [lines[0], lines[2], lines[-1]]
+        return [" ".join(lines[0:2]), " ".join(lines[2:4]), " ".join(lines[4:6])]
     if count == 4:
         return [lines[0], lines[1], lines[3], lines[-1]]
     if count == 5:
@@ -416,39 +418,83 @@ def generate_keyword_script(
             )
             cursor = end_t
         total_words = sum(b.word_count for b in beats)
-        has_visual_cue = bool(re.search(r"\b(anime|cinematic|realistic|low-?poly|visual|ad|commercial)\b", req.query, re.I))
-        if wants_split:
-            if has_visual_cue:
-                style_tag = "2D anime speedlines + photorealistic cinematic lighting, 9:16"
-                cam_pool = ["low-angle tracking shot", "tight 35mm whip-pan", "dutch-tilt close-up", "static deadpan wide", "drone pull-back", "macro headlight flare"]
-                blocks = [
-                    (
-                        f"#### {part_titles[i]} ({b.time_window})\n"
-                        f"```text\n"
-                        f"Style: {style_tag}\n"
-                        f"Camera: {cam_pool[i % len(cam_pool)]}\n"
-                        f"Spoken: {b.spoken_line}\n"
-                        f"```"
-                    )
-                    for i, b in enumerate(beats)
-                ]
-            else:
-                blocks = [f"#### {part_titles[i]} ({b.time_window})\n```text\n{b.spoken_line}\n```" for i, b in enumerate(beats)]
-            full_script = "\n\n".join(blocks)
+        has_anime_real = bool(re.search(r"\b(anime|real[\s-]*world|cinematic|realistic)\b", req.query, re.I))
+        is_event = bool(re.search(r"\b(job fair|hiring|walk-?in|career|recruitment|event|expo|workshop|festival|goa|promote)\b", req.query, re.I))
+        transitions = ["hard-cut", "snap-zoom-in", "whip-pan", "deadpan-freeze", "match-cut", "crash-zoom"]
+        cameras = ["low-angle tracking shot", "tight 35mm whip-pan", "dutch-tilt close-up", "static deadpan wide", "over-the-shoulder handheld", "macro screen punch-in"]
+
+        if has_anime_real and is_event:
+            char_a = "2D anime job-seeker in crisp casual blazer holding a glowing smartphone"
+            char_b = "Real-world sunlit Goa venue hall with live recruiter booths and QR check-in kiosks"
+            style_str = "2D anime cel-shaded character composited into photorealistic real-world Goa venue, cinematic lighting"
+            sfx_line = "anime lightning whoosh, crowd hall ambience, crisp app QR scan chime, upbeat bass drop"
+            actions = [
+                f"2D anime character_a steps into real-world {keyword} hall as anime speedlines freeze the crowd",
+                "Real-world recruiter scans character_a's app QR code while holographic slot badge pops in",
+                "Split-frame contrast: 2D anime shock reaction beside real-world candidates shaking hands live",
+                "character_a locks an on-the-spot interview slot on the marketing app screen",
+                "Hand-drawn anime energy sparks around real-world venue exit banner",
+                f"Final hero shot: character_a walks out smiling with an offer badge at {keyword}",
+            ]
+        elif has_anime_real:
+            style_str = "2D anime speedlines + photorealistic real-world cinematic lighting, 9:16"
+            sfx_line = "anime whoosh riser, crisp mechanical click, cinematic bass hit, deadpan room tone"
+            actions = [
+                f"2D anime character_a freezes in a real-world setting staring at '{keyword}'",
+                f"character_b reacts in real-world lighting while {mechanic.visual_cue.lower()}",
+                "Anime speedlines frame character_a as a red warning badge snaps in",
+                "character_b stares deadpan into the real-world lens without blinking",
+                "Quick match-cut between 2D anime reaction and real-world close-up",
+                f"Hero wide shot locking '{keyword}' payoff before the final cut",
+            ]
         else:
-            transitions = ["hard-cut", "snap-zoom-in", "whip-pan", "deadpan-freeze"]
-            cameras = ["wide-eye-level", "tight-45mm", "dutch-tilt", "static-deadpan"]
+            style_str = f"{motion}, 1998 PS1 low-poly / 2D anime-meets-reality, flat shading"
+            sfx_line = "1 crisp mechanical click, 1 kettle tension riser, deadpan room tone"
             actions = [
                 f"character_a_only freezes staring at '{keyword}' about to go wrong",
                 f"character_b_only slaps a crooked sticky note while {mechanic.visual_cue.lower()}",
                 "character_a_only grips the frame as a red warning badge snaps in",
                 "character_b_only stares deadpan into the lens without blinking",
+                "character_a_only points at the timer hitting zero",
+                f"character_b_only holds up the final '{keyword}' sign",
             ]
+
+        pov_lines = [
+            f"POV: {keyword}" if i == 0 else (f"{keyword.upper()} — DON'T MISS IT" if i == beat_count - 1 else f"PART {i + 1}: {keyword}")
+            for i in range(beat_count)
+        ]
+
+        if wants_split:
+            blocks = []
+            for i, b in enumerate(beats):
+                part_lines = [
+                    f'part: "{part_titles[i]} ({b.time_window})"',
+                    f'duration: "{target_sec}s"',
+                    'aspect_ratio: "9:16"',
+                    f'style: "{_yaml_str(style_str)}"',
+                    "colors:",
+                    '  canvas: "#F7F4EF"',
+                    '  ink: "#161618"',
+                    '  accent: "#E85D2A"',
+                    '  gold: "#D4A359"',
+                    f'pov_overlay: "{_yaml_str(pov_lines[i])}"',
+                    "characters:",
+                    f'  character_a: "{_yaml_str(char_a)}"',
+                    f'  character_b: "{_yaml_str(char_b)}"',
+                    f'action: "{_yaml_str(actions[i % len(actions)])}"',
+                    f'camera: "{cameras[i % len(cameras)]}"',
+                    f'transition: "{transitions[i % len(transitions)]}"',
+                    f'spoken: "{_yaml_str(b.spoken_line)}"',
+                    f'sfx: "{_yaml_str(sfx_line)}"',
+                ]
+                blocks.append(f"#### {part_titles[i]} ({b.time_window})\n```yaml\n" + "\n".join(part_lines) + "\n```")
+            full_script = "\n\n".join(blocks)
+        else:
             lines = [
                 f'topic: "{_yaml_str(keyword)}"',
                 f'duration: "{target_sec}s"',
                 'aspect_ratio: "9:16"',
-                f'style: "{_yaml_str(motion)}, 1998 PS1 low-poly / 2D anime-meets-reality, flat shading"',
+                f'style: "{_yaml_str(style_str)}"',
                 "colors:",
                 '  canvas: "#F7F4EF"',
                 '  ink: "#161618"',
@@ -460,10 +506,10 @@ def generate_keyword_script(
                 f'  character_b: "{_yaml_str(char_b)}"',
                 "scenes:",
                 *[
-                    f'  - part: "{part_titles[i]} ({b.time_window})"\n    action: "{_yaml_str(actions[i])}"\n    camera: "{cameras[i]}"\n    transition: "{transitions[i]}"\n    spoken: "{_yaml_str(b.spoken_line)}"'
+                    f'  - part: "{part_titles[i]} ({b.time_window})"\n    action: "{_yaml_str(actions[i % len(actions)])}"\n    camera: "{cameras[i % len(cameras)]}"\n    transition: "{transitions[i % len(transitions)]}"\n    spoken: "{_yaml_str(b.spoken_line)}"'
                     for i, b in enumerate(beats)
                 ],
-                'sfx: "1 crisp mechanical click, 1 kettle tension riser, deadpan room tone"',
+                f'sfx: "{_yaml_str(sfx_line)}"',
             ]
             full_script = "```yaml\n" + "\n".join(lines) + "\n```"
         return KeywordScriptResult(
