@@ -158,3 +158,72 @@ def test_mcp_stdio_transport_end_to_end(tmp_path: Path) -> None:
     kw_data = lines[2]["result"]["content"][0]["json"]
     assert kw_data["target_duration_seconds"] == 20
     assert len(kw_data["beats"]) == 4
+
+
+def test_mcp_ui_controller_every_button_and_random_chats(tmp_path: Path) -> None:
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "ui_mcp.db"))
+    client = TestClient(app)
+
+    def mcp_call(req_id: int, name: str, arguments: dict | None = None) -> dict:
+        res = client.post(
+            "/mcp",
+            json={
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "method": "tools/call",
+                "params": {"name": name, "arguments": arguments or {}},
+            },
+        ).json()
+        assert "result" in res, f"{name} failed: {res}"
+        return res["result"]["content"][0]["json"]
+
+    # 1. Discover all controllable UI buttons
+    controls = mcp_call(10, "ui_list_controls")
+    control_ids = {c["id"] for c in controls}
+    assert len(control_ids) >= 25
+
+    # 2. Test very random chat prompts & timeframes via ui_send_chat
+    random_chats = [
+        ("auto rickshaw meter 9s", 9),
+        ("HR says we are a family 15s", 15),
+        ("2am maggi packet 18s", 18),
+        ("wifi disconnects during interview 24s", 24),
+        ("gym bro protein shaker 30s", 30),
+        ("landlord deposit deduction 42s", 42),
+        ("freelancer invoice unpaid 55s", 55),
+        ("mumbai local window seat", None),
+        ("paneer vs chicken debate 12s", 12),
+        ("startup pitch in lift 20s", 20),
+    ]
+    for i, (prompt, expected_sec) in enumerate(random_chats):
+        out = mcp_call(20 + i, "ui_send_chat", {"message": prompt})
+        script = out["script"]
+        assert len(script["beats"]) == 4
+        if expected_sec is not None:
+            assert script["target_duration_seconds"] == expected_sec
+        for part_idx in range(1, 5):
+            assert f"Part {part_idx}" in script["full_script"]
+
+    # 3. Click copy buttons for all 4 parts + Copy All + Open in Stage
+    for p in range(1, 5):
+        c_out = mcp_call(40 + p, "ui_click_button", {"button_id": f"btn-copy-part-{p}"})
+        assert c_out["copied"]
+    all_out = mcp_call(45, "ui_click_button", {"button_id": "btn-copy-all"})
+    assert "Part 1" in all_out["copied"] and "Part 4" in all_out["copied"]
+    stage_out = mcp_call(46, "ui_click_button", {"button_id": "btn-open-in-stage"})
+    assert stage_out["state"]["active_view"] == "stage"
+
+    # 4. Toggle theme, drawer, slash chips, Studio buttons, Stage play, Saved/Viral/Logs
+    assert mcp_call(50, "ui_click_button", {"button_id": "btn-theme-toggle"})["state"]["theme"] == "noir"
+    assert mcp_call(51, "ui_set_theme", {"theme": "studio"})["theme"] == "studio"
+    assert mcp_call(52, "ui_click_button", {"button_id": "btn-settings-drawer"})["state"]["drawer_open"] is True
+    assert mcp_call(53, "ui_click_button", {"button_id": "slash-3-hooks", "payload": {"topic": "chai stall"}})["script"]["beats"]
+    assert mcp_call(54, "ui_click_button", {"button_id": "btn-random-anime"})["reel"]["reel_id"]
+    assert mcp_call(55, "ui_click_button", {"button_id": "btn-ab-arena", "payload": {"topic": "metro rush"}})["winner_index"] in (0, 1, 2)
+    assert mcp_call(56, "ui_click_button", {"button_id": "btn-stage-play"})["state"]["stage_playing"] is True
+    assert mcp_call(57, "ui_click_button", {"button_id": "btn-stage-export-srt"})["copied"]
+    assert mcp_call(58, "ui_click_button", {"button_id": "btn-refresh-saved"})["count"] >= 1
+    assert mcp_call(59, "ui_click_button", {"button_id": "btn-refresh-viral"})["state"]["active_view"] == "viral"
+    assert mcp_call(60, "ui_navigate", {"view": "logs"})["active_view"] == "logs"
+    assert mcp_call(61, "ui_click_button", {"button_id": "btn-clear-logs"})["state"]["action_log"] == []
+

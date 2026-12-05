@@ -33,7 +33,17 @@ from absurd_engine.schemas import (
 )
 from absurd_engine.stealth_sales import StealthReplyRequest, build_stealth_reply
 from absurd_engine.storage import EpisodeStore
+from absurd_engine.ui_controller import UIController
 from absurd_engine.viral_bank import pick_random_viral_topic
+
+_UI_CONTROLLERS: dict[str, UIController] = {}
+
+
+def _get_ui_controller(settings: EngineSettings) -> UIController:
+    key = str(settings.db_path)
+    if key not in _UI_CONTROLLERS:
+        _UI_CONTROLLERS[key] = UIController(settings)
+    return _UI_CONTROLLERS[key]
 
 MCP_TOOLS: list[dict[str, Any]] = [
     {
@@ -215,6 +225,62 @@ MCP_TOOLS: list[dict[str, Any]] = [
                 "hard_spend_cap": {"type": "number", "default": 2000.0},
             },
             "required": ["spend_today", "ctr_percent", "actual_cpa"],
+        },
+    },
+    {
+        "name": "ui_list_controls",
+        "description": "List every controllable UI view, navigation tab, slash chip, and button ID so any AI agent can control the full UI/UX.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "ui_get_state",
+        "description": "Get the current UI/UX state (active_view, theme, drawer_open, clipboard_text, chat_messages, action_log).",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "ui_navigate",
+        "description": "Navigate the UI to a specific view tab: chat, studio, stage, saved, viral, or logs.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "view": {"type": "string", "enum": ["chat", "studio", "stage", "saved", "viral", "logs"]},
+            },
+            "required": ["view"],
+        },
+    },
+    {
+        "name": "ui_set_theme",
+        "description": "Set the UI theme to 'studio' (light) or 'noir' (dark).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "theme": {"type": "string", "enum": ["studio", "noir"]},
+            },
+            "required": ["theme"],
+        },
+    },
+    {
+        "name": "ui_click_button",
+        "description": "Click any UI button by button_id (e.g. btn-copy-part-1, btn-random-anime, btn-ab-arena, btn-stage-play, slash-3-hooks, btn-theme-toggle).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "button_id": {"type": "string", "description": "Button ID from ui_list_controls"},
+                "payload": {"type": "object", "description": "Optional arguments for the button action"},
+            },
+            "required": ["button_id"],
+        },
+    },
+    {
+        "name": "ui_send_chat",
+        "description": "Type and submit any keyword or prompt into the Chat UI and get the 4-part copyable script + updated UI state.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "message": {"type": "string", "description": "Keyword or prompt (e.g. 'chai stall 15s')"},
+                "duration_seconds": {"type": "integer", "description": "Optional explicit target duration in seconds"},
+            },
+            "required": ["message"],
         },
     },
 ]
@@ -439,6 +505,33 @@ async def handle_mcp_request(payload: dict[str, Any], settings: EngineSettings) 
                 )
                 res = evaluate_ad_campaign(metrics)
                 return {"jsonrpc": "2.0", "id": req_id, "result": _tool_result(res.model_dump(mode="json"))}
+
+            if name == "ui_list_controls":
+                ui = _get_ui_controller(settings)
+                return {"jsonrpc": "2.0", "id": req_id, "result": _tool_result(ui.list_controls())}
+
+            if name == "ui_get_state":
+                ui = _get_ui_controller(settings)
+                return {"jsonrpc": "2.0", "id": req_id, "result": _tool_result(ui.get_state())}
+
+            if name == "ui_navigate":
+                ui = _get_ui_controller(settings)
+                return {"jsonrpc": "2.0", "id": req_id, "result": _tool_result(ui.navigate(str(args["view"])))}  # type: ignore[arg-type]
+
+            if name == "ui_set_theme":
+                ui = _get_ui_controller(settings)
+                return {"jsonrpc": "2.0", "id": req_id, "result": _tool_result(ui.set_theme(str(args["theme"])))}  # type: ignore[arg-type]
+
+            if name == "ui_click_button":
+                ui = _get_ui_controller(settings)
+                res = ui.click_button(str(args["button_id"]), payload=args.get("payload"))
+                return {"jsonrpc": "2.0", "id": req_id, "result": _tool_result(res)}
+
+            if name == "ui_send_chat":
+                ui = _get_ui_controller(settings)
+                dur = args.get("duration_seconds")
+                res = ui.send_chat(str(args["message"]), duration_seconds=int(dur) if dur is not None else None)
+                return {"jsonrpc": "2.0", "id": req_id, "result": _tool_result(res)}
 
             return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}
         except Exception as exc:
