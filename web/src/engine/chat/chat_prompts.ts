@@ -97,23 +97,29 @@ export function buildOfflineCowriterReply(prompt: string, activeTopic?: ScoredTo
     const sec = Math.max(4, Math.min(180, parseInt(timeMatch[1], 10)));
     const cleanKw = subject.replace(timeMatch[0], '').trim() || 'everyday chaos';
     const targetWords = Math.max(8, Math.round(sec * 2.3));
-    const perPart = Math.max(3, Math.round(targetWords / 4));
+    const perPart = Math.max(4, Math.round(targetWords / 4));
     const partTitles = ['Part 1 — Hook', 'Part 2 — Setup', 'Part 3 — Escalation', 'Part 4 — Payoff'];
-    const templates = [
-      `Wait—why does ${cleanKw} always turn into a full emergency right in front of us?`,
-      `At first ${cleanKw} looks harmless, then someone adds one absurd rule nobody asked for.`,
-      `Now everyone is staring at ${cleanKw} like it controls the entire building today.`,
-      `Wait—was the real fix for ${cleanKw} sitting right on the desk this whole time?`,
+    const baseLines = [
+      `Wait—why does ${cleanKw} always turn into an emergency right when it matters?`,
+      `At first ${cleanKw} looks simple, until someone adds one absurd rule nobody approved.`,
+      `Now the whole room stares at ${cleanKw} while the deadline clock keeps ticking down.`,
+      `Turns out the fix for ${cleanKw} was sitting on the desk the entire time.`,
+    ];
+    const extras = [
+      'Everyone nods like this is totally normal.',
+      'Nobody wants to check the actual numbers.',
+      'The backup plan is literally a sticky note.',
+      'One tiny click would have saved the whole week.',
     ];
     const blocks = partTitles.map((title, idx) => {
       const start = ((sec / 4) * idx).toFixed(1);
       const end = ((sec / 4) * (idx + 1)).toFixed(1);
-      const words = templates[idx].split(' ');
-      while (words.length < perPart) words.push(...templates[idx].split(' '));
-      const line = words.slice(0, perPart).join(' ').replace(/[.,;:]+$/, '') + (idx === 0 || idx === 3 ? '?' : '.');
+      const combined = perPart > 18 ? `${baseLines[idx]} ${extras[idx]}` : baseLines[idx];
+      const words = combined.split(' ');
+      const line = words.slice(0, Math.max(4, perPart)).join(' ').replace(/[.,;:]+$/, '') + (idx === 0 ? '?' : '.');
       return `#### ${title} (${start}s–${end}s)\n\`\`\`text\n${line}\n\`\`\``;
     });
-    return `${cleanKw} (${sec}s · ~${targetWords}w)\n\n${blocks.join('\n\n')}`;
+    return blocks.join('\n\n');
   }
 
   const compiled = compileScript({

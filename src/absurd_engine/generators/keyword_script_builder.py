@@ -30,14 +30,17 @@ def parse_keyword_and_duration(query: str, explicit_seconds: int | None = None) 
 
 def _pad_or_trim_words(text: str, target_words: int) -> str:
     words = text.split()
-    fillers = [
-        "and", "nobody", "stopped", "to", "question", "why", "this", "happens",
-        "every", "single", "week", "without", "fail", "right", "in", "front", "of", "us",
+    extensions = [
+        "Everyone nods like this is completely normal.",
+        "Nobody wants to check the actual numbers on screen.",
+        "The backup plan is literally a torn sticky note.",
+        "One five-second check would have saved the whole week.",
+        "Still, the group chat insists everything is fine.",
     ]
-    idx = 0
-    while len(words) < target_words:
-        words.append(fillers[idx % len(fillers)])
-        idx += 1
+    ext_idx = 0
+    while len(words) < target_words and ext_idx < len(extensions):
+        words.extend(extensions[ext_idx].split())
+        ext_idx += 1
     if len(words) > target_words:
         words = words[:target_words]
     out = " ".join(words).rstrip(".,;:")
