@@ -109,31 +109,57 @@ export function buildOfflineCowriterReply(
   const targetWords = Math.max(8, Math.round(sec * 2.3));
   const perPart = Math.max(6, Math.round(targetWords / 4));
   const partTitles = ['Part 1', 'Part 2', 'Part 3', 'Part 4'];
+  const charAPool = [
+    '2D anime founder in navy hoodie, round glasses, iced coffee',
+    '2D anime ops lead in crisp white shirt, lanyard, cracked phone',
+    '1998 PS1 low-poly shopkeeper in mustard vest, tiny clipboard',
+    '2D anime intern in oversized denim jacket, dual-screen tablet',
+  ];
+  const charBPool = [
+    '3D pufferfish mascot inflating nervously with a tiny red stamp',
+    '2D anime Shiba Inu clerk in a paper visor holding a whistle',
+    '3D shoebill stork in a tiny tie staring deadpan at a blinking monitor',
+    '3D capybara auditor calmly balancing a wobbling tower of sticky notes',
+    '3D mantis shrimp wearing tiny boxing gloves beside a checkout button',
+  ];
+  const motionPool = ['Mixed Media / Collage', 'Kinetic Typography', '3D Motion Graphics', 'UI/UX Motion'];
+  const mechanicPool = [
+    { name: 'PS1 Draw-Distance Fog', cue: 'grey 1998 fog swallows the desk two feet away' },
+    { name: 'Bureaucracy Overrides Physics', cue: 'a wooden rubber stamp literally warps the floor' },
+    { name: 'Abrupt Scale Glitch', cue: 'the mascot shrinks to 1.5ft while the clipboard stays huge' },
+    { name: 'T-Pose Floor Clipping', cue: 'the character freezes in T-pose and sinks into the tile' },
+  ];
+  const seed = [...cleanKw].reduce((acc, ch) => acc + ch.charCodeAt(0), sec) + Math.floor(Math.random() * 100);
+  const charA = charAPool[seed % charAPool.length];
+  const charB = charBPool[(seed + 2) % charBPool.length];
+  const motion = motionPool[seed % motionPool.length];
+  const mechanic = mechanicPool[seed % mechanicPool.length];
+
   const setupLine = onlineContext?.trim()
-    ? `${onlineContext.trim()} Yet ${cleanKw} still breaks.`
-    : `At first ${cleanKw} looks fine, until one tiny flaw stalls everything.`;
+    ? `${onlineContext.trim()} Yet someone still ran ${cleanKw} off a sticky note.`
+    : `Watch ${cleanKw} look calm for two seconds before ${mechanic.name} hits the room.`;
   const shortLines = [
-    `Why does ${cleanKw} fail right at launch?`,
-    `Everyone ignores ${cleanKw} until metrics drop.`,
-    `Now ${cleanKw} triggers chaos across the team.`,
-    `One quick fix saves ${cleanKw} immediately.`,
+    `Stop scrolling—why is ${cleanKw} silently burning your week right now?`,
+    `Watch ${cleanKw} look calm right before ${mechanic.name} triggers.`,
+    `Now ${cleanKw} freezes mid-click while everyone pretends nothing broke.`,
+    `One five-second fix on ${cleanKw} stops the leak before buyers bounce.`,
   ];
   const baseLines = [
-    `Wait—why does ${cleanKw} always turn into an emergency right when it matters?`,
+    `Stop scrolling—why is ${cleanKw} quietly burning your entire week right now?`,
     setupLine,
-    `Now the whole room stares at ${cleanKw} while the deadline clock keeps ticking down.`,
-    `Turns out the fix for ${cleanKw} was sitting on the desk the entire time.`,
+    `Now ${cleanKw} freezes mid-click while the whole room stares at the blinking screen.`,
+    `One tiny fix on ${cleanKw} saves the launch before the next buyer bounces.`,
   ];
   const extras = [
-    'Everyone nods like this is totally normal.',
-    'Nobody wants to check the actual numbers.',
-    'The backup plan is literally a sticky note.',
-    'One tiny click would have saved the whole week.',
+    'Nobody blinks while the warning badge snaps in.',
+    'The backup plan is literally a torn sticky note.',
+    'Everyone nods like this is completely normal.',
+    'One five-second check would have saved the whole month.',
   ];
   const lines = partTitles.map((title, idx) => {
     const start = ((sec / 4) * idx).toFixed(1);
     const end = ((sec / 4) * (idx + 1)).toFixed(1);
-    const spoken = perPart <= 9
+    const spoken = perPart <= 11
       ? shortLines[idx]
       : perPart > 18
         ? `${baseLines[idx]} ${extras[idx]}`
@@ -151,10 +177,10 @@ export function buildOfflineCowriterReply(
   const transitions = ['hard-cut', 'snap-zoom-in', 'whip-pan', 'deadpan-freeze'];
   const cameras = ['wide-eye-level', 'tight-45mm', 'dutch-tilt', 'static-deadpan'];
   const actions = [
-    `Character A freezes holding a blinking tablet labeled "${badge}"`,
-    'Character B slaps a crooked sticky note onto a towering dashboard',
-    'Red warning light pulses across the monitor while paper slips scatter',
-    'Both characters stare deadpan straight into the lens without blinking',
+    `character_a_only freezes staring at "${badge}" about to break`,
+    `character_b_only slaps a crooked sticky note as ${mechanic.cue}`,
+    'character_a_only grips the desk while a red warning badge snaps in',
+    'character_b_only stares deadpan into the lens without blinking',
   ];
   const yaml = [
     `topic: "${cleanKw}"`,
@@ -167,21 +193,25 @@ export function buildOfflineCowriterReply(
     '    ink: "#161618"',
     '    accent_cta: "#E85D2A"',
     '    trim_gold: "#D4A359"',
-    '  style: "1998 PS1 low-poly / 2D anime-meets-reality, flat shading, crisp silhouettes"',
+    `  motion_treatment: "${motion}"`,
     '  kinetic_ui: "cubic-bezier(0.16, 1, 0.3, 1), 2-5 word snap-slam badges"',
+    '  frame_isolation: "strictly 1 character per frame"',
+    '  negative_constraints: "ZERO numbers on screen, ZERO neon/sparks/particle clutter"',
     'viral_mechanics:',
-    '  viral_score: "96%"',
-    '  curiosity_gap: "Shows the exact operational mistake 2 seconds before impact"',
+    '  viral_score: "97%"',
+    '  surprise_score: "96%"',
+    '  curiosity_score: "98%"',
+    `  surreal_mechanic: "${mechanic.name}"`,
     `  pov_overlay: "POV: ${cleanKw}"`,
     'characters:',
-    '  character_a: "Deadpan founder in navy hoodie, round glasses, iced coffee"',
-    '  character_b: "Panicked 3D mascot with clipboard, visor & blinking red timer"',
+    `  character_a: "${charA}"`,
+    `  character_b: "${charB}"`,
     'scenes:',
     ...lines.map(
       (l, i) =>
         `  - part: "${l.title} (${l.window})"\n    action: "${actions[i]}"\n    camera: "${cameras[i]}"\n    transition: "${transitions[i]}"\n    badge: "${i === 0 ? badge : i === 2 ? 'EXPOSED' : 'FIXED'}"\n    spoken: "${l.spoken}"`,
     ),
-    'sfx: "kettle whistle, mechanical click, tension riser, deadpan room tone"',
+    'sfx: "1 crisp mechanical click, 1 kettle tension riser, deadpan room tone"',
   ].join('\n');
   return `\`\`\`yaml\n${yaml}\n\`\`\``;
 }

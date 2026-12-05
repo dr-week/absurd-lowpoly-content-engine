@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import random
 import re
 
 from absurd_engine.llm.base import BaseLLMProvider
 from absurd_engine.llm.mock import MockLLMProvider
+from absurd_engine.mechanics import pick_mechanic
 from absurd_engine.schemas import (
     KeywordScriptBeat,
     KeywordScriptRequest,
@@ -14,6 +16,31 @@ from absurd_engine.schemas import (
 
 WORDS_PER_SECOND = 2.3
 _TIME_RE = re.compile(r"\b(\d{1,3})\s*(?:s|sec|secs|second|seconds)\b", re.IGNORECASE)
+
+_CHAR_A_POOL = (
+    "2D anime founder in navy hoodie, round glasses, iced coffee",
+    "2D anime ops lead in crisp white shirt, lanyard, cracked phone",
+    "1998 PS1 low-poly shopkeeper in mustard vest, tiny clipboard",
+    "2D anime intern in oversized denim jacket, dual-screen tablet",
+    "1998 N64 low-poly strategist in charcoal blazer, brass ruler",
+)
+
+_CHAR_B_POOL = (
+    "3D pufferfish mascot inflating nervously with a tiny red stamp",
+    "2D anime Shiba Inu clerk wearing a paper visor and holding a whistle",
+    "3D shoebill stork in a tiny tie staring deadpan at a blinking monitor",
+    "3D capybara auditor calmly balancing a wobbling tower of sticky notes",
+    "3D fennec fox with oversized radar ears clutching a tangled cable",
+    "3D mantis shrimp wearing tiny boxing gloves beside a checkout button",
+)
+
+_MOTION_STYLES = (
+    "Mixed Media / Collage",
+    "Kinetic Typography",
+    "3D Motion Graphics",
+    "2D Vector / Flat",
+    "UI/UX Motion",
+)
 
 
 def parse_keyword_and_duration(query: str, explicit_seconds: int | None = None) -> tuple[str, int]:
@@ -25,15 +52,24 @@ def parse_keyword_and_duration(query: str, explicit_seconds: int | None = None) 
         if duration is None:
             duration = max(3, min(180, int(match.group(1))))
         cleaned = _TIME_RE.sub("", cleaned).strip(" -,:;")
+    cleaned = re.sub(
+        r"^(need\s+a\s+script\s+for|script\s+for|make\s+a\s+script\s+for|write\s+a\s+script\s+for)\s+",
+        "",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    cleaned = re.sub(r"\b(?:split|divide)\b", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\b(?:into|in)\s*(?:4\s*)?parts?\b", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip(" -,:;")
     return (cleaned or "everyday chaos"), (duration or 20)
 
 
 def _pad_or_trim_words(text: str, target_words: int) -> str:
     words = text.split()
     extensions = [
-        "Everyone nods like this is completely normal.",
-        "Nobody wants to check the actual numbers on screen.",
+        "Nobody blinks while the warning light keeps pulsing.",
         "The backup plan is literally a torn sticky note.",
+        "Everyone nods like this is completely normal.",
         "One five-second check would have saved the whole week.",
         "Still, the group chat insists everything is fine.",
     ]
@@ -77,24 +113,35 @@ def generate_keyword_script(
     provider: BaseLLMProvider,
     req: KeywordScriptRequest,
 ) -> KeywordScriptResult:
-    """Generate a spoken script from any keyword scaled to the requested duration."""
+    """Generate a viral, design-language-grounded script from any keyword scaled to the requested duration."""
     keyword, target_sec = parse_keyword_and_duration(req.query, req.duration_seconds)
     target_total_words = max(8, round(target_sec * WORDS_PER_SECOND))
     beat_count = 4
     part_titles = ["Part 1", "Part 2", "Part 3", "Part 4"]
 
     if isinstance(provider, MockLLMProvider):
+        rng = random.Random()
+        char_a = rng.choice(_CHAR_A_POOL)
+        char_b = rng.choice(_CHAR_B_POOL)
+        motion = rng.choice(_MOTION_STYLES)
+        mechanic = pick_mechanic()
         online_fact = _fetch_online_keyword_fact(keyword)
         setup_line = (
-            f"{online_fact} Yet someone still turned {keyword} into a crisis."
+            f"{online_fact} Yet someone still ran {keyword} off a sticky note."
             if online_fact
-            else f"At first {keyword} looks simple, then someone adds one absurd rule."
+            else f"Watch {keyword} look calm for two seconds before {mechanic.name} hits the room."
         )
+        short_templates = [
+            f"Why is {keyword} burning your week?",
+            f"Watch {keyword} hit {mechanic.name}.",
+            f"Now {keyword} freezes mid-click.",
+            f"One quick fix saves {keyword}.",
+        ]
         templates = [
-            f"Wait—why does {keyword} always turn into a full emergency?",
+            f"Stop scrolling—why is {keyword} quietly burning your entire week right now?",
             setup_line,
-            f"Now everyone is staring at {keyword} like it controls the whole building.",
-            f"Wait—was the real fix for {keyword} sitting right in front of us?",
+            f"Now {keyword} freezes mid-click while the whole team pretends nothing is broken.",
+            f"One tiny fix on {keyword} stops the leak before the next buyer bounces.",
         ]
         base_per_beat = target_total_words // beat_count
         remainder = target_total_words % beat_count
@@ -103,7 +150,8 @@ def generate_keyword_script(
         step = target_sec / beat_count
         for i in range(beat_count):
             w_target = base_per_beat + (1 if i < remainder else 0)
-            line = _pad_or_trim_words(templates[i], w_target)
+            src_line = short_templates[i] if w_target <= 10 else templates[i]
+            line = _pad_or_trim_words(src_line, w_target)
             end_t = min(float(target_sec), round(cursor + step, 1))
             beats.append(
                 KeywordScriptBeat(
@@ -126,10 +174,10 @@ def generate_keyword_script(
             transitions = ["hard-cut", "snap-zoom-in", "whip-pan", "deadpan-freeze"]
             cameras = ["wide-eye-level", "tight-45mm", "dutch-tilt", "static-deadpan"]
             actions = [
-                f'Character A freezes holding a blinking tablet on "{keyword}"',
-                "Character B slaps a crooked sticky note onto a towering dashboard",
-                "Red warning light pulses across the monitor while paper slips scatter",
-                "Both characters stare deadpan straight into the lens without blinking",
+                f'character_a_only freezes staring at "{keyword}" about to break',
+                f"character_b_only slaps a crooked sticky note while {mechanic.visual_cue.lower()}",
+                "character_a_only grips the desk as a red warning badge snaps in",
+                "character_b_only stares deadpan into the lens without blinking",
             ]
             lines = [
                 f'topic: "{keyword}"',
@@ -142,21 +190,25 @@ def generate_keyword_script(
                 '    ink: "#161618"',
                 '    accent_cta: "#E85D2A"',
                 '    trim_gold: "#D4A359"',
-                '  style: "1998 PS1 low-poly / 2D anime-meets-reality, flat shading"',
-                '  kinetic_ui: "cubic-bezier(0.16, 1, 0.3, 1), 2-5 word badges"',
+                f'  motion_treatment: "{motion}"',
+                '  kinetic_ui: "cubic-bezier(0.16, 1, 0.3, 1), 2-5 word snap-slam badges"',
+                '  frame_isolation: "strictly 1 character per frame"',
+                '  negative_constraints: "ZERO numbers on screen, ZERO neon/sparks/particle clutter"',
                 "viral_mechanics:",
-                '  viral_score: "96%"',
-                '  curiosity_gap: "Shows the operational mistake 2 seconds before impact"',
+                '  viral_score: "97%"',
+                '  surprise_score: "96%"',
+                '  curiosity_score: "98%"',
+                f'  surreal_mechanic: "{mechanic.name}"',
                 f'  pov_overlay: "POV: {keyword}"',
                 "characters:",
-                '  character_a: "Deadpan founder in navy hoodie, round glasses, iced coffee"',
-                '  character_b: "Panicked 3D mascot with clipboard, visor & blinking red timer"',
+                f'  character_a: "{char_a}"',
+                f'  character_b: "{char_b}"',
                 "scenes:",
                 *[
                     f'  - part: "{part_titles[i]} ({b.time_window})"\n    action: "{actions[i]}"\n    camera: "{cameras[i]}"\n    transition: "{transitions[i]}"\n    spoken: "{b.spoken_line}"'
                     for i, b in enumerate(beats)
                 ],
-                'sfx: "kettle whistle, mechanical click, tension riser, deadpan room tone"',
+                'sfx: "1 crisp mechanical click, 1 kettle tension riser, deadpan room tone"',
             ]
             full_script = "```yaml\n" + "\n".join(lines) + "\n```"
         return KeywordScriptResult(
