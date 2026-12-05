@@ -173,3 +173,56 @@ def test_car_viral_ad_anime_cinematic_20s_2_parts(tmp_path: Path) -> None:
     assert "2D anime" in data["reply"]
 
 
+def test_scrambled_prompt_orders_and_3turn_inheritance(tmp_path: Path) -> None:
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "scrambled.db"))
+    client = TestClient(app)
+
+    r_prefix = client.post(
+        "/chat",
+        json={"messages": [{"role": "user", "content": "divide into 5 parts for 25 sec: indian dad wifi router"}]},
+    ).json()
+    assert r_prefix["keyword"] == "indian dad wifi router"
+    assert r_prefix["script"]["target_duration_seconds"] == 25
+    assert len(r_prefix["script"]["beats"]) == 5
+
+    r_style = client.post(
+        "/chat",
+        json={"messages": [{"role": "user", "content": "10s monsoon pothole BMC cinematic"}]},
+    ).json()
+    assert r_style["keyword"] == "monsoon pothole BMC"
+    assert "cinematic" not in r_style["script"]["beats"][0]["spoken_line"].lower()
+
+    t1 = client.post("/chat", json={"messages": [{"role": "user", "content": "gym trainer protein scam 15s"}]}).json()
+    t2 = client.post(
+        "/chat",
+        json={
+            "messages": [
+                {"role": "user", "content": "gym trainer protein scam 15s"},
+                {"role": "assistant", "content": t1["reply"]},
+                {"role": "user", "content": "make it 30s split in 5 parts"},
+            ]
+        },
+    ).json()
+    assert t2["keyword"] == "gym trainer protein scam"
+    assert t2["script"]["target_duration_seconds"] == 30
+    assert len(t2["script"]["beats"]) == 5
+
+    t3 = client.post(
+        "/chat",
+        json={
+            "messages": [
+                {"role": "user", "content": "gym trainer protein scam 15s"},
+                {"role": "assistant", "content": t1["reply"]},
+                {"role": "user", "content": "make it 30s split in 5 parts"},
+                {"role": "assistant", "content": t2["reply"]},
+                {"role": "user", "content": "make it Hinglish"},
+            ]
+        },
+    ).json()
+    assert t3["keyword"] == "gym trainer protein scam"
+    assert t3["script"]["target_duration_seconds"] == 30
+    assert len(t3["script"]["beats"]) == 5
+    assert re.search(r"\b(bhai|hai|gaya|chup|scene)\b", t3["reply"], re.I)
+
+
+

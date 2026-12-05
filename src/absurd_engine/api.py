@@ -528,7 +528,10 @@ def create_app(settings: EngineSettings | None = None) -> FastAPI:
     async def api_chat(payload: dict[str, Any]) -> dict[str, Any]:
         import re
         from absurd_engine.chat_logger import log_chat_turn
-        from absurd_engine.generators.keyword_script_builder import parse_keyword_and_duration
+        from absurd_engine.generators.keyword_script_builder import (
+            parse_keyword_and_duration,
+            parse_requested_part_count,
+        )
         from absurd_engine.llm.mock import MockLLMProvider
 
         raw_messages = payload.get("messages") if isinstance(payload.get("messages"), list) else []
@@ -554,15 +557,21 @@ def create_app(settings: EngineSettings | None = None) -> FastAPI:
                 re.I,
             )
         )
+        refinement_re = re.compile(
+            r"\b(hinglish|hindi|punch\s*up|funnier|twist|shorter|longer|3\s*hooks|make\s+it|rewrite|split|divide|\d*\s*parts?)\b|^/(hinglish|twist|3-hooks|5-beat)",
+            re.I,
+        )
         effective_topic = active_topic
-        prev_user_msg = ""
+        history_user_msgs: list[str] = []
         for msg in raw_messages:
             if isinstance(msg, dict) and msg.get("role") == "user":
                 cand = str(msg.get("content") or msg.get("text") or "").strip()
                 if cand and cand != last_user:
-                    prev_user_msg = cand
-                    if not effective_topic:
+                    history_user_msgs.append(cand)
+                    if not effective_topic and not refinement_re.search(cand):
                         effective_topic = cand
+        if not effective_topic and history_user_msgs:
+            effective_topic = history_user_msgs[0]
 
         if re.search(r"\b3\s*hooks\b|^/3-hooks", last_user, re.I):
             topic = effective_topic or "everyday chaos"
@@ -578,12 +587,23 @@ def create_app(settings: EngineSettings | None = None) -> FastAPI:
         query_for_gen = last_user
         tone = "deadpan"
         if is_refinement and effective_topic:
-            if duration_seconds is None and prev_user_msg and not re.search(r"\b\d{1,3}\s*(?:s|sec|secs|second|seconds)\b", last_user, re.I):
-                _, inherited_sec = parse_keyword_and_duration(prev_user_msg, None)
-                if re.search(r"\b\d{1,3}\s*(?:s|sec|secs|second|seconds)\b", prev_user_msg, re.I):
-                    duration_seconds = inherited_sec
+            if duration_seconds is None:
+                if re.search(r"\b\d{1,3}\s*(?:s|sec|secs|second|seconds)\b", last_user, re.I):
+                    _, duration_seconds = parse_keyword_and_duration(last_user, None)
+                else:
+                    for prev in reversed(history_user_msgs):
+                        if re.search(r"\b\d{1,3}\s*(?:s|sec|secs|second|seconds)\b", prev, re.I):
+                            _, duration_seconds = parse_keyword_and_duration(prev, None)
+                            break
+            wants_split, split_count = parse_requested_part_count(last_user)
+            if not wants_split:
+                for prev in reversed(history_user_msgs):
+                    prev_split, prev_count = parse_requested_part_count(prev)
+                    if prev_split:
+                        wants_split, split_count = True, prev_count
+                        break
             clean_topic, _ = parse_keyword_and_duration(effective_topic, None)
-            query_for_gen = f"{clean_topic} {last_user}"
+            query_for_gen = f"{clean_topic} split in {split_count} parts" if wants_split else clean_topic
             if re.search(r"\b(hinglish|hindi)\b|^/hinglish", last_user, re.I):
                 tone = "hinglish"
             elif re.search(r"\b(punch\s*up|funnier|twist)\b|^/twist", last_user, re.I):

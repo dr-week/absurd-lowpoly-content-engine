@@ -54,6 +54,7 @@ def parse_keyword_and_duration(query: str, explicit_seconds: int | None = None) 
     if match:
         if duration is None:
             duration = max(3, min(180, int(match.group(1))))
+        cleaned = re.sub(r"\b(?:for|in|at)\s+(?=\d{1,3}\s*(?:s|sec|secs|second|seconds)\b)", "", cleaned, flags=re.IGNORECASE)
         cleaned = _TIME_RE.sub("", cleaned).strip(" -,:;")
     cleaned = re.sub(
         r"^(?:create|generate|build|need|make|write)\s+(?:a\s+)?(?:viral\s+)?script\s+for\s+(?:a\s+|an\s+)?",
@@ -64,7 +65,12 @@ def parse_keyword_and_duration(query: str, explicit_seconds: int | None = None) 
     cleaned = re.sub(r"^(?:script\s+for\s+(?:a\s+|an\s+)?)", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\b(?:split|divide)\b", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\b(?:with|into|in)?\s*\d*\s*parts?\b", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"^(?:for|with|in|from|on|at|to)\s*[:,-]?\s*", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"(?:\b(?:from|with|for|in|at)\b[\s.,;:-]*)+$", "", cleaned, flags=re.IGNORECASE)
+    style_stripped = re.sub(r"\b(?:cinematic|realistic|anime)\b", "", cleaned, flags=re.IGNORECASE)
+    style_stripped = re.sub(r"\s+", " ", style_stripped).strip(" .,-:;")
+    if style_stripped:
+        cleaned = style_stripped
     cleaned = re.sub(r"\s+", " ", cleaned).strip(" .,-:;")
     return (cleaned or "everyday chaos"), (duration or 20)
 
@@ -175,9 +181,9 @@ def _fetch_meme_payoff(keyword: str, is_hinglish: bool) -> str:
     return ""
 
 
-def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_line: str) -> list[str]:
+def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_line: str, tone: str = "deadpan") -> list[str]:
     q = f"{keyword} {raw_query}"
-    is_hinglish = bool(re.search(r"\b(hinglish|hindi|desi|yaar|bhai|papa|mummy|dost|rishtedar)\b", q, re.I))
+    is_hinglish = tone.lower() == "hinglish" or bool(re.search(r"\b(hinglish|hindi|desi|yaar|bhai|papa|mummy|dost|rishtedar)\b", q, re.I))
     is_auto_ad = bool(re.search(r"\b(car|bike|ev|suv|sedan|supercar|engine|headlight|drift|highway|automobile|showroom|test drive)\b", q, re.I))
     is_family = bool(re.search(r"\b(dad|papa|mom|mummy|parent|rishtedar|aunt|uncle|sharma|wifi|router|tv|ac|remote)\b", q, re.I))
     is_dating = bool(re.search(r"\b(breakup|ex|crush|date|tinder|hinge|ghost|text|reply|love|situationship)\b", q, re.I))
@@ -349,7 +355,7 @@ def generate_keyword_script(
     wants_split, split_count = parse_requested_part_count(req.query)
     beat_count = split_count if wants_split else 4
     part_titles = [f"Part {i + 1}" for i in range(beat_count)]
-    is_hinglish = bool(re.search(r"\b(hinglish|hindi|desi)\b", req.query, re.I))
+    is_hinglish = req.tone.lower() == "hinglish" or bool(re.search(r"\b(hinglish|hindi|desi)\b", req.query, re.I))
     meme_line = _fetch_meme_payoff(keyword, is_hinglish)
     brief = synthesize_research_brief(keyword)
 
@@ -360,7 +366,7 @@ def generate_keyword_script(
         motion = rng.choice(_MOTION_STYLES)
         mechanic = pick_mechanic()
         domain_lines = _select_domain_lines(
-            _pick_domain_lines(keyword, req.query, mechanic.name, meme_line),
+            _pick_domain_lines(keyword, req.query, mechanic.name, meme_line, tone=req.tone),
             beat_count,
         )
 
