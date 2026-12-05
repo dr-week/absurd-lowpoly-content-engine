@@ -302,6 +302,19 @@ def test_12_random_prompts_clean_keywords_domains_and_pacing(tmp_path: Path) -> 
     assert r_fest["script"]["estimated_duration_seconds"] >= 20.0
 
 
+def test_chat_suggest_endpoint_returns_structured_suggestions(tmp_path: Path) -> None:
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "suggest.db"))
+    client = TestClient(app)
+
+    res = client.get("/chat/suggest", params={"q": "budget"})
+    assert res.status_code == 200
+    data = res.json()
+    assert isinstance(data["suggestions"], list)
+    assert len(data["suggestions"]) >= 1
+    assert "insertText" in data["suggestions"][0]
+
+
+
 
 
 

@@ -636,6 +636,56 @@ def create_app(settings: EngineSettings | None = None) -> FastAPI:
             "script": data,
         }
 
+    @app.get("/chat/suggest")
+    async def api_chat_suggest(q: str = "", limit: int = 5) -> dict[str, Any]:
+        import os
+        from urllib.parse import quote
+        from absurd_engine.knowledge_db import KnowledgeBaseDB
+        from absurd_engine.meme_dialog_db import MemeDialogDB
+
+        query = q.strip()
+        if len(query) < 2:
+            return {"suggestions": []}
+
+        suggestions: list[dict[str, str]] = []
+        seen: set[str] = set()
+
+        def _push(label: str, insert_text: str, badge: str) -> None:
+            key = insert_text.strip().lower()
+            if key and key not in seen and key != query.lower():
+                seen.add(key)
+                suggestions.append({"label": label, "insertText": insert_text, "badge": badge})
+
+        if not os.getenv("PYTEST_CURRENT_TEST") and os.getenv("ABSURD_FAST_MODE") != "1":
+            try:
+                import httpx
+
+                resp = httpx.get(
+                    f"https://suggestqueries.google.com/complete/search?client=firefox&q={quote(query)}",
+                    timeout=0.6,
+                )
+                if resp.status_code == 200:
+                    payload = resp.json()
+                    if isinstance(payload, list) and len(payload) > 1 and isinstance(payload[1], list):
+                        for item in payload[1][:3]:
+                            text = str(item).strip()
+                            if text:
+                                _push(f"{text} 15s viral reel", f"{text} 15s viral reel", "google")
+            except Exception:
+                pass
+
+        for hit in MemeDialogDB(cfg.db_path).search(query, limit=2):
+            line = hit.get("dialog_line") if isinstance(hit, dict) else getattr(hit, "dialog_line", "")
+            if line:
+                _push(f"{query} 15s — \"{line}\"", f"{query} 15s", "meme")
+
+        for kb in KnowledgeBaseDB(cfg.db_path).search(query, limit=2):
+            principle = kb.get("principle") if isinstance(kb, dict) else getattr(kb, "principle", "")
+            if principle:
+                _push(f"{query} 20s ({str(principle)[:42]})", f"{query} 20s split in 2 parts", "hook")
+
+        return {"suggestions": suggestions[: max(1, min(8, limit))]}
+
     @app.post("/chat/log")
     async def api_log_chat(payload: dict[str, Any]) -> dict[str, Any]:
         from absurd_engine.chat_logger import log_chat_turn

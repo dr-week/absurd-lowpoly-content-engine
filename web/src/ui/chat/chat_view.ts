@@ -106,6 +106,7 @@ export function renderChatView(opts: {
   const composer = renderChatComposer({
     activeTopic: opts.activeTopic,
     initialDraft: opts.initialDraft,
+    backendUrl: opts.config.backendUrl,
     busy: chatStore.busy,
     onSubmit: onSend,
   });
