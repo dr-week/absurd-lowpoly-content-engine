@@ -225,4 +225,22 @@ def test_scrambled_prompt_orders_and_3turn_inheritance(tmp_path: Path) -> None:
     assert re.search(r"\b(bhai|hai|gaya|chup|scene)\b", t3["reply"], re.I)
 
 
+def test_goa_job_fair_20s_two_parts_anime_real_world(tmp_path: Path) -> None:
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "goa_job_fair.db"))
+    client = TestClient(app)
+
+    q = "Give me a prompt of 20 seconds divided in two parts. There is a job fair in Goa, so we want to make a marketing app to promote it. I want a viral script under 20 seconds with mix of anime and real world."
+    res = client.post("/chat", json={"messages": [{"role": "user", "content": q}]})
+    assert res.status_code == 200
+    data = res.json()
+    assert data["script"]["target_duration_seconds"] == 20
+    assert len(data["script"]["beats"]) == 2
+    assert data["reply"].count("#### Part ") == 2
+    assert "goa" in data["keyword"].lower()
+    assert "give me a prompt" not in data["keyword"].lower()
+    assert "algorithm" not in data["reply"].lower()
+    assert "2D anime" in data["reply"]
+
+
+
 

@@ -57,29 +57,44 @@ def parse_keyword_and_duration(query: str, explicit_seconds: int | None = None) 
         cleaned = re.sub(r"\b(?:for|in|at)\s+(?=\d{1,3}\s*(?:s|sec|secs|second|seconds)\b)", "", cleaned, flags=re.IGNORECASE)
         cleaned = _TIME_RE.sub("", cleaned).strip(" -,:;")
     cleaned = re.sub(
-        r"^(?:create|generate|build|need|make|write)\s+(?:a\s+)?(?:viral\s+)?script\s+for\s+(?:a\s+|an\s+)?",
+        r"\b(?:give\s+me\s+a\s+prompt\s+of|i\s+want\s+a\s+(?:viral\s+)?script(?:\s+under)?|create\s+a\s+(?:viral\s+)?script\s+for|generate\s+a\s+(?:viral\s+)?script\s+for|build\s+a\s+(?:viral\s+)?script\s+for|need\s+a\s+script\s+for|make\s+a\s+script\s+for|write\s+a\s+script\s+for)\b",
         "",
         cleaned,
         flags=re.IGNORECASE,
     )
+    cleaned = re.sub(r"\b(?:there\s+is\s+(?:a|an)\s+|so\s+we\s+want\s+to\s+make\s+(?:a|an)\s+|to\s+promote\s+it)\b", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\bwith\s+(?:a\s+)?mix\s+of\s+anime\s+(?:and|plus|\+)\s+real[\s-]*world\b", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"^(?:script\s+for\s+(?:a\s+|an\s+)?)", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"\b(?:split|divide)\b", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"\b(?:with|into|in)?\s*\d*\s*parts?\b", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"^(?:for|with|in|from|on|at|to)\s*[:,-]?\s*", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"(?:\b(?:from|with|for|in|at)\b[\s.,;:-]*)+$", "", cleaned, flags=re.IGNORECASE)
-    style_stripped = re.sub(r"\b(?:cinematic|realistic|anime)\b", "", cleaned, flags=re.IGNORECASE)
-    style_stripped = re.sub(r"\s+", " ", style_stripped).strip(" .,-:;")
+    cleaned = re.sub(r"\b(?:split|divide|divided)\b", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\b(?:with|into|in)?\s*(?:\d+|two|three|four|five|six)?\s*parts?\b", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"^(?:for|with|in|from|on|at|to|of)\s*[:.,-]?\s*", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"(?:\b(?:from|with|for|in|at|of|under)\b[\s.,;:-]*)+$", "", cleaned, flags=re.IGNORECASE)
+    style_stripped = re.sub(r"\b(?:cinematic|realistic|anime|real[\s-]*world)\b", "", cleaned, flags=re.IGNORECASE)
+    style_stripped = re.sub(r"[\s.,;:-]+", " ", style_stripped).strip()
     if style_stripped:
         cleaned = style_stripped
-    cleaned = re.sub(r"\s+", " ", cleaned).strip(" .,-:;")
+    cleaned = re.sub(r"[\s.,;:-]+", " ", cleaned).strip()
     return (cleaned or "everyday chaos"), (duration or 20)
+
+
+_WORD_TO_NUM = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
 
 
 def parse_requested_part_count(query: str) -> tuple[bool, int]:
     """Return (wants_split, exact_part_count clamped to 2..6)."""
-    wants_split = bool(re.search(r"\b(split|divide|\d+\s*parts?|in\s*parts?|separate\s*parts?)\b", query, re.I))
-    m = re.search(r"\b(\d+)\s*parts?\b", query, re.I)
-    count = int(m.group(1)) if m else 4
+    wants_split = bool(
+        re.search(
+            r"\b(split|divide|divided|\d+\s*parts?|(?:two|three|four|five|six)\s*parts?|in\s*parts?|separate\s*parts?)\b",
+            query,
+            re.I,
+        )
+    )
+    m = re.search(r"\b(\d+|two|three|four|five|six)\s*parts?\b", query, re.I)
+    if m:
+        tok = m.group(1).lower()
+        count = _WORD_TO_NUM[tok] if tok in _WORD_TO_NUM else int(tok)
+    else:
+        count = 4
     return wants_split, max(2, min(6, count))
 
 
@@ -185,6 +200,7 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
     q = f"{keyword} {raw_query}"
     is_hinglish = tone.lower() == "hinglish" or bool(re.search(r"\b(hinglish|hindi|desi|yaar|bhai|papa|mummy|dost|rishtedar)\b", q, re.I))
     is_auto_ad = bool(re.search(r"\b(car|bike|ev|suv|sedan|supercar|engine|headlight|drift|highway|automobile|showroom|test drive)\b", q, re.I))
+    is_event_promo = bool(re.search(r"\b(job fair|hiring|walk-?in|career|recruitment|event|expo|workshop|festival|goa|promote)\b", q, re.I))
     is_family = bool(re.search(r"\b(dad|papa|mom|mummy|parent|rishtedar|aunt|uncle|sharma|wifi|router|tv|ac|remote)\b", q, re.I))
     is_dating = bool(re.search(r"\b(breakup|ex|crush|date|tinder|hinge|ghost|text|reply|love|situationship)\b", q, re.I))
     is_fitness = bool(re.search(r"\b(gym|protein|trainer|workout|leg day|diet|creatine|cardio|scam)\b", q, re.I))
@@ -195,6 +211,16 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
     is_money = bool(re.search(r"\b(invoice|client|landlord|deposit|salary|rent|tax|gst|upi|budget|startup|pitch|deck|founder)\b", q, re.I))
 
     payoff_tag = meme_line if meme_line else "System hang!"
+
+    if is_event_promo:
+        return [
+            f"Skipping {keyword}? Bold move for your career.",
+            "2D anime lightning cracks as recruiters open portfolios live.",
+            "Real-world venue, zero endless portals—just walk in and pitch.",
+            "One app QR scan locks your interview slot in seconds.",
+            "Your friend still refreshing job boards misses every callback.",
+            f"Show up sharp—{keyword} spots do not wait.",
+        ]
 
     if is_auto_ad:
         return [
