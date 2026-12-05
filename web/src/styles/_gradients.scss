@@ -120,3 +120,62 @@ body {
 
 .dock-plane { background: var(--grad-dock); }
 .drawer-panel { background: var(--grad-drawer); }
+
+// ── Distinct Gradient Colours Per UI/UX Section ─────────────────────────────
+:root,
+[data-theme='studio'] {
+  --grad-chat-sidebar: linear-gradient(165deg, oklch(98.5% 0.022 224 / 0.86), oklch(96.5% 0.026 205 / 0.82));
+  --grad-chat-topbar: linear-gradient(110deg, oklch(99.5% 0.018 214 / 0.78), oklch(98.5% 0.022 178 / 0.72));
+  --grad-chat-composer: linear-gradient(120deg, oklch(99.2% 0.024 52 / 0.82), oklch(98.4% 0.022 34 / 0.76));
+
+  --grad-part-1: linear-gradient(115deg, oklch(95% 0.055 58 / 0.9), oklch(97% 0.035 42 / 0.85));
+  --grad-part-2: linear-gradient(115deg, oklch(94.5% 0.052 222 / 0.9), oklch(96.5% 0.032 198 / 0.85));
+  --grad-part-3: linear-gradient(115deg, oklch(94.5% 0.052 162 / 0.9), oklch(96.5% 0.032 184 / 0.85));
+  --grad-part-4: linear-gradient(115deg, oklch(94.5% 0.058 24 / 0.9), oklch(96.5% 0.038 42 / 0.85));
+
+  --grad-view-studio: linear-gradient(148deg, oklch(99.2% 0.024 52 / 0.72), oklch(98% 0.026 36 / 0.64));
+  --grad-view-stage: linear-gradient(148deg, oklch(99% 0.024 166 / 0.72), oklch(98% 0.026 198 / 0.64));
+  --grad-view-saved: linear-gradient(148deg, oklch(99% 0.024 22 / 0.72), oklch(98.2% 0.024 44 / 0.64));
+  --grad-view-viral: linear-gradient(148deg, oklch(99% 0.026 196 / 0.72), oklch(98.4% 0.024 72 / 0.64));
+  --grad-view-logs: linear-gradient(148deg, oklch(98.5% 0.022 238 / 0.72), oklch(97.5% 0.022 214 / 0.64));
+}
+
+[data-theme='noir'] {
+  --grad-chat-sidebar: linear-gradient(165deg, oklch(20.5% 0.042 232 / 0.82), oklch(16.5% 0.034 210 / 0.78));
+  --grad-chat-topbar: linear-gradient(110deg, oklch(21% 0.038 220 / 0.78), oklch(18.5% 0.036 184 / 0.74));
+  --grad-chat-composer: linear-gradient(120deg, oklch(22.5% 0.046 46 / 0.82), oklch(19% 0.038 28 / 0.76));
+
+  --grad-part-1: linear-gradient(115deg, oklch(31% 0.082 52 / 0.88), oklch(24% 0.056 36 / 0.82));
+  --grad-part-2: linear-gradient(115deg, oklch(30% 0.082 224 / 0.88), oklch(24% 0.056 198 / 0.82));
+  --grad-part-3: linear-gradient(115deg, oklch(30% 0.082 162 / 0.88), oklch(24% 0.056 184 / 0.82));
+  --grad-part-4: linear-gradient(115deg, oklch(31% 0.088 22 / 0.88), oklch(24% 0.062 40 / 0.82));
+
+  --grad-view-studio: linear-gradient(148deg, oklch(22% 0.048 48 / 0.68), oklch(17.5% 0.036 32 / 0.6));
+  --grad-view-stage: linear-gradient(148deg, oklch(21.5% 0.048 166 / 0.68), oklch(17.5% 0.036 198 / 0.6));
+  --grad-view-saved: linear-gradient(148deg, oklch(22% 0.048 22 / 0.68), oklch(18% 0.036 42 / 0.6));
+  --grad-view-viral: linear-gradient(148deg, oklch(21.5% 0.048 198 / 0.68), oklch(18.5% 0.038 64 / 0.6));
+  --grad-view-logs: linear-gradient(148deg, oklch(21% 0.044 238 / 0.68), oklch(17.5% 0.034 214 / 0.6));
+}
+
+.chat-sidebar { background: var(--grad-chat-sidebar); }
+.chat-topbar { background: var(--grad-chat-topbar); }
+.chat-composer-dock { background: var(--grad-chat-composer); }
+
+.chat-part-card:nth-child(4n + 1) .chat-part-card__head { background: var(--grad-part-1); }
+.chat-part-card:nth-child(4n + 2) .chat-part-card__head { background: var(--grad-part-2); }
+.chat-part-card:nth-child(4n + 3) .chat-part-card__head { background: var(--grad-part-3); }
+.chat-part-card:nth-child(4n + 4) .chat-part-card__head { background: var(--grad-part-4); }
+
+[data-view='studio'] .section-card { background: var(--grad-view-studio); }
+[data-view='stage'] .section-card { background: var(--grad-view-stage); }
+[data-view='saved'] .section-card { background: var(--grad-view-saved); }
+[data-view='viral'] .section-card { background: var(--grad-view-viral); }
+[data-view='logs'] .section-card { background: var(--grad-view-logs); }
+
+.dock-btn[data-nav='chat'].is-active { background: var(--grad-part-2); }
+.dock-btn[data-nav='studio'].is-active { background: var(--grad-part-1); }
+.dock-btn[data-nav='stage'].is-active { background: var(--grad-part-3); }
+.dock-btn[data-nav='saved'].is-active { background: var(--grad-part-4); }
+.dock-btn[data-nav='viral'].is-active { background: var(--grad-view-viral); }
+.dock-btn[data-nav='logs'].is-active { background: var(--grad-view-logs); }
+
