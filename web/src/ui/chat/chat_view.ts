@@ -31,7 +31,13 @@ export function renderChatView(opts: {
   const sidebar = renderChatSidebar({
     threads: chatStore.threads,
     activeThreadId: chatStore.activeThread?.id ?? null,
-    onNewChat: () => { chatStore.activeThread = null; rerender(); },
+    onNewChat: () => {
+      chatStore.startNewChat();
+      rerender();
+      document.getElementById('section-ai-chat')?.classList.remove('is-sidebar-open');
+      document.querySelector<HTMLTextAreaElement>('#section-ai-chat textarea')?.focus();
+      opts.onToast('New chat ready');
+    },
     onSelectThread: (t) => { chatStore.activeThread = t; rerender(); },
     onDeleteThread: (id) => { void chatStore.removeThread(id).then(() => { opts.onToast('Thread deleted'); rerender(); }); },
   });

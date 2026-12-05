@@ -15,8 +15,8 @@ class ChatStore {
   threads: ChatThread[] = [];
   busy = false;
   private synced = false;
-
   private loadedOnce = false;
+  private explicitNew = false;
 
   ensureBound(onChange: () => void): void {
     if (!this.synced) {
@@ -31,10 +31,16 @@ class ChatStore {
     }
   }
 
+  startNewChat(): void {
+    this.explicitNew = true;
+    this.activeThread = null;
+    this.busy = false;
+  }
+
   async reload(onChange?: () => void): Promise<void> {
     const list = await listThreadsByProfile(getActiveProfileId()).catch(() => []);
     this.threads = list;
-    if (!this.activeThread && list.length) this.activeThread = list[0];
+    if (!this.activeThread && !this.explicitNew && list.length) this.activeThread = list[0];
     onChange?.();
   }
 

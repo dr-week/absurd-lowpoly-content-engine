@@ -14,6 +14,7 @@ export function renderChatSidebar(params: {
   const top = Object.assign(document.createElement('div'), { className: 'chat-sidebar__top' });
   const newBtn = Object.assign(document.createElement('button'), {
     type: 'button',
+    id: 'btn-new-chat',
     className: 'btn btn--primary chat-sidebar__new-btn',
   });
   newBtn.innerHTML = `${uiGlyphs.plus()}<span>New Chat</span>`;
