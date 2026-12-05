@@ -184,6 +184,20 @@ def _pad_or_trim_words(text: str, target_words: int, used_extensions: set[str] |
             words = words[: max(3, target_words)]
             while len(words) > 3 and words[-1].split("—")[-1].lower().rstrip(".,;:-?!") in _DANGLING_WORDS:
                 words.pop()
+        while len(words) < target_words - 1:
+            remaining = target_words - len(words)
+            added = False
+            for ext in extensions:
+                if ext in used:
+                    continue
+                ext_words = ext.split()
+                if len(ext_words) <= remaining + 1:
+                    words.extend(ext_words)
+                    used.add(ext)
+                    added = True
+                    break
+            if not added:
+                break
     out = " ".join(words).rstrip(".,;:-—")
     if not out.endswith(("?", "!")):
         out += "."

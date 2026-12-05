@@ -165,7 +165,7 @@ export function renderChatStream(params: {
       const stageBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'pill pill--accent', textContent: 'Open in Stage' });
       stageBtn.style.cursor = 'pointer';
       stageBtn.insertAdjacentHTML('afterbegin', uiGlyphs.stage());
-      stageBtn.addEventListener('click', () => params.onOpenInStage(extractSubjectLine(msg.content)));
+      stageBtn.addEventListener('click', () => params.onOpenInStage(msg.content));
 
       const studioBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'pill pill--positive', textContent: 'Send to Studio' });
       studioBtn.style.cursor = 'pointer';

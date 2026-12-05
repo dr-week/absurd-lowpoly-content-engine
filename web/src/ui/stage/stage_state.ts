@@ -25,7 +25,61 @@ class StageStore {
   }
 
   seedTopic(topicText: string): void {
-    this.draftTopic = topicText.trim() || this.draftTopic;
+    const raw = topicText.trim();
+    if (!raw) return;
+    const partMatches = [...raw.matchAll(/####\s+([^\n]+)\n```(?:yaml|text)?\n([\s\S]*?)```/g)];
+    if (partMatches.length > 0) {
+      const beatIds = ['hook', 'setup', 'escalation', 'climax', 'loop'] as const;
+      const beats = partMatches.map((m, idx) => {
+        const header = m[1].trim();
+        const body = m[2].trim();
+        const getField = (key: string) => {
+          const fm = body.match(new RegExp(`^${key}:\\s*"?([^"\\n]+)"?`, 'm'));
+          return fm ? fm[1].trim() : '';
+        };
+        const spoken = getField('spoken') || body.replace(/^Style:.*\n?/gm, '').replace(/^Camera:.*\n?/gm, '').trim();
+        const action = getField('action');
+        const camera = getField('camera');
+        const transition = getField('transition') || 'hard-cut';
+        const winMatch = header.match(/\((\d+(?:\.\d+)?)s-(\d+(?:\.\d+)?)s\)/);
+        const dur = winMatch ? Math.max(1, Number(winMatch[2]) - Number(winMatch[1])) : 5;
+        const wc = spoken ? spoken.split(/\s+/).length : 0;
+        return {
+          id: beatIds[Math.min(idx, beatIds.length - 1)],
+          label: header,
+          transition,
+          spokenText: spoken,
+          visualCue: [camera, action].filter(Boolean).join(' — ') || '9:16 vertical frame',
+          targetSec: dur,
+          actualSec: Number((wc / 2.3).toFixed(1)),
+          wordCount: wc,
+        };
+      });
+      const povMatch = raw.match(/pov_overlay:\s*"?POV:\s*([^"\n]+)"?/i);
+      const topicMatch = raw.match(/topic:\s*"?([^"\n]+)"?/i);
+      const cleanTopic = (povMatch?.[1] || topicMatch?.[1] || 'Chat Script').trim();
+      const totalWords = beats.reduce((s, b) => s + b.wordCount, 0);
+      const totalSec = Number(beats.reduce((s, b) => s + b.targetSec, 0).toFixed(1));
+      this.draftTopic = cleanTopic;
+      this.beatIdx = 0;
+      this.script = {
+        id: `chat_${Date.now()}`,
+        niche: 'tech',
+        topic: cleanTopic,
+        title: `${cleanTopic} (${beats.length} Parts)`,
+        beats,
+        totalWords,
+        totalSec,
+        targetDurationSec: totalSec,
+        wordBudget: Math.round(totalSec * 2.3),
+        totalDurationSec: totalSec,
+        wordCount: totalWords,
+        rehearsalText: beats.map((b) => b.spokenText).join(' '),
+      };
+      return;
+    }
+
+    this.draftTopic = raw;
     this.beatIdx = 0;
     this.script = compileScript({ topic: this.draftTopic, niche: this.blueprintId as any });
   }
