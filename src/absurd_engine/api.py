@@ -531,6 +531,12 @@ def create_app(settings: EngineSettings | None = None) -> FastAPI:
 
         return improve_database_from_logs(cfg)
 
+    @app.post("/research/purge-learned")
+    async def api_research_purge_learned() -> dict[str, int]:
+        from absurd_engine.research_learner import purge_learned_records
+
+        return purge_learned_records(cfg)
+
     @app.get("/codebase/index")
     async def api_codebase_index() -> dict[str, Any]:
         from absurd_engine.code_indexer import build_codebase_index

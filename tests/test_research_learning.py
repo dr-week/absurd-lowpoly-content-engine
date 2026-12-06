@@ -60,3 +60,40 @@ def test_research_learn_and_improve_api_endpoints(tmp_path: Path) -> None:
     r2 = client.post("/research/improve-db")
     assert r2.status_code == 200
     assert "learned_topics_count" in r2.json()
+
+
+def test_learning_guardrails_allowlist_sanitization_and_safe_rollback(tmp_path: Path) -> None:
+    from absurd_engine.research_learner import (
+        is_allowed_research_url,
+        purge_learned_records,
+        sanitize_learned_text,
+    )
+
+    # 1. Strict HTTPS host allowlist
+    assert is_allowed_research_url("https://news.google.com/rss/search?q=chai") is True
+    assert is_allowed_research_url("https://en.wikipedia.org/api/rest_v1/page/summary/Chai") is True
+    assert is_allowed_research_url("https://suggestqueries.google.com/complete/search?q=chai") is True
+    assert is_allowed_research_url("http://news.google.com/rss") is False
+    assert is_allowed_research_url("https://evil.example.com/payload") is False
+
+    # 2. Sanitization & anti-leak gate
+    assert sanitize_learned_text("<script>alert(1)</script>") == ""
+    assert sanitize_learned_text("viral_score: 97% chai stall") == ""
+    assert sanitize_learned_text("Create a ad for cold brew +") == ""
+    assert sanitize_learned_text("Goa Tech Job Fair") == "Goa Tech Job Fair"
+
+    # 3. Non-destructive rollback preserves core seed records
+    db_path = tmp_path / "guard.db"
+    settings = EngineSettings(llm_provider="mock", db_path=db_path)
+    kb = KnowledgeBaseDB(db_path)
+    core_before = kb._conn.execute("SELECT COUNT(*) FROM kb_records WHERE id NOT LIKE 'learned:%'").fetchone()[0]
+    assert core_before >= 10
+
+    research_and_persist("electric ferry goa", settings)
+    assert kb._conn.execute("SELECT COUNT(*) FROM kb_records WHERE id LIKE 'learned:%'").fetchone()[0] == 1
+
+    purged = purge_learned_records(settings)
+    assert purged["kb_purged"] == 1
+    core_after = kb._conn.execute("SELECT COUNT(*) FROM kb_records WHERE id NOT LIKE 'learned:%'").fetchone()[0]
+    assert core_after == core_before
+
