@@ -314,6 +314,24 @@ def test_chat_suggest_endpoint_returns_structured_suggestions(tmp_path: Path) ->
     assert "insertText" in data["suggestions"][0]
 
 
+def test_relatable_unique_titles_and_i_need_script_prefix(tmp_path: Path) -> None:
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "titles.db"))
+    client = TestClient(app)
+
+    r_car = client.post(
+        "/chat",
+        json={"messages": [{"role": "user", "content": "I need script for car ad  of 10 sec 2 parts"}]},
+    ).json()
+    assert r_car["keyword"] == "car ad"
+    assert r_car["script"]["target_duration_seconds"] == 10
+    assert len(r_car["script"]["beats"]) == 2
+    yb = yaml.safe_load(re.findall(r"```yaml\s*\n([\s\S]*?)```", r_car["reply"])[0])
+    assert yb["title"]
+    assert yb["title"].lower() != "car ad"
+    assert "i car ad" not in r_car["reply"].lower()
+
+
+
 
 
 

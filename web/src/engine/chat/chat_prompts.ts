@@ -113,7 +113,8 @@ export function buildOfflineCowriterReply(
     .replace(/\b(?:split|divide|divided)\b/gi, '')
     .replace(/\b(?:with|into|in)?[\s-]*(?:\d+|two|three|four|five|six)?[\s-]*parts?\b/gi, '')
     .replace(/\b(?:cinematic|realistic|anime|real[\s-]*world|deadpan|in\s+hinglish|hinglish)\b/gi, '')
-    .replace(/^(?:for|with|in|from|on|at|to|of|about)\s*[:.,-]?\s*(?:a\s+|an\s+)?/i, '')
+    .replace(/^(?:i\s+|we\s+)?(?:for|with|in|from|on|at|to|of|about)\s*[:.,-]?\s*(?:a\s+|an\s+)?/i, '')
+    .replace(/^(?:i|we)\s+/i, '')
     .replace(/(?:[\s.,;:+?-]|\b(?:from|with|for|in|at|of|under|style)\b)+$/i, '')
     .replace(/[\s.,;:+?-]+/g, ' ')
     .trim() || 'everyday chaos';
@@ -296,11 +297,32 @@ export function buildOfflineCowriterReply(
     `Hero wide shot locking '${cleanKw}' payoff before the final cut`,
   ];
 
+  const titleKw = cleanKw.split(' ').map((w) => (w === w.toLowerCase() ? w.charAt(0).toUpperCase() + w.slice(1) : w)).join(' ');
+  const titlePool = isAutoAd
+    ? ['Midnight Headlight Wake-Up', 'Silent Sedan, Jet Engine Soul', 'Traffic Stops When High-Beams Hit']
+    : isEvent
+      ? [`${titleKw}: Walk-In Portfolio Shock`, `One QR Scan Beats 100 Portals (${titleKw})`, `Show Up Sharp at ${titleKw}`]
+      : isWedding
+        ? ['1 AM Heartbreak on the Baraat Floor', 'Uncle Froze Mid-Bhangra', '50 Rupees to Save the Dance Floor']
+        : isLandlord
+          ? ['The Imaginary Italian Paint Invoice', 'Move-In Photos vs. The Broker', 'Spotless Flat, Zero Deposit?']
+          : isFood
+            ? [`${titleKw}: 2-Minute Promise, 20-Minute Watch`, `The ${titleKw} Kettle Alarm`, `Worth the Wait at ${titleKw}`]
+            : [`Why ${titleKw} Just Broke the Script`, `The 5-Second ${titleKw} Trap`, `When ${titleKw} Goes Off-Script`];
+  const povPool = isAutoAd
+    ? ['When the family sedan wakes up', 'Wait till the headlights flicker on']
+    : isEvent
+      ? [`Skipping ${cleanKw} while everyone locks offers`, 'Walk in, scan QR, leave with an interview']
+      : [`Two seconds into ${cleanKw}`, `Thinking ${cleanKw} would be quick`];
+  const creativeTitle = titlePool[seed % titlePool.length];
+  const creativePov = povPool[seed % povPool.length];
+
   if (wantsSplit) {
     return lines
       .map((l, i) => {
-        const pov = i === 0 ? `POV: ${cleanKw}` : i === lines.length - 1 ? `${cleanKw.toUpperCase()} — DON'T MISS IT` : `PART ${i + 1}: ${cleanKw}`;
+        const pov = i === 0 ? `POV: ${creativePov}` : i === lines.length - 1 ? creativeTitle.toUpperCase() : `PART ${i + 1}: ${creativeTitle}`;
         const partYaml = [
+          `title: "${creativeTitle}"`,
           `part: "${l.title} (${l.window})"`,
           `duration: "${sec}s"`,
           'aspect_ratio: "9:16"',
@@ -326,6 +348,7 @@ export function buildOfflineCowriterReply(
   }
 
   const yaml = [
+    `title: "${creativeTitle}"`,
     `topic: "${cleanKw}"`,
     `duration: "${sec}s"`,
     'aspect_ratio: "9:16"',
@@ -335,7 +358,7 @@ export function buildOfflineCowriterReply(
     '  ink: "#161618"',
     '  accent: "#E85D2A"',
     '  gold: "#D4A359"',
-    `pov_overlay: "POV: ${cleanKw}"`,
+    `pov_overlay: "POV: ${creativePov}"`,
     'characters:',
     `  character_a: "${charA}"`,
     `  character_b: "${charB}"`,

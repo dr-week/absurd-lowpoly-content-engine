@@ -57,7 +57,7 @@ def parse_keyword_and_duration(query: str, explicit_seconds: int | None = None) 
         cleaned = re.sub(r"\b(?:for|in|at)\s+(?=\d{1,3}\s*(?:s|sec|secs|second|seconds)\b)", "", cleaned, flags=re.IGNORECASE)
         cleaned = _TIME_RE.sub("", cleaned).strip(" -,:;")
     cleaned = re.sub(
-        r"\b(?:give\s+me\s+(?:a\s+)?(?:prompt|script)\s+(?:of|for)|i\s+want\s+a\s+(?:viral\s+)?script(?:\s+under)?|(?:create|generate|build|need|make|write)\s+(?:a\s+)?(?:youtube\s+short\s+|horror\s+comedy\s+|deadpan\s+reel\s+|viral\s+)?(?:prompt|script|ad)\s+(?:for|about|on|of))\b",
+        r"\b(?:give\s+me\s+(?:a\s+)?(?:prompt|script)\s+(?:of|for)|(?:i\s+)?(?:want|need)\s+(?:a\s+)?(?:viral\s+)?script(?:\s+(?:under|for))?|(?:create|generate|build|make|write)\s+(?:a\s+)?(?:youtube\s+short\s+|horror\s+comedy\s+|deadpan\s+reel\s+|viral\s+)?(?:prompt|script|ad)\s+(?:for|about|on|of))\b",
         "",
         cleaned,
         flags=re.IGNORECASE,
@@ -68,7 +68,8 @@ def parse_keyword_and_duration(query: str, explicit_seconds: int | None = None) 
     cleaned = re.sub(r"\b(?:split|divide|divided)\b", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\b(?:with|into|in)?[\s-]*(?:\d+|two|three|four|five|six)?[\s-]*parts?\b", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\bwith\s+(?:anime|cinematic|realistic|deadpan|hinglish)\s*(?:style)?\b", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"^(?:for|with|in|from|on|at|to|of|about)\s*[:.,-]?\s*(?:a\s+|an\s+)?", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"^(?:i\s+|we\s+)?(?:for|with|in|from|on|at|to|of|about)\s*[:.,-]?\s*(?:a\s+|an\s+)?", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"^(?:i|we)\s+", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"(?:[\s.,;:+?-]|\b(?:from|with|for|in|at|of|under|style)\b)+$", "", cleaned, flags=re.IGNORECASE)
     style_stripped = re.sub(r"\b(?:cinematic|realistic|anime|real[\s-]*world|deadpan|in\s+hinglish|hinglish)\b", "", cleaned, flags=re.IGNORECASE)
     if re.search(r"\b(job fair|hiring|event|expo|workshop|festival|goa)\b", style_stripped, re.I):
@@ -512,8 +513,43 @@ def generate_keyword_script(
                 f"character_b_only holds up the final '{keyword}' sign",
             ]
 
+        title_kw = " ".join(w.capitalize() if w.islower() else w for w in keyword.split())
+        q_all = f"{keyword} {req.query}"
+        if re.search(r"\b(car|bike|ev|suv|sedan|supercar|engine|headlight|drift|highway|automobile|showroom|test drive)\b", q_all, re.I):
+            title_pool = ["Midnight Headlight Wake-Up", "Silent Sedan, Jet Engine Soul", "Traffic Stops When High-Beams Hit", "Showroom Sleeper Beast"]
+            pov_pool = ["When the family sedan wakes up", "Wait till the headlights flicker on", "Nobody expected a family car to sound like this"]
+        elif re.search(r"\b(job fair|hiring|walk-?in|career|recruitment|event|expo|workshop|festival|college fest|fest|goa|promote|promo)\b", q_all, re.I):
+            title_pool = [f"{title_kw}: Walk-In Portfolio Shock", f"One QR Scan Beats 100 Portals ({title_kw})", f"Show Up Sharp at {title_kw}"]
+            pov_pool = [f"Skipping {keyword} while everyone locks offers", "Live recruiters vs. 100 unread portals", "Walk in, scan QR, leave with an interview"]
+        elif re.search(r"\b(dad|papa|mom|mummy|wifi|router)\b", q_all, re.I):
+            title_pool = ["One Slap Fixes the Router", "Dad vs. The Blinking Red Light", "Whole House Offline in One Second"]
+            pov_pool = ["Dad just touched the Wi-Fi router", "Blaming my phone for the blinking red light", "Why does one slap actually fix it?"]
+        elif re.search(r"\b(chai|tea|coffee|cold brew|maggi|food|samosa|pizza|biryani|cafe|stall)\b", q_all, re.I):
+            title_pool = [f"{title_kw}: 2-Minute Promise, 20-Minute Watch", f"The {title_kw} Kettle Alarm", f"Worth the Wait at {title_kw}"]
+            pov_pool = [f"Waiting on a '2-minute' {keyword}", "Three customers staring at an empty cup", "Still steeping—zero apologies"]
+        elif re.search(r"\b(wedding|dj|baraat|sangeet|shaadi)\b", q_all, re.I):
+            title_pool = ["1 AM Heartbreak on the Baraat Floor", "Uncle Froze Mid-Bhangra", "50 Rupees to Save the Dance Floor"]
+            pov_pool = ["DJ drops a sad song at 1 AM", "Half the baraat crying over paneer tikka", "One dhol beat fixes everything"]
+        elif re.search(r"\b(landlord|deposit|painting charges|broker)\b", q_all, re.I):
+            title_pool = ["The Imaginary Italian Paint Invoice", "Move-In Photos vs. The Broker", "Spotless Flat, Zero Deposit?"]
+            pov_pool = ["Showing move-in photos to the landlord", "Suddenly one scratch needs museum restoration", "WhatsApp silence when you send the receipt"]
+        else:
+            title_pool = [
+                f"Why {title_kw} Just Broke the Script",
+                f"The 5-Second {title_kw} Trap",
+                f"Nobody Warned Us About {title_kw}",
+                f"When {title_kw} Goes Off-Script",
+            ]
+            pov_pool = [
+                f"Thinking {keyword} would be quick",
+                f"Two seconds into {keyword}",
+                f"Nobody expected {keyword} to escalate this fast",
+            ]
+        creative_title = rng.choice(title_pool)
+        creative_pov = rng.choice(pov_pool)
+
         pov_lines = [
-            f"POV: {keyword}" if i == 0 else (f"{keyword.upper()} — DON'T MISS IT" if i == beat_count - 1 else f"PART {i + 1}: {keyword}")
+            f"POV: {creative_pov}" if i == 0 else (f"{creative_title.upper()}" if i == beat_count - 1 else f"PART {i + 1}: {creative_title}")
             for i in range(beat_count)
         ]
 
@@ -521,6 +557,7 @@ def generate_keyword_script(
             blocks = []
             for i, b in enumerate(beats):
                 part_lines = [
+                    f'title: "{_yaml_str(creative_title)}"',
                     f'part: "{part_titles[i]} ({b.time_window})"',
                     f'duration: "{target_sec}s"',
                     'aspect_ratio: "9:16"',
@@ -544,6 +581,7 @@ def generate_keyword_script(
             full_script = "\n\n".join(blocks)
         else:
             lines = [
+                f'title: "{_yaml_str(creative_title)}"',
                 f'topic: "{_yaml_str(keyword)}"',
                 f'duration: "{target_sec}s"',
                 'aspect_ratio: "9:16"',
@@ -553,7 +591,7 @@ def generate_keyword_script(
                 '  ink: "#161618"',
                 '  accent: "#E85D2A"',
                 '  gold: "#D4A359"',
-                f'pov_overlay: "POV: {_yaml_str(keyword)}"',
+                f'pov_overlay: "POV: {_yaml_str(creative_pov)}"',
                 "characters:",
                 f'  character_a: "{_yaml_str(char_a)}"',
                 f'  character_b: "{_yaml_str(char_b)}"',
