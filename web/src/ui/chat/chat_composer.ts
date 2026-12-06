@@ -24,8 +24,25 @@ export function renderChatComposer(params: {
   dropup.setAttribute('role', 'listbox');
 
   const input = Object.assign(document.createElement('textarea'), {
+    rows: 1,
     placeholder: params.activeTopic ? params.activeTopic.title : 'Keyword + time... (or roll Dice)',
     value: params.initialDraft ?? '',
+  });
+
+  const bar = Object.assign(document.createElement('div'), { className: 'chat-composer-row chat-composer-bar' });
+
+  const diceBtn = Object.assign(document.createElement('button'), {
+    type: 'button',
+    className: 'btn btn--icon chat-bar-btn chat-dice-btn',
+    title: 'Roll random viral topic',
+    ariaLabel: 'Random Viral Topic',
+  });
+  diceBtn.innerHTML = uiGlyphs.dice();
+
+  const speechOk = isSpeechDictationSupported();
+  const actionBtn = Object.assign(document.createElement('button'), {
+    type: 'button',
+    className: 'btn btn--icon chat-bar-btn chat-action-btn',
   });
 
   let variationSeed = Math.floor(Math.random() * 100);
@@ -35,6 +52,33 @@ export function renderChatComposer(params: {
   let backendCtrl: AbortController | undefined;
   let lastRolled = '';
 
+  const autoResize = () => {
+    input.style.height = 'auto';
+    const nextH = Math.min(220, Math.max(36, input.scrollHeight));
+    input.style.height = `${nextH}px`;
+    input.style.overflowY = input.scrollHeight > 220 ? 'auto' : 'hidden';
+  };
+
+  const syncActionBtn = () => {
+    const hasText = input.value.trim().length > 0;
+    const showVoice = !hasText && speechOk && !params.busy;
+    if (showVoice) {
+      actionBtn.type = 'button';
+      actionBtn.disabled = false;
+      actionBtn.className = 'btn btn--icon chat-bar-btn chat-action-btn chat-action-btn--voice';
+      actionBtn.title = 'Voice Dictation (Web Speech API)';
+      actionBtn.setAttribute('aria-label', 'Voice Dictation');
+      actionBtn.innerHTML = uiGlyphs.mic();
+    } else {
+      actionBtn.type = 'submit';
+      actionBtn.disabled = params.busy || !hasText;
+      actionBtn.className = 'btn btn--primary btn--icon chat-bar-btn chat-action-btn chat-action-btn--send';
+      actionBtn.title = 'Send';
+      actionBtn.setAttribute('aria-label', 'Send');
+      actionBtn.innerHTML = params.busy ? '<span>...</span>' : uiGlyphs.send();
+    }
+  };
+
   const hideDropup = () => {
     currentItems = [];
     activeIndex = -1;
@@ -42,10 +86,17 @@ export function renderChatComposer(params: {
     dropup.replaceChildren();
   };
 
+  const syncActiveHighlight = () => {
+    const children = [...dropup.querySelectorAll<HTMLElement>('.chat-suggest-item')];
+    children.forEach((el, idx) => el.classList.toggle('is-active', idx === activeIndex));
+  };
+
   const acceptSuggestion = (item: DropupSuggestion) => {
     input.value = item.insertText;
     variationSeed += 1;
     hideDropup();
+    autoResize();
+    syncActionBtn();
     input.focus();
   };
 
@@ -86,11 +137,6 @@ export function renderChatComposer(params: {
     dropup.hidden = false;
   };
 
-  const syncActiveHighlight = () => {
-    const children = [...dropup.querySelectorAll<HTMLElement>('.chat-suggest-item')];
-    children.forEach((el, idx) => el.classList.toggle('is-active', idx === activeIndex));
-  };
-
   const refreshSuggestions = () => {
     const draft = input.value;
     if (!draft.trim()) {
@@ -116,33 +162,33 @@ export function renderChatComposer(params: {
     }
   };
 
-  const row = Object.assign(document.createElement('div'), { className: 'chat-composer-row' });
-
-  const diceBtn = Object.assign(document.createElement('button'), {
-    type: 'button',
-    className: 'btn btn--icon chat-dice-btn',
-    title: 'Roll random viral topic',
-    ariaLabel: 'Random Viral Topic',
-  });
-  diceBtn.innerHTML = uiGlyphs.dice();
   diceBtn.addEventListener('click', () => {
     const next = pickRandomTopic(lastRolled || input.value);
     lastRolled = next;
     input.value = next;
     variationSeed += 1;
+    autoResize();
+    syncActionBtn();
     refreshSuggestions();
     input.focus();
   });
 
-  const sendBtn = Object.assign(document.createElement('button'), {
-    type: 'submit',
-    className: 'btn btn--primary',
-    disabled: params.busy,
+  actionBtn.addEventListener('click', () => {
+    if (actionBtn.type === 'button' && speechOk) {
+      startVoiceDictation((transcript) => {
+        input.value = input.value ? `${input.value} ${transcript}` : transcript;
+        autoResize();
+        syncActionBtn();
+        refreshSuggestions();
+        input.focus();
+      });
+    }
   });
-  sendBtn.innerHTML = `${uiGlyphs.send()}<span>${params.busy ? '...' : 'Send'}</span>`;
 
   input.addEventListener('input', () => {
     variationSeed += 1;
+    autoResize();
+    syncActionBtn();
     refreshSuggestions();
   });
   input.addEventListener('focus', () => {
@@ -184,36 +230,24 @@ export function renderChatComposer(params: {
     }
     if (ev.key === 'Enter' && !ev.shiftKey) {
       ev.preventDefault();
-      hideDropup();
-      params.onSubmit(input.value);
+      if (input.value.trim() && !params.busy) {
+        hideDropup();
+        params.onSubmit(input.value);
+      }
     }
   });
 
   dock.addEventListener('submit', (ev) => {
     ev.preventDefault();
-    hideDropup();
-    params.onSubmit(input.value);
+    if (input.value.trim() && !params.busy) {
+      hideDropup();
+      params.onSubmit(input.value);
+    }
   });
 
-  row.appendChild(diceBtn);
-  if (isSpeechDictationSupported()) {
-    const micBtn = Object.assign(document.createElement('button'), {
-      type: 'button',
-      className: 'btn btn--icon',
-      title: 'Voice Dictation (Web Speech API)',
-      ariaLabel: 'Voice Dictation',
-    });
-    micBtn.innerHTML = uiGlyphs.mic();
-    micBtn.addEventListener('click', () => {
-      startVoiceDictation((transcript) => {
-        input.value = input.value ? `${input.value} ${transcript}` : transcript;
-        refreshSuggestions();
-        input.focus();
-      });
-    });
-    row.appendChild(micBtn);
-  }
-  row.append(input, sendBtn);
-  dock.append(dropup, row);
+  bar.append(diceBtn, input, actionBtn);
+  dock.append(dropup, bar);
+  syncActionBtn();
+  requestAnimationFrame(autoResize);
   return dock;
 }
