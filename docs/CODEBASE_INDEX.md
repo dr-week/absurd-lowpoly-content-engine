@@ -13,7 +13,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | :--- | :---: | :--- | :--- |
 | `src/absurd_engine/__init__.py` | 3 | — | Absurd Low-Poly Content Engine — backend for PS1/N64 absurdist storyboards and video prompts. |
 | `src/absurd_engine/ad_buying.py` | 78 | `AdCampaignMetrics`, `AdActionRecommendation`, `evaluate_ad_campaign` | Phase 1-2 Bounded Ad-Buying Guardrail, Fatigue Detector & HITL Decision Engine. |
-| `src/absurd_engine/api.py` | 748 | `VideoFromIdeaRequest`, `EpisodeExportResponse`, `BatchExportResponse`, `LintEpisodeRequest`, `create_app` | FastAPI backend for the Absurd Low-Poly Content Engine (UI-ready REST API). |
+| `src/absurd_engine/api.py` | 761 | `VideoFromIdeaRequest`, `EpisodeExportResponse`, `BatchExportResponse`, `LintEpisodeRequest`, `create_app` | FastAPI backend for the Absurd Low-Poly Content Engine (UI-ready REST API). |
 | `src/absurd_engine/benchmark.py` | 172 | `estimate_tokens`, `BenchmarkComparison`, `run_token_benchmark` | Token efficiency benchmark: compares manual prompting, v1 modular, and v2 fused engine. |
 | `src/absurd_engine/chat_logger.py` | 58 | `log_chat_turn`, `list_chat_logs` | Automatic Chat System Logger — writes structured JSONL logs into `logs/chat/`. |
 | `src/absurd_engine/cli.py` | 294 | `trends`, `idea`, `generate`, `batch`, `history` | Typer + Rich CLI for generating PS1/N64 absurdist ideas, storyboards, 20s video prompts, trends, and |
@@ -46,7 +46,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/playbook.py` | 446 | `FrameSlot`, `BeatWindow`, `VisualStyleProfile` | Canonical Playbook rules, templates, timing windows, and aesthetic constraints. |
 | `src/absurd_engine/prompt_auditor.py` | 97 | `PromptAuditIssue`, `PromptAuditRequest`, `PromptAuditResponse`, `audit_prompt_text` | Prompt Continuity & Quality Auditor (ported from Prompting-Buddha). |
 | `src/absurd_engine/research_grounding.py` | 117 | `ResearchBrief`, `fetch_google_news_signals`, `synthesize_research_brief` | Research & Grounding Engine: combines SQLite FTS5 KnowledgeBase, Winners Memory, and free Google New |
-| `src/absurd_engine/research_learner.py` | 256 | `is_allowed_research_url`, `sanitize_learned_text`, `research_and_persist`, `improve_database_from_logs`, `purge_learned_records` | Self-Improving Research & Database Learner with Strict Safety Guardrails. |
+| `src/absurd_engine/research_learner.py` | 271 | `is_allowed_research_url`, `sanitize_learned_text`, `research_and_persist`, `improve_database_from_logs`, `purge_learned_records` | Self-Improving Research & Database Learner with Strict Safety Guardrails. |
 | `src/absurd_engine/schemas.py` | 526 | `TrendItem`, `IdeaRequest`, `PremiseIdea`, `IdeaBatch`, `StoryboardFrame` | Strict Pydantic v2 schemas for ideas, storyboards, video prompts, trends, and episodes. |
 | `src/absurd_engine/stealth_sales.py` | 186 | `StealthReplyRequest`, `StealthReplyResponse`, `SocialDiagnoseRequest`, `SocialOption`, `SocialDiagnoseResponse` | Danger.Labs WhatsApp Stealth Sales, Konkani-English Rules & Trendjacking Pipeline Registry. |
 | `src/absurd_engine/storage.py` | 266 | `EpisodeStore` | Phase 4: Lightweight SQLite Episode Store for history, lookup, and anti-duplicate memory. |
@@ -110,7 +110,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/daily_pool.ts` | 51 | `loadDailyAiPool`, `pullUnseenDailyEpisodes` |
 | `web/src/engine/desi_nomenclature.ts` | 100 | `DESI_NAME_VARIANTS`, `DESI_NOMENCLATURE_GUIDE`, `desiNameifyWord`, `pickDesiNameVariant`, `cycleDesiCharacterName` |
 | `web/src/engine/dialogue_theater.ts` | 143 | `VoiceEnsemble`, `VOICE_ENSEMBLES`, `pickVoiceEnsemble`, `optimizeMicroDialogue`, `buildVoiceCastBible`, `formatShotDialogue` |
-| `web/src/engine/export_creators.ts` | 51 | `YouTubeShortsMetadata`, `buildYouTubeShortsMetadata`, `exportScriptToGoogleDoc` |
+| `web/src/engine/export_creators.ts` | 96 | `YouTubeShortsMetadata`, `buildYouTubeShortsMetadata`, `exportScriptToGoogleDoc`, `buildSrtSubtitles`, `buildStoryboardJson` |
 | `web/src/engine/free_ai.ts` | 149 | `generateFreshLiveNewsTopics`, `generateFreeLiveScriptSpec` |
 | `web/src/engine/headline_filter.ts` | 30 | `RELIGIOUS_CONTENT_RE`, `isReligiousContent`, `scoreHeadlineComedyPotential` |
 | `web/src/engine/knowledge_db.ts` | 107 | `KnowledgeKind`, `KnowledgeRecord`, `MASTER_BOOK_DICTIONARY`, `StructuredKnowledgeDB`, `getKnowledgeDB` |
@@ -167,9 +167,9 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/viral_packaging.ts` | 74 | `ViralPackage`, `buildViralPackage` |
 | `web/src/engine/visual_styles.ts` | 50 | `getVisualStyleMeta`, `assignDiverseVisualStyles` |
 | `web/src/glyphs.ts` | 87 | `Glyphs` |
-| `web/src/main.ts` | 160 | — |
+| `web/src/main.ts` | 178 | — |
 | `web/src/types.ts` | 137 | `VoteValue`, `TargetKind`, `ActiveTab`, `SavedFilter`, `OutcomeTag`, `HookCategory` |
-| `web/src/ui/analytics_view.ts` | 124 | `renderAnalyticsView`, `renderLogsView` |
+| `web/src/ui/analytics_view.ts` | 130 | `renderAnalyticsView`, `renderLogsView` |
 | `web/src/ui/captions_section.ts` | 93 | `renderCaptionsSection` |
 | `web/src/ui/chat/chat_composer.ts` | 253 | `renderChatComposer` |
 | `web/src/ui/chat/chat_sidebar.ts` | 112 | `renderChatSidebar` |
@@ -195,7 +195,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/ui/stage/script_card_view.ts` | 96 | `CopyMode`, `renderScriptCardView` |
 | `web/src/ui/stage/script_saved_bar.ts` | 65 | `renderScriptSavedBar` |
 | `web/src/ui/stage/stage_state.ts` | 168 | `SafeZonePlatform`, `stageStore` |
-| `web/src/ui/stage/stage_view.ts` | 132 | `seedStageTopic`, `renderStageView` |
+| `web/src/ui/stage/stage_view.ts` | 156 | `seedStageTopic`, `renderStageView` |
 | `web/src/ui/stage/teleprompter_view.ts` | 101 | `renderTeleprompterView` |
 | `web/src/ui/studio_view.ts` | 145 | `renderStudioView` |
 | `web/src/ui/teleprompter_view.ts` | 48 | `TeleprompterState`, `highlightPauseTokens`, `renderTeleprompterView` |
