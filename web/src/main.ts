@@ -110,6 +110,10 @@ async function runCustomIdea(overrideIdea?: string): Promise<void> {
 function render(): void {
   const root = document.getElementById('app');
   if (!root) return;
+  if (state.activeTab === 'chat' && !chatDraftHandoff) {
+    const existingDraft = document.querySelector<HTMLTextAreaElement>('#section-ai-chat textarea')?.value;
+    if (existingDraft) chatDraftHandoff = existingDraft;
+  }
   document.documentElement.setAttribute('data-theme', state.config.theme);
   const surfaceHtml = state.activeTab === 'chat' || state.activeTab === 'stage' ? ''
     : state.activeTab === 'studio' ? renderStudioView({ topics: state.topics, logs: state.logs, generatedIds: state.generatedIds, selectedId: state.selectedId, activeTopic: state.activeTopic, prompts: state.prompts, visualStyle: state.visualStyle, targetModel: state.targetModel, marketingPlatform: state.marketingPlatform, brandProduct: state.brandProduct, loadingTopics: state.loadingTopics, loading: state.loading, seedQuery: state.seedQuery, customDraft: state.customDraft, hookFilter: state.hookFilter, situationFilter: state.situationFilter, liveTrends: state.liveTrends, copiedTarget: state.copiedTarget, openPanel: state.openPanel })

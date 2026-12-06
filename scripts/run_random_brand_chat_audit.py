@@ -35,7 +35,7 @@ LEAK_MARKERS = (
 
 DANGLING_ENDINGS = (
     "the.", "a.", "an.", "in.", "on.", "at.", "to.", "for.", "of.",
-    "with.", "into.", "while.", "now.", "and.", "or.", "but.", "like.",
+    "with.", "into.", "while.", "and.", "or.", "but.", "like.",
     "before.", "after.", "until.", "unless.", "when.", "if.",
 )
 

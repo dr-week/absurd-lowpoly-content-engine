@@ -496,7 +496,7 @@ def generate_keyword_script(
         transitions = ["hard-cut", "snap-zoom-in", "whip-pan", "deadpan-freeze", "match-cut", "crash-zoom"]
         cameras = ["low-angle tracking shot", "tight 35mm whip-pan", "dutch-tilt close-up", "static deadpan wide", "over-the-shoulder handheld", "macro screen punch-in"]
 
-        if has_anime_real and is_event:
+        if has_anime_real and is_event and re.search(r"\banime\b", req.query, re.I):
             char_a = "2D anime job-seeker in crisp casual blazer holding a glowing smartphone"
             char_b = "Real-world sunlit Goa venue hall with live recruiter booths and QR check-in kiosks"
             style_str = "2D anime cel-shaded character composited into photorealistic real-world Goa venue, cinematic lighting"
