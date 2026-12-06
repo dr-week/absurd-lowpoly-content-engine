@@ -109,7 +109,8 @@ _DANGLING_WORDS = frozenset(
         "from", "by", "as", "while", "now", "and", "or", "but", "is", "are",
         "was", "were", "be", "my", "your", "our", "his", "her", "their", "this",
         "that", "these", "those", "all", "whole", "every", "still", "like",
-        "than", "near", "over", "under",
+        "than", "near", "over", "under", "before", "after", "until", "unless",
+        "since", "because", "when", "where", "if", "though", "although",
     }
 )
 
@@ -185,6 +186,8 @@ def _pad_or_trim_words(text: str, target_words: int, used_extensions: set[str] |
             words = words[: max(3, target_words)]
             while len(words) > 3 and words[-1].split("—")[-1].lower().rstrip(".,;:-?!") in _DANGLING_WORDS:
                 words.pop()
+        if words and not words[-1].endswith((".", "!", "?")):
+            words[-1] = words[-1].rstrip(".,;:-—") + "."
         while len(words) < target_words - 1:
             remaining = target_words - len(words)
             added = False
@@ -223,7 +226,8 @@ def _fetch_meme_payoff(keyword: str, is_hinglish: bool) -> str:
 def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_line: str, tone: str = "deadpan") -> list[str]:
     q = f"{keyword} {raw_query}"
     is_hinglish = tone.lower() == "hinglish" or bool(re.search(r"\b(hinglish|hindi|desi|yaar|bhai|papa|mummy|dost|rishtedar)\b", q, re.I))
-    is_auto_ad = bool(re.search(r"\b(car|bike|ev|suv|sedan|supercar|engine|headlight|drift|highway|automobile|showroom|test drive)\b", q, re.I))
+    is_bike_ad = bool(re.search(r"\b(bike|motorcycle|scooter|superbike|ev\s+scooter|helmet|exhaust|two-?wheeler)\b", q, re.I))
+    is_car_ad = bool(re.search(r"\b(car|suv|sedan|supercar|engine|headlight|drift|highway|automobile|showroom|test drive)\b", q, re.I))
     is_event_promo = bool(re.search(r"\b(job fair|hiring|walk-?in|career|recruitment|event|expo|workshop|festival|college fest|fest|goa|promote|promo)\b", q, re.I))
     is_wedding = bool(re.search(r"\b(wedding|dj|baraat|sangeet|shaadi|dulha|dulhan)\b", q, re.I))
     is_landlord = bool(re.search(r"\b(landlord|deposit|painting charges|broker|flatmate|pg|hostel warden)\b", q, re.I))
@@ -240,23 +244,38 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
     payoff_tag = meme_line if meme_line else "System hang!"
 
     if is_event_promo:
+        line2 = (
+            "2D anime lightning cracks as recruiters open portfolios live."
+            if re.search(r"\banime\b", q, re.I)
+            else "Electric crowd energy builds as recruiters open portfolios live."
+        )
         return [
             f"Skipping {keyword}? Bold move for your career.",
-            "2D anime lightning cracks as recruiters open portfolios live.",
+            line2,
             "Real-world venue, zero endless portals—just walk in and pitch.",
             "One app QR scan locks your interview slot in seconds.",
             "Your friend still refreshing job boards misses every callback.",
             f"Show up sharp—{keyword} spots do not wait.",
         ]
 
-    if is_auto_ad:
+    if is_bike_ad:
         return [
-            "Everyone thinks it is a normal sedan—until the headlights wake up.",
-            "2D anime speedlines slice across wet midnight asphalt.",
-            "One silent downshift turns traffic into frozen low-poly statues.",
-            "Wait—why does a family car sound like a jet?",
+            "Helmet visor snaps shut—the whole street goes quiet.",
+            "Headlight cuts through wet midnight asphalt at full lean.",
+            "One crisp downshift leaves bumper-to-bumper traffic frozen behind.",
+            "Why does a daily commuter bike sound like a track machine?",
+            "Zero chrome flex, pure midnight torque and balance.",
+            "Book your test ride today before the first batch sells out.",
+        ]
+
+    if is_car_ad:
+        return [
+            "Everyone thinks it is a normal sedan until the headlights wake up.",
+            "Twin beams slice across wet midnight asphalt in one sharp pan.",
+            "One silent downshift leaves city traffic frozen behind.",
+            "Why does a family car sound like a jet engine?",
             "Zero chrome flex, pure midnight aerodynamics.",
-            "Book the test drive before the showroom closes.",
+            "Book your test drive today before the showroom closes.",
         ]
 
     if is_wedding:
@@ -490,7 +509,7 @@ def generate_keyword_script(
                 "Hand-drawn anime energy sparks around real-world venue exit banner",
                 f"Final hero shot: character_a walks out smiling with an offer badge at {keyword}",
             ]
-        elif has_anime_real:
+        elif has_anime_real and re.search(r"\banime\b", req.query, re.I):
             style_str = "2D anime speedlines + photorealistic real-world cinematic lighting, 9:16"
             sfx_line = "anime whoosh riser, crisp mechanical click, cinematic bass hit, deadpan room tone"
             actions = [
@@ -500,6 +519,28 @@ def generate_keyword_script(
                 "character_b stares deadpan into the real-world lens without blinking",
                 "Quick match-cut between 2D anime reaction and real-world close-up",
                 f"Hero wide shot locking '{keyword}' payoff before the final cut",
+            ]
+        elif has_anime_real:
+            is_bike_q = bool(re.search(r"\b(bike|motorcycle|scooter|superbike|helmet|exhaust|two-?wheeler)\b", req.query, re.I))
+            char_a = (
+                "Solo rider in matte black helmet and armored jacket on wet midnight asphalt"
+                if is_bike_q
+                else "Live-action protagonist in sharp rim-lit cinematic close-up"
+            )
+            char_b = (
+                "Rain-slicked city flyover with warm sodium streetlamps and reflections"
+                if is_bike_q
+                else "Photorealistic real-world environment with shallow depth-of-field bokeh"
+            )
+            style_str = "Photorealistic cinematic lighting, anamorphic 9:16, shallow depth of field"
+            sfx_line = "deep cinematic bass riser, crisp mechanical click, exhaust/ambient swell, clean cut"
+            actions = [
+                f"Low-angle cinematic tracking shot revealing '{keyword}' in moody wet-asphalt lighting",
+                f"Tight 35mm close-up as {keyword} catches rim-light reflections",
+                "Fast whip-pan across passing motion blur into a razor-sharp hero frame",
+                f"Static deadpan wide shot locking '{keyword}' silhouette before the final cut",
+                "Over-the-shoulder handheld shot tracking rapid movement",
+                f"Macro detail punch-in on '{keyword}' before hard-cutting to black",
             ]
         else:
             style_str = f"{motion}, 1998 PS1 low-poly / 2D anime-meets-reality, flat shading"
@@ -515,7 +556,10 @@ def generate_keyword_script(
 
         title_kw = " ".join(w.capitalize() if w.islower() else w for w in keyword.split())
         q_all = f"{keyword} {req.query}"
-        if re.search(r"\b(car|bike|ev|suv|sedan|supercar|engine|headlight|drift|highway|automobile|showroom|test drive)\b", q_all, re.I):
+        if re.search(r"\b(bike|motorcycle|scooter|superbike|ev\s+scooter|helmet|exhaust|two-?wheeler)\b", q_all, re.I):
+            title_pool = ["Two Wheels, Zero Traffic", "Midnight Exhaust Roar", "Helmet Visor Drops, World Slows", "Street Commuter, Track Soul"]
+            pov_pool = ["When the exhaust note wakes the street", "Visor down, city traffic frozen behind", "Nobody expected a commuter bike to move like this"]
+        elif re.search(r"\b(car|suv|sedan|supercar|engine|headlight|drift|highway|automobile|showroom|test drive)\b", q_all, re.I):
             title_pool = ["Midnight Headlight Wake-Up", "Silent Sedan, Jet Engine Soul", "Traffic Stops When High-Beams Hit", "Showroom Sleeper Beast"]
             pov_pool = ["When the family sedan wakes up", "Wait till the headlights flicker on", "Nobody expected a family car to sound like this"]
         elif re.search(r"\b(job fair|hiring|walk-?in|career|recruitment|event|expo|workshop|festival|college fest|fest|goa|promote|promo)\b", q_all, re.I):

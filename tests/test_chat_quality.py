@@ -331,6 +331,25 @@ def test_relatable_unique_titles_and_i_need_script_prefix(tmp_path: Path) -> Non
     assert "i car ad" not in r_car["reply"].lower()
 
 
+def test_cinematic_bike_ad_10s_no_sedan_or_anime_leak(tmp_path: Path) -> None:
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "bike10.db"))
+    client = TestClient(app)
+
+    res = client.post(
+        "/chat",
+        json={"messages": [{"role": "user", "content": "Need script for cinematic viral bike ads , of 10 sec"}]},
+    )
+    assert res.status_code == 200
+    data = res.json()
+    reply = data["reply"]
+    assert data["script"]["target_duration_seconds"] == 10
+    assert "sedan" not in reply.lower()
+    assert "2d anime" not in reply.lower()
+    assert "Wait Meanwhile" not in reply
+    assert not any(b["spoken_line"].lower().endswith("before.") for b in data["script"]["beats"])
+
+
+
 
 
 

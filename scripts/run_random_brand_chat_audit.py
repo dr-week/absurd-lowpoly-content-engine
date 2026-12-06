@@ -1,9 +1,10 @@
-"""Automated Random Brand & Viral Marketing Chat Audit Script.
+"""Automated Random Brand & Messy Human Prompt Chat Audit Script.
 
-Generates random brand marketing scripts across varied durations, part counts,
-and visual styles via POST /chat, audits quality/YAML/leaks/pacing, and writes
-structured JSONL logs to `logs/audit/random_brand_chat_audit.jsonl` (in addition
-to automatic `logs/chat/` turn logs).
+Fuzzes POST /chat across random brands, bikes/cars, messy human phrasings
+(e.g. 'Need script for cinematic viral bike ads , of 10 sec'), varied
+durations, and part counts. Checks YAML validity, leaks, dangling endings,
+subject-domain accuracy, style accuracy, relatable titles, and pacing, and
+logs results to `logs/audit/random_brand_chat_audit.jsonl`.
 """
 
 from __future__ import annotations
@@ -35,17 +36,19 @@ LEAK_MARKERS = (
 DANGLING_ENDINGS = (
     "the.", "a.", "an.", "in.", "on.", "at.", "to.", "for.", "of.",
     "with.", "into.", "while.", "now.", "and.", "or.", "but.", "like.",
+    "before.", "after.", "until.", "unless.", "when.", "if.",
 )
 
 BRAND_CAMPAIGNS: list[tuple[str, str]] = [
     ("KalaBrew Cold Brew Coffee", "D2C beverage launch"),
     ("GlowDrop Vitamin-C Serum", "skincare before/after"),
-    ("VoltX Urban EV Scooter", "auto commercial"),
+    ("VoltX Urban EV Scooter", "bike commercial"),
+    ("ApexR 300 Superbike", "bike ads"),
+    ("Veloce Turbo Sedan", "car ad"),
     ("CareerSnap AI Resume Builder", "SaaS product demo"),
     ("CrunchLab Protein Bar", "fitness snack"),
     ("ChaiTapri Express", "quick-commerce food"),
     ("SwiftPay Zero-Fee UPI App", "fintech app"),
-    ("KicksVault Sneaker Drop", "streetwear hype"),
     ("Goa Tech Job Fair", "event promo"),
     ("Pune Indie College Fest", "event promo"),
 ]
@@ -55,7 +58,7 @@ DURATIONS = [10, 12, 15, 20, 24, 30]
 PARTS = [2, 3, 4, 5]
 
 
-def run_audit(count: int = 12, seed: int | None = None) -> list[dict[str, object]]:
+def run_audit(count: int = 20, seed: int | None = None) -> list[dict[str, object]]:
     rng = random.Random(seed)
     root = Path(__file__).resolve().parents[1]
     audit_path = root / "logs" / "audit" / "random_brand_chat_audit.jsonl"
@@ -71,12 +74,21 @@ def run_audit(count: int = 12, seed: int | None = None) -> list[dict[str, object
             dur = rng.choice(DURATIONS)
             parts = rng.choice(PARTS)
             style = rng.choice(STYLES)
+            use_split = rng.random() > 0.25
             templates = [
+                f"Need script for {style} viral {brand} , of {dur} sec",
+                f"I need script for {brand} of {dur} sec {parts} parts",
                 f"Create a {dur}s viral ad for {brand} divided into {parts} parts, {style}",
                 f"Write a {dur}s {parts}-part {campaign_type} script for {brand} with {style}",
                 f"{parts} parts, {dur} sec, {brand} {style}",
+                f"Give me {dur}s {style} reel for {brand}",
             ]
-            prompt = rng.choice(templates)
+            prompt = rng.choice(templates) if use_split else rng.choice([templates[0], templates[5]])
+            _, expected_parts = (
+                (True, parts)
+                if re.search(r"\b(\d+)[\s-]*parts?\b", prompt, re.I)
+                else (False, 4)
+            )
 
             res = client.post(
                 "/chat",
@@ -92,8 +104,8 @@ def run_audit(count: int = 12, seed: int | None = None) -> list[dict[str, object
                 issues.append(f"http_{res.status_code}")
             if script.get("target_duration_seconds") != dur:
                 issues.append(f"duration_mismatch:{script.get('target_duration_seconds')}!={dur}")
-            if len(script.get("beats", [])) != parts:
-                issues.append(f"part_count_mismatch:{len(script.get('beats', []))}!={parts}")
+            if len(script.get("beats", [])) != expected_parts:
+                issues.append(f"part_count_mismatch:{len(script.get('beats', []))}!={expected_parts}")
 
             est = float(script.get("estimated_duration_seconds", 0.0))
             if abs(est - dur) > 3.5:
@@ -103,18 +115,30 @@ def run_audit(count: int = 12, seed: int | None = None) -> list[dict[str, object
                 if marker.lower() in reply.lower():
                     issues.append(f"leak:{marker}")
 
+            # Subject-domain & style accuracy checks
+            if re.search(r"\b(bike|scooter|superbike)\b", prompt, re.I) and "sedan" in reply.lower():
+                issues.append("domain_mismatch:bike_got_sedan")
+            if "cinematic" in prompt.lower() and "anime" not in prompt.lower() and "2d anime" in reply.lower():
+                issues.append("style_mismatch:cinematic_forced_anime")
+
             for beat in script.get("beats", []):
-                spoken = str(beat.get("spoken_line", "")).strip().lower()
-                last_tok = spoken.split()[-1] if spoken.split() else ""
+                spoken = str(beat.get("spoken_line", "")).strip()
+                low = spoken.lower()
+                last_tok = low.split()[-1] if low.split() else ""
                 if last_tok in DANGLING_ENDINGS:
-                    issues.append(f"truncated:{spoken}")
+                    issues.append(f"truncated:{low}")
+                if re.search(r"\bWait\s+[A-Z]", spoken):
+                    issues.append(f"missing_punct:{spoken}")
 
             yaml_blocks = re.findall(r"```yaml\s*\n([\s\S]*?)```", reply)
             if not yaml_blocks:
                 issues.append("missing_yaml")
             for yb in yaml_blocks:
                 try:
-                    yaml.safe_load(yb)
+                    parsed = yaml.safe_load(yb)
+                    title = str(parsed.get("title", "")).strip()
+                    if not title or title.lower() == keyword.lower():
+                        issues.append("unrelatable_or_missing_title")
                 except Exception as exc:
                     issues.append(f"invalid_yaml:{exc}")
 
@@ -139,7 +163,7 @@ def run_audit(count: int = 12, seed: int | None = None) -> list[dict[str, object
 
 
 if __name__ == "__main__":
-    rows = run_audit(count=12, seed=42)
+    rows = run_audit(count=20)
     passed = sum(1 for r in rows if r["passed"])
     print(f"Random Brand Chat Audit: {passed}/{len(rows)} passed")
     for r in rows:
