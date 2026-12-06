@@ -167,7 +167,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/viral_packaging.ts` | 74 | `ViralPackage`, `buildViralPackage` |
 | `web/src/engine/visual_styles.ts` | 50 | `getVisualStyleMeta`, `assignDiverseVisualStyles` |
 | `web/src/glyphs.ts` | 87 | `Glyphs` |
-| `web/src/main.ts` | 178 | — |
+| `web/src/main.ts` | 182 | — |
 | `web/src/types.ts` | 137 | `VoteValue`, `TargetKind`, `ActiveTab`, `SavedFilter`, `OutcomeTag`, `HookCategory` |
 | `web/src/ui/analytics_view.ts` | 130 | `renderAnalyticsView`, `renderLogsView` |
 | `web/src/ui/captions_section.ts` | 93 | `renderCaptionsSection` |
