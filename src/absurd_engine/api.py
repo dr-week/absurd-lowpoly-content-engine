@@ -518,6 +518,19 @@ def create_app(settings: EngineSettings | None = None) -> FastAPI:
         topic = str(payload.get("topic") or payload.get("query") or "everyday chaos")
         return synthesize_research_brief(topic, cfg).model_dump(mode="json")
 
+    @app.post("/research/learn")
+    async def api_research_learn(payload: dict[str, Any]) -> dict[str, Any]:
+        from absurd_engine.research_learner import research_and_persist
+
+        topic = str(payload.get("topic") or payload.get("query") or "everyday chaos")
+        return research_and_persist(topic, cfg)
+
+    @app.post("/research/improve-db")
+    async def api_research_improve_db() -> dict[str, Any]:
+        from absurd_engine.research_learner import improve_database_from_logs
+
+        return improve_database_from_logs(cfg)
+
     @app.get("/codebase/index")
     async def api_codebase_index() -> dict[str, Any]:
         from absurd_engine.code_indexer import build_codebase_index

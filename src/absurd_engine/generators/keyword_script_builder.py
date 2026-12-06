@@ -403,7 +403,7 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
         "Group chat goes silent as the warning blinks.",
         "Everyone stares deadpan while the timer hits zero.",
         "Backup plan is literally a torn sticky note.",
-        f"Next time, check {keyword} before pressing go.",
+        f"Next time, check {keyword} before pressing go. {payoff_tag}" if meme_line else f"Next time, check {keyword} before pressing go.",
     ]
 
 
