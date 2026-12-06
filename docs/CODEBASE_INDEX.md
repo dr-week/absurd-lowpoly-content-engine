@@ -100,7 +100,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/backup_sync.ts` | 71 | `StudioBackupPayload`, `exportStudioBackup`, `restoreStudioBackup` |
 | `web/src/engine/character_variability.ts` | 109 | `CharacterArchetype`, `formatCastPair`, `pickSituationCastDirective`, `cycleSituationCast` |
 | `web/src/engine/chat/chat_engine.ts` | 109 | `sanitizeChatText`, `enforcePartLimit`, `generateChatReply` |
-| `web/src/engine/chat/chat_prompts.ts` | 244 | `CHAT_STARTERS`, `CHAT_SLASH_CHIPS`, `buildChatSystemPrompt`, `buildOfflineCowriterReply` |
+| `web/src/engine/chat/chat_prompts.ts` | 350 | `CHAT_STARTERS`, `CHAT_SLASH_CHIPS`, `buildChatSystemPrompt`, `buildOfflineCowriterReply` |
 | `web/src/engine/chat/chat_providers.ts` | 112 | `callByokChatProvider`, `callFreeChatProvider`, `callChromeNanoProvider`, `fetchOnlineKeywordContext` |
 | `web/src/engine/chat/chat_suggestions.ts` | 216 | `DropupSuggestion`, `pickRandomTopic`, `getDropupSuggestions`, `fetchBackendSuggestions` |
 | `web/src/engine/chrome_nano.ts` | 46 | `isChromeNanoAvailable`, `generateWithChromeNano` |
@@ -193,7 +193,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/ui/stage/safe_zone_view.ts` | 55 | `renderSafeZoneView` |
 | `web/src/ui/stage/script_card_view.ts` | 96 | `CopyMode`, `renderScriptCardView` |
 | `web/src/ui/stage/script_saved_bar.ts` | 65 | `renderScriptSavedBar` |
-| `web/src/ui/stage/stage_state.ts` | 116 | `SafeZonePlatform`, `stageStore` |
+| `web/src/ui/stage/stage_state.ts` | 168 | `SafeZonePlatform`, `stageStore` |
 | `web/src/ui/stage/stage_view.ts` | 132 | `seedStageTopic`, `renderStageView` |
 | `web/src/ui/stage/teleprompter_view.ts` | 101 | `renderTeleprompterView` |
 | `web/src/ui/studio_view.ts` | 145 | `renderStudioView` |
