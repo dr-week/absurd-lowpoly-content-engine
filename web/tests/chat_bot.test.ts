@@ -53,4 +53,14 @@ describe('chat_engine (bot replies)', () => {
     expect(out).toContain('action:');
     expect(out).toContain('sfx:');
   });
+
+  it('exports valid SRT subtitles and Storyboard JSON from compiled scripts', async () => {
+    const { compileScript } = await import('../src/engine/script/script_compiler');
+    const { buildSrtSubtitles, buildStoryboardJson } = await import('../src/engine/export_creators');
+    const script = compileScript({ topic: 'chai stall', niche: 'tech' });
+    const srt = buildSrtSubtitles(script);
+    expect(srt).toContain('00:00:00,000 -->');
+    const sb = JSON.parse(buildStoryboardJson(script));
+    expect(sb.scenes.length).toBe(script.beats.length);
+  });
 });

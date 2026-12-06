@@ -92,6 +92,12 @@ def test_learning_guardrails_allowlist_sanitization_and_safe_rollback(tmp_path: 
     research_and_persist("electric ferry goa", settings)
     assert kb._conn.execute("SELECT COUNT(*) FROM kb_records WHERE id LIKE 'learned:%'").fetchone()[0] == 1
 
+    app = create_app(settings)
+    client = TestClient(app)
+    learned_res = client.get("/research/learned")
+    assert learned_res.status_code == 200
+    assert learned_res.json()["count"] == 1
+
     purged = purge_learned_records(settings)
     assert purged["kb_purged"] == 1
     core_after = kb._conn.execute("SELECT COUNT(*) FROM kb_records WHERE id NOT LIKE 'learned:%'").fetchone()[0]

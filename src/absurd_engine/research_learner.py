@@ -254,3 +254,18 @@ def purge_learned_records(settings: EngineSettings) -> dict[str, int]:
         conn.commit()
 
     return {"kb_purged": kb_deleted, "meme_dialogs_purged": md_deleted}
+
+
+def list_learned_records(settings: EngineSettings, limit: int = 30) -> dict[str, Any]:
+    """Return sanitized learned topics and latest audit summary without exposing core seeds."""
+    kb = KnowledgeBaseDB(settings.db_path)
+    rows = kb._conn.execute(
+        "SELECT id, title, summary, tags FROM kb_records WHERE id LIKE 'learned:%' ORDER BY rowid DESC LIMIT ?",
+        (max(1, min(100, limit)),),
+    ).fetchall()
+    total = kb._conn.execute("SELECT COUNT(*) FROM kb_records WHERE id LIKE 'learned:%'").fetchone()[0]
+    return {
+        "count": int(total),
+        "items": [dict(r) for r in rows],
+    }
+

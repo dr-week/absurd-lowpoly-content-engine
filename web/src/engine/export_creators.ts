@@ -49,3 +49,48 @@ export async function exportScriptToGoogleDoc(
   if (!updateRes.ok) throw new Error(`Docs update failed (${updateRes.status})`);
   return `https://docs.google.com/document/d/${doc.documentId}/edit`;
 }
+
+function fmtSrtTime(totalSec: number): string {
+  const ms = Math.max(0, Math.round(totalSec * 1000));
+  const h = Math.floor(ms / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  const s = Math.floor((ms % 60000) / 1000);
+  const rem = ms % 1000;
+  const pad = (n: number, w = 2) => String(n).padStart(w, '0');
+  return `${pad(h)}:${pad(m)}:${pad(s)},${pad(rem, 3)}`;
+}
+
+export function buildSrtSubtitles(script: CompiledScript): string {
+  let cursor = 0;
+  return script.beats
+    .map((b, idx) => {
+      const dur = Math.max(1, b.targetSec || b.actualSec || 3);
+      const start = fmtSrtTime(cursor);
+      cursor += dur;
+      const end = fmtSrtTime(cursor);
+      return `${idx + 1}\n${start} --> ${end}\n${b.spokenText.trim()}`;
+    })
+    .join('\n\n');
+}
+
+export function buildStoryboardJson(script: CompiledScript): string {
+  return JSON.stringify(
+    {
+      title: script.title,
+      topic: script.topic,
+      totalDurationSec: script.totalDurationSec ?? script.totalSec,
+      wordCount: script.wordCount ?? script.totalWords,
+      scenes: script.beats.map((b, idx) => ({
+        index: idx + 1,
+        label: b.label,
+        durationSec: b.targetSec,
+        transition: b.transition,
+        visualCue: b.visualCue,
+        spokenText: b.spokenText,
+      })),
+    },
+    null,
+    2,
+  );
+}
+

@@ -127,6 +127,24 @@ function render(): void {
   } else if (state.activeTab === 'studio') {
     const studioMount = document.getElementById('studio-script-chat-mount');
     if (studioMount) mountScriptChatSection(studioMount);
+  } else if (state.activeTab === 'logs') {
+    const base = (state.config.backendUrl || '').trim().replace(/\/+$/, '');
+    document.querySelector('[data-action="improve-db"]')?.addEventListener('click', async () => {
+      if (!base) { toast('Set Backend URL in Config to sync DB'); return; }
+      try {
+        const res = await fetch(`${base}/research/improve-db`, { method: 'POST' });
+        const data = (await res.json()) as { learned_topics_count?: number };
+        toast(`Learned ${data.learned_topics_count ?? 0} topics from logs`);
+      } catch { toast('Backend unreachable'); }
+    });
+    document.querySelector('[data-action="purge-learned"]')?.addEventListener('click', async () => {
+      if (!base) { toast('Set Backend URL in Config to rollback'); return; }
+      try {
+        const res = await fetch(`${base}/research/purge-learned`, { method: 'POST' });
+        const data = (await res.json()) as { kb_purged?: number };
+        toast(`Rolled back ${data.kb_purged ?? 0} learned entries`);
+      } catch { toast('Backend unreachable'); }
+    });
   }
 }
 

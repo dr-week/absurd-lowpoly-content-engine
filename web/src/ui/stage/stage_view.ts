@@ -1,4 +1,4 @@
-import { buildYouTubeShortsMetadata } from '../../engine/export_creators.ts';
+import { buildSrtSubtitles, buildStoryboardJson, buildYouTubeShortsMetadata } from '../../engine/export_creators.ts';
 import { COMEDY_BLUEPRINTS } from '../../engine/script/blueprints_comedy.ts';
 import { compileScript } from '../../engine/script/script_compiler.ts';
 import type { ScoredTopic } from '../../types.ts';
@@ -50,7 +50,31 @@ export function renderStageView(opts?: {
     await navigator.clipboard?.writeText(`${meta.title}\n\n${meta.description}\n\nTags: ${meta.tags.join(', ')}`);
     opts?.onToast?.('Copied YouTube Shorts metadata');
   });
-  headerActions.append(bpSelect, demoBtn, chatBtn, ytBtn, saveBtn);
+  const srtBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'btn', title: 'Download .srt subtitles' });
+  srtBtn.innerHTML = `${uiGlyphs.copy()}<span>.srt</span>`;
+  srtBtn.addEventListener('click', () => {
+    const blob = new Blob([buildSrtSubtitles(stageStore.script)], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `stage-${Date.now()}.srt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    opts?.onToast?.('Exported .srt subtitles');
+  });
+  const jsonBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'btn', title: 'Download Storyboard JSON' });
+  jsonBtn.innerHTML = `${uiGlyphs.copy()}<span>Storyboard</span>`;
+  jsonBtn.addEventListener('click', () => {
+    const blob = new Blob([buildStoryboardJson(stageStore.script)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `storyboard-${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    opts?.onToast?.('Exported Storyboard JSON');
+  });
+  headerActions.append(bpSelect, demoBtn, chatBtn, ytBtn, srtBtn, jsonBtn, saveBtn);
   header.append(titleGroup, headerActions);
 
   const form = Object.assign(document.createElement('form'), { className: 'script-composer-form' });

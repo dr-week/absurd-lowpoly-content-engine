@@ -102,6 +102,12 @@ export function renderLogsView(logs: RatingLogEntry[]): string {
           <h2>Logs</h2>
         </div>
         <div class="section-header__actions">
+          <button type="button" class="btn" data-action="improve-db" title="Learn validated topics from chat & audit logs">
+            <span>Improve DB</span>
+          </button>
+          <button type="button" class="btn" data-action="purge-learned" title="Rollback only learned:* entries (preserves core seeds)">
+            <span>Rollback Learned</span>
+          </button>
           <button type="button" class="btn btn--primary" data-action="export-jsonl" title="Download JSONL">
             ${Glyphs.download(15)}<span>JSONL</span>
           </button>
