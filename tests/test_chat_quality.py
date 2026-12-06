@@ -349,6 +349,26 @@ def test_cinematic_bike_ad_10s_no_sedan_or_anime_leak(tmp_path: Path) -> None:
     assert not any(b["spoken_line"].lower().endswith("before.") for b in data["script"]["beats"])
 
 
+def test_chat_feedback_records_votes(tmp_path: Path) -> None:
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "feedback.db"))
+    client = TestClient(app)
+
+    up = client.post("/chat/feedback", json={"message_id": "m1", "vote": "up", "content": "great script"})
+    assert up.status_code == 200
+    assert up.json() == {"logged": True, "vote": "up"}
+
+    down = client.post("/chat/feedback", json={"message_id": "m2", "vote": "down", "content": "weak hook"})
+    assert down.status_code == 200
+    assert down.json() == {"logged": True, "vote": "down"}
+
+    bad = client.post("/chat/feedback", json={"message_id": "m3", "vote": "meh", "content": "invalid"})
+    assert bad.status_code == 422
+    root = Path(__file__).resolve().parents[1] / "logs"
+    assert (root / "chat" / "feedback.jsonl").exists()
+    assert (root / "errors" / "error_findings.jsonl").exists()
+
+
+
 
 
 

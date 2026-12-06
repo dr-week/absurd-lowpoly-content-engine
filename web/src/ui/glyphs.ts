@@ -14,7 +14,9 @@ export type GlyphName =
   | 'close'
   | 'chat'
   | 'mic'
-  | 'dice';
+  | 'dice'
+  | 'thumbsUp'
+  | 'thumbsDown';
 
 const PATHS: Record<GlyphName, string> = {
   send: '<path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/>',
@@ -33,6 +35,8 @@ const PATHS: Record<GlyphName, string> = {
   chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
   mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>',
   dice: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="8.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="8.5" cy="15.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/>',
+  thumbsUp: '<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z"/>',
+  thumbsDown: '<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z"/>',
 };
 
 export function renderGlyph(name: GlyphName, cls = 'studio-glyph'): string {
@@ -58,6 +62,8 @@ export const uiGlyphs = {
   chat: (cls?: string) => renderGlyph('chat', cls),
   mic: (cls?: string) => renderGlyph('mic', cls),
   dice: (cls?: string) => renderGlyph('dice', cls),
+  thumbsUp: (cls?: string) => renderGlyph('thumbsUp', cls),
+  thumbsDown: (cls?: string) => renderGlyph('thumbsDown', cls),
   save: (cls?: string) => renderGlyph('copy', cls),
   spark: (cls?: string) => renderGlyph('sparkles', cls),
   reset: (cls?: string) => renderGlyph('clock', cls),

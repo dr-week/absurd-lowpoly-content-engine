@@ -100,6 +100,16 @@ export function renderChatView(opts: {
     },
     onSendToStudio: opts.onSendToStudio,
     onOpenInStage: opts.onOpenInStage,
+    onFeedback: (msgId, vote, content) => {
+      const base = (opts.config.backendUrl || '').trim().replace(/\/+$/, '');
+      if (base) {
+        void fetch(`${base}/chat/feedback`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message_id: msgId, vote, content }),
+        }).catch(() => {});
+      }
+    },
     onToast: opts.onToast,
   });
 

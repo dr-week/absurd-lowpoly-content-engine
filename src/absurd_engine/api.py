@@ -730,6 +730,33 @@ def create_app(settings: EngineSettings | None = None) -> FastAPI:
         )
         return {"logged": True, "path": str(log_path)}
 
+    @app.post("/chat/feedback")
+    async def api_chat_feedback(payload: dict[str, Any]) -> dict[str, Any]:
+        import json
+        from datetime import datetime, timezone
+        from pathlib import Path
+
+        vote = str(payload.get("vote") or "").lower()
+        if vote not in ("up", "down"):
+            raise HTTPException(status_code=422, detail="vote must be 'up' or 'down'")
+        entry = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "message_id": str(payload.get("message_id") or ""),
+            "vote": vote,
+            "content": str(payload.get("content") or "")[:1200],
+        }
+        root = Path(__file__).resolve().parents[2] / "logs"
+        fb_path = root / "chat" / "feedback.jsonl"
+        fb_path.parent.mkdir(parents=True, exist_ok=True)
+        with fb_path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        if vote == "down":
+            err_path = root / "errors" / "error_findings.jsonl"
+            err_path.parent.mkdir(parents=True, exist_ok=True)
+            with err_path.open("a", encoding="utf-8") as efh:
+                efh.write(json.dumps({**entry, "source": "user_thumbs_down"}, ensure_ascii=False) + "\n")
+        return {"logged": True, "vote": vote}
+
     @app.get("/chat/logs")
     async def api_list_chat_logs() -> list[dict[str, Any]]:
         from absurd_engine.chat_logger import list_chat_logs

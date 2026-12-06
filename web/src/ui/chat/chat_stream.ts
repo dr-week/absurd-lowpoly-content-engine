@@ -2,6 +2,31 @@ import type { ChatMessage } from '../../engine/storage/storage_types.ts';
 import { uiGlyphs } from '../glyphs.ts';
 import { extractSubjectLine } from './chat_state.ts';
 
+const VOTE_STORAGE_KEY = 'absurd_chat_votes_v1';
+
+function loadChatVotes(): Record<string, 'up' | 'down'> {
+  try {
+    const raw = window.localStorage.getItem(VOTE_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, 'up' | 'down'>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveChatVote(msgId: string, vote: 'up' | 'down' | null): void {
+  try {
+    const votes = loadChatVotes();
+    if (vote) {
+      votes[msgId] = vote;
+    } else {
+      delete votes[msgId];
+    }
+    window.localStorage.setItem(VOTE_STORAGE_KEY, JSON.stringify(votes));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function renderChatStream(params: {
   messages: ChatMessage[];
   busy: boolean;
@@ -11,6 +36,7 @@ export function renderChatStream(params: {
   onUpdateMessage?: (msgId: string, nextContent: string) => void;
   onSendToStudio: (ideaText: string) => void;
   onOpenInStage: (scriptTopic: string) => void;
+  onFeedback?: (msgId: string, vote: 'up' | 'down', content: string) => void;
   onToast: (msg: string) => void;
 }): HTMLElement {
   const stream = Object.assign(document.createElement('div'), { className: 'chat-stream' });
@@ -177,6 +203,55 @@ export function renderChatStream(params: {
       copyBtn.insertAdjacentHTML('afterbegin', uiGlyphs.copy());
       copyBtn.addEventListener('click', () => { void navigator.clipboard?.writeText(msg.content); params.onToast('Copied reply'); });
 
+      let currentVote: 'up' | 'down' | null = loadChatVotes()[msg.id] ?? null;
+      const thumbsUpBtn = Object.assign(document.createElement('button'), {
+        type: 'button',
+        className: 'pill',
+        title: 'Good response',
+      });
+      thumbsUpBtn.setAttribute('aria-label', 'Mark response good');
+      thumbsUpBtn.style.cursor = 'pointer';
+      thumbsUpBtn.insertAdjacentHTML('afterbegin', uiGlyphs.thumbsUp());
+
+      const thumbsDownBtn = Object.assign(document.createElement('button'), {
+        type: 'button',
+        className: 'pill',
+        title: 'Bad response',
+      });
+      thumbsDownBtn.setAttribute('aria-label', 'Mark response bad');
+      thumbsDownBtn.style.cursor = 'pointer';
+      thumbsDownBtn.insertAdjacentHTML('afterbegin', uiGlyphs.thumbsDown());
+
+      const syncVoteUi = () => {
+        thumbsUpBtn.classList.toggle('pill--positive', currentVote === 'up');
+        thumbsUpBtn.setAttribute('aria-pressed', currentVote === 'up' ? 'true' : 'false');
+        thumbsDownBtn.classList.toggle('pill--danger', currentVote === 'down');
+        thumbsDownBtn.style.borderColor = currentVote === 'down' ? '#e11d48' : '';
+        thumbsDownBtn.style.color = currentVote === 'down' ? '#e11d48' : '';
+        thumbsDownBtn.setAttribute('aria-pressed', currentVote === 'down' ? 'true' : 'false');
+      };
+      syncVoteUi();
+
+      thumbsUpBtn.addEventListener('click', () => {
+        currentVote = currentVote === 'up' ? null : 'up';
+        saveChatVote(msg.id, currentVote);
+        syncVoteUi();
+        if (currentVote === 'up') {
+          params.onToast('Marked good');
+          params.onFeedback?.(msg.id, 'up', msg.content);
+        }
+      });
+
+      thumbsDownBtn.addEventListener('click', () => {
+        currentVote = currentVote === 'down' ? null : 'down';
+        saveChatVote(msg.id, currentVote);
+        syncVoteUi();
+        if (currentVote === 'down') {
+          params.onToast('Marked bad');
+          params.onFeedback?.(msg.id, 'down', msg.content);
+        }
+      });
+
       const exportBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'pill', textContent: 'Export .txt' });
       exportBtn.style.cursor = 'pointer';
       exportBtn.addEventListener('click', () => {
@@ -230,7 +305,7 @@ export function renderChatStream(params: {
         className: 'pill pill--positive',
         textContent: `Viral ${viralPct}%`,
       });
-      actions.append(scorePill, copyBtn, stageBtn, regenBtn, moreMenu);
+      actions.append(scorePill, copyBtn, thumbsUpBtn, thumbsDownBtn, stageBtn, regenBtn, moreMenu);
       item.appendChild(actions);
     }
     stream.appendChild(item);
