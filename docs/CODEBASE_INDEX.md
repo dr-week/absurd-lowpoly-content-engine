@@ -170,7 +170,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/types.ts` | 137 | `VoteValue`, `TargetKind`, `ActiveTab`, `SavedFilter`, `OutcomeTag`, `HookCategory` |
 | `web/src/ui/analytics_view.ts` | 124 | `renderAnalyticsView`, `renderLogsView` |
 | `web/src/ui/captions_section.ts` | 93 | `renderCaptionsSection` |
-| `web/src/ui/chat/chat_composer.ts` | 219 | `renderChatComposer` |
+| `web/src/ui/chat/chat_composer.ts` | 253 | `renderChatComposer` |
 | `web/src/ui/chat/chat_sidebar.ts` | 112 | `renderChatSidebar` |
 | `web/src/ui/chat/chat_state.ts` | 155 | `extractSubjectLine`, `autoNameThread`, `chatStore` |
 | `web/src/ui/chat/chat_stream.ts` | 242 | `renderChatStream` |
@@ -205,7 +205,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | :--- | :---: |
 | `web/src/styles/_cards.scss` | 118 |
 | `web/src/styles/_chat_layout.scss` | 116 |
-| `web/src/styles/_chat_stream.scss` | 352 |
+| `web/src/styles/_chat_stream.scss` | 367 |
 | `web/src/styles/_controls.scss` | 146 |
 | `web/src/styles/_flashcards.scss` | 98 |
 | `web/src/styles/_glass.scss` | 53 |
