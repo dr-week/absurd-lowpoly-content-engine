@@ -43,4 +43,14 @@ describe('chat_engine (bot replies)', () => {
     const capped = enforcePartLimit(runaway, 'chai stall split in 3 parts');
     expect([...capped.matchAll(/#### Part \d/g)].length).toBe(3);
   });
+
+  it('produces even timelines and full YAML metadata in standalone split mode', () => {
+    const out = buildOfflineCowriterReply('car viral ad 20s divided in 2 parts anime + real world');
+    expect(out).toContain('#### Part 1 (0.0s-10.0s)');
+    expect(out).toContain('#### Part 2 (10.0s-20.0s)');
+    expect(out).toContain('pov_overlay:');
+    expect(out).toContain('characters:');
+    expect(out).toContain('action:');
+    expect(out).toContain('sfx:');
+  });
 });
