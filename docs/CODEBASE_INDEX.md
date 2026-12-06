@@ -13,7 +13,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | :--- | :---: | :--- | :--- |
 | `src/absurd_engine/__init__.py` | 3 | — | Absurd Low-Poly Content Engine — backend for PS1/N64 absurdist storyboards and video prompts. |
 | `src/absurd_engine/ad_buying.py` | 78 | `AdCampaignMetrics`, `AdActionRecommendation`, `evaluate_ad_campaign` | Phase 1-2 Bounded Ad-Buying Guardrail, Fatigue Detector & HITL Decision Engine. |
-| `src/absurd_engine/api.py` | 761 | `VideoFromIdeaRequest`, `EpisodeExportResponse`, `BatchExportResponse`, `LintEpisodeRequest`, `create_app` | FastAPI backend for the Absurd Low-Poly Content Engine (UI-ready REST API). |
+| `src/absurd_engine/api.py` | 788 | `VideoFromIdeaRequest`, `EpisodeExportResponse`, `BatchExportResponse`, `LintEpisodeRequest`, `create_app` | FastAPI backend for the Absurd Low-Poly Content Engine (UI-ready REST API). |
 | `src/absurd_engine/benchmark.py` | 172 | `estimate_tokens`, `BenchmarkComparison`, `run_token_benchmark` | Token efficiency benchmark: compares manual prompting, v1 modular, and v2 fused engine. |
 | `src/absurd_engine/chat_logger.py` | 58 | `log_chat_turn`, `list_chat_logs` | Automatic Chat System Logger — writes structured JSONL logs into `logs/chat/`. |
 | `src/absurd_engine/cli.py` | 294 | `trends`, `idea`, `generate`, `batch`, `history` | Typer + Rich CLI for generating PS1/N64 absurdist ideas, storyboards, 20s video prompts, trends, and |
@@ -174,14 +174,14 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/ui/chat/chat_composer.ts` | 253 | `renderChatComposer` |
 | `web/src/ui/chat/chat_sidebar.ts` | 112 | `renderChatSidebar` |
 | `web/src/ui/chat/chat_state.ts` | 155 | `extractSubjectLine`, `autoNameThread`, `chatStore` |
-| `web/src/ui/chat/chat_stream.ts` | 242 | `renderChatStream` |
-| `web/src/ui/chat/chat_view.ts` | 117 | `seedChatPrompt`, `renderChatView` |
+| `web/src/ui/chat/chat_stream.ts` | 317 | `renderChatStream` |
+| `web/src/ui/chat/chat_view.ts` | 127 | `seedChatPrompt`, `renderChatView` |
 | `web/src/ui/chat_composer_view.ts` | 38 | `ComposerState`, `renderChatComposer` |
 | `web/src/ui/chat_thread_view.ts` | 33 | `ChatTurn`, `renderChatThread` |
 | `web/src/ui/custom_bar.ts` | 22 | `renderCustomIdeaBar` |
 | `web/src/ui/escape.ts` | 8 | `esc` |
 | `web/src/ui/events.ts` | 160 | `AppState`, `bindAppEvents` |
-| `web/src/ui/glyphs.ts` | 65 | `GlyphName`, `renderGlyph`, `uiGlyphs` |
+| `web/src/ui/glyphs.ts` | 71 | `GlyphName`, `renderGlyph`, `uiGlyphs` |
 | `web/src/ui/pacing_timeline.ts` | 30 | `renderPacingTimeline` |
 | `web/src/ui/packaging_card.ts` | 29 | `renderViralPackagingCard` |
 | `web/src/ui/profile_menu.ts` | 120 | `renderProfileAvatarHtml`, `bindProfileMenu` |
