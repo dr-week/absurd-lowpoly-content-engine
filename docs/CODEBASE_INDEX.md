@@ -1,9 +1,9 @@
 # Modular Codebase Index (Auto-Generated)
 
-- **Backend Python Modules:** `47`
+- **Backend Python Modules:** `48`
 - **Frontend TypeScript Modules:** `144`
 - **SCSS Stylesheets:** `14`
-- **Total Indexed Files:** `205`
+- **Total Indexed Files:** `206`
 
 Run `uv run python -m absurd_engine.code_indexer` to refresh this index automatically.
 
@@ -13,7 +13,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | :--- | :---: | :--- | :--- |
 | `src/absurd_engine/__init__.py` | 3 | — | Absurd Low-Poly Content Engine — backend for PS1/N64 absurdist storyboards and video prompts. |
 | `src/absurd_engine/ad_buying.py` | 78 | `AdCampaignMetrics`, `AdActionRecommendation`, `evaluate_ad_campaign` | Phase 1-2 Bounded Ad-Buying Guardrail, Fatigue Detector & HITL Decision Engine. |
-| `src/absurd_engine/api.py` | 795 | `VideoFromIdeaRequest`, `EpisodeExportResponse`, `BatchExportResponse`, `LintEpisodeRequest`, `create_app` | FastAPI backend for the Absurd Low-Poly Content Engine (UI-ready REST API). |
+| `src/absurd_engine/api.py` | 798 | `VideoFromIdeaRequest`, `EpisodeExportResponse`, `BatchExportResponse`, `LintEpisodeRequest`, `create_app` | FastAPI backend for the Absurd Low-Poly Content Engine (UI-ready REST API). |
 | `src/absurd_engine/benchmark.py` | 172 | `estimate_tokens`, `BenchmarkComparison`, `run_token_benchmark` | Token efficiency benchmark: compares manual prompting, v1 modular, and v2 fused engine. |
 | `src/absurd_engine/chat_logger.py` | 58 | `log_chat_turn`, `list_chat_logs` | Automatic Chat System Logger — writes structured JSONL logs into `logs/chat/`. |
 | `src/absurd_engine/cli.py` | 294 | `trends`, `idea`, `generate`, `batch`, `history` | Typer + Rich CLI for generating PS1/N64 absurdist ideas, storyboards, 20s video prompts, trends, and |
@@ -49,6 +49,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/parody.py` | 104 | `sanitize_parody_text`, `strip_video_forbidden`, `find_exact_proper_name_leaks`, `has_emoji` | Phonetic lookalike parody sanitizer, parallel-dimension rules, and forbidden-token strippers. |
 | `src/absurd_engine/playbook.py` | 446 | `FrameSlot`, `BeatWindow`, `VisualStyleProfile` | Canonical Playbook rules, templates, timing windows, and aesthetic constraints. |
 | `src/absurd_engine/prompt_auditor.py` | 97 | `PromptAuditIssue`, `PromptAuditRequest`, `PromptAuditResponse`, `audit_prompt_text` | Prompt Continuity & Quality Auditor (ported from Prompting-Buddha). |
+| `src/absurd_engine/public_api.py` | 100 | `PublicScriptRequest`, `PublicValidateRequest`, `build_public_v1_router` | Micro-module: Public Versioned REST API (/v1) for external app integrations. |
 | `src/absurd_engine/research_grounding.py` | 117 | `ResearchBrief`, `fetch_google_news_signals`, `synthesize_research_brief` | Research & Grounding Engine: combines SQLite FTS5 KnowledgeBase, Winners Memory, and free Google New |
 | `src/absurd_engine/research_learner.py` | 271 | `is_allowed_research_url`, `sanitize_learned_text`, `research_and_persist`, `improve_database_from_logs`, `purge_learned_records` | Self-Improving Research & Database Learner with Strict Safety Guardrails. |
 | `src/absurd_engine/schemas.py` | 543 | `TrendItem`, `IdeaRequest`, `PremiseIdea`, `IdeaBatch`, `StoryboardFrame` | Strict Pydantic v2 schemas for ideas, storyboards, video prompts, trends, and episodes. |
