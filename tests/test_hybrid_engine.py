@@ -1,0 +1,61 @@
+"""Tests for the Zero-LLM Hybrid System (TF-IDF + FTS5 Retrieval + Constraints)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from absurd_engine.api import create_app
+from absurd_engine.config import EngineSettings
+from absurd_engine.hybrid.hybrid_assembler import generate_hybrid_script
+from absurd_engine.hybrid.intent_classifier import classify_intent
+from absurd_engine.hybrid.retrieval_ranker import load_feedback_weights
+
+
+def test_tfidf_intent_classifier_routes_accurately() -> None:
+    intent_h, conf_h = classify_intent("what makes us human relatable waiter overthinking 10s")
+    assert intent_h == "human_comedy"
+    assert conf_h > 0.1
+
+    intent_b, conf_b = classify_intent("random business marketing fail roas funnel 10s")
+    assert intent_b == "business_marketing"
+    assert conf_b > 0.1
+
+
+def test_feedback_weights_and_hybrid_assembler(tmp_path: Path) -> None:
+    fb = tmp_path / "feedback.jsonl"
+    fb.write_text(
+        json.dumps({"vote": "up", "content": "delulu confidence works"}) + "\n"
+        + json.dumps({"vote": "down", "content": "boring slow intro"}) + "\n",
+        encoding="utf-8",
+    )
+    weights = load_feedback_weights(fb)
+    assert weights["delulu"] == 1
+    assert weights["boring"] == -1
+
+    res = generate_hybrid_script(
+        "D2C skincare ad 10s",
+        hook_type="rage_bait",
+        db_path=tmp_path / "h.db",
+    )
+    assert res["ok"] is True
+    assert res["engine"] == "hybrid_zero_llm"
+    assert res["constraint_issues"] == []
+    assert res["retrieved_slang_cues"]["hook"]
+    assert res["retrieved_slang_cues"]["payoff"]
+
+
+def test_public_v1_hybrid_endpoint(tmp_path: Path) -> None:
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "pub_h.db"))
+    client = TestClient(app)
+    r = client.post(
+        "/v1/scripts/hybrid",
+        json={"prompt": "anime+real what makes us human 10s", "hook_type": "curiosity"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["engine"] == "hybrid_zero_llm"
+    assert body["intent"] == "human_comedy"
+    assert body["constraint_issues"] == []

@@ -90,6 +90,17 @@ def build_public_v1_router(provider: BaseLLMProvider) -> APIRouter:
         issues = validate_algorithm_signals(req.algorithm_signals, req.beat_tags)
         return {"valid": len(issues) == 0, "issues": issues}
 
+    @router.post("/scripts/hybrid", dependencies=[Depends(_verify_public_key)])
+    async def v1_generate_hybrid(req: PublicScriptRequest) -> dict[str, Any]:
+        from absurd_engine.hybrid.hybrid_assembler import generate_hybrid_script
+
+        return generate_hybrid_script(
+            prompt=req.prompt,
+            duration_seconds=req.duration_seconds,
+            hook_type=req.hook_type,
+            tone=req.tone,
+        )
+
     @router.get("/dictionary")
     async def v1_list_dictionary(q: str = "", category: str | None = None) -> dict[str, Any]:
         items = list_dictionary(q=q, category=category)

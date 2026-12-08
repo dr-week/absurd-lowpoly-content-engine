@@ -46,4 +46,11 @@ describe('3-Step Open-Loop + 6-Signal IG Optimizer', () => {
     expect(delulu?.exampleDialog.length).toBeGreaterThan(5);
     expect(searchSlangDictionary('', 'hinglish').length).toBeGreaterThanOrEqual(4);
   });
+
+  it('classifies prompt intent locally via TF-IDF intent_classifier', async () => {
+    const { classifyIntent } = await import('../src/engine/script/intent_classifier');
+    const human = classifyIntent('what makes us human relatable waiter 10s');
+    expect(human.intent).toBe('human_comedy');
+    expect(human.confidence).toBeGreaterThan(0.1);
+  });
 });
