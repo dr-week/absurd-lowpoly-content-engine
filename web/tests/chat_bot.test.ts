@@ -77,4 +77,19 @@ describe('chat_engine (bot replies)', () => {
     expect(lower).toContain('2d anime');
     expect(lower).toContain('real-world');
   });
+
+  it('generates relatable human POV comedy instead of shopkeeper/ad-invoice mad-libs', () => {
+    const out = buildOfflineCowriterReply(
+      'anime+real, what makes us human, funny, relatable,  POV comedy 10 sec',
+    );
+    const lower = out.toLowerCase();
+    expect(out).toContain('duration: "10s"');
+    expect(out).toContain('[ASK - CURIOSITY]');
+    expect(out).toContain('ig_signals:');
+    expect(lower).not.toContain('abrupt scale glitch');
+    expect(lower).not.toContain('ad invoices');
+    expect(lower).not.toContain('shop owner');
+    expect(lower).not.toContain('would be quick');
+    expect(lower).toContain('real-world');
+  });
 });

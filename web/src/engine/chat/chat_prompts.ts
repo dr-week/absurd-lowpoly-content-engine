@@ -1,4 +1,8 @@
 import type { ScoredTopic } from '../../types.ts';
+import { buildAlgorithmSignals } from '../script/algorithm_signals.ts';
+import { resolveHookType } from '../script/hook_archetypes.ts';
+import { assignRetentionTag } from '../script/retention_pacing.ts';
+import { isRelatableHumanQuery, pickHumanComedyScenario } from './human_comedy_scenarios.ts';
 
 export const CHAT_STARTERS = [
   { title: '5-Beat Hinglish Reel', sub: 'Deadpan society lift audit script', prompt: 'Write a 5-beat Hinglish comedy script about a mandatory Aadhaar scan inside the society lift.' },
@@ -114,7 +118,7 @@ export function buildOfflineCowriterReply(
     .replace(/\banime\s*(?:\+|plus|and)\s*real(?:[\s-]*world)?(?:\s+animation)?\b/gi, '')
     .replace(/\b(?:split|divide|divided)\b/gi, '')
     .replace(/\b(?:with|into|in)?[\s-]*(?:\d+|two|three|four|five|six)?[\s-]*parts?\b/gi, '')
-    .replace(/\b(?:cinematic|realistic|2d\s+anime|anime|real[\s-]*world|real|animation|script|deadpan|in\s+hinglish|hinglish|random)\b/gi, '')
+    .replace(/\b(?:cinematic|realistic|2d\s+anime|anime|real[\s-]*world|real|animation|script|deadpan|in\s+hinglish|hinglish|random|funny|relatable|comedy|humou?r|pov|absurd|hilarious)\b/gi, '')
     .replace(/^(?:i\s+|we\s+)?(?:for|with|in|from|on|at|to|of|about)\s*[:.,-]?\s*(?:a\s+|an\s+)?/i, '')
     .replace(/^(?:i|we)\s+/i, '')
     .replace(/(?:[\s.,;:+?-]|\b(?:from|with|for|in|at|of|under|style)\b)+$/i, '')
@@ -181,7 +185,11 @@ export function buildOfflineCowriterReply(
   const bizScenario = isRandomBizMkt
     ? bizScenarios[Math.floor(Math.random() * bizScenarios.length)]
     : null;
-  const cleanKw = bizScenario ? bizScenario.topic : rawCleanKw;
+  const humanScenario =
+    !bizScenario && isRelatableHumanQuery(safePrompt)
+      ? pickHumanComedyScenario()
+      : null;
+  const cleanKw = bizScenario ? bizScenario.topic : humanScenario ? humanScenario.topic : rawCleanKw;
 
   const charAPool = [
     '2D anime founder in navy hoodie, round glasses, iced coffee',
@@ -241,7 +249,9 @@ export function buildOfflineCowriterReply(
 
   const sixBeats: string[] = bizScenario
     ? bizScenario.lines
-    : isEvent
+    : humanScenario
+      ? humanScenario.lines
+      : isEvent
     ? [
         `Skipping ${cleanKw}? Bold move for your career.`,
         '2D anime lightning cracks as recruiters open portfolios live.',
@@ -332,12 +342,12 @@ export function buildOfflineCowriterReply(
                           'Fix the first line and watch saves double.',
                         ]
                       : [
-                          `Thought ${cleanKw} would be quick—big mistake.`,
-                          `Two seconds later, ${cleanKw} triggers ${mechanic.name}.`,
-                          'Group chat goes silent as the warning blinks.',
-                          'Everyone stares deadpan while the timer hits zero.',
-                          'Backup plan is literally a torn sticky note.',
-                          `Next time, check ${cleanKw} before pressing go.`,
+                          `Why does ${cleanKw.split(' ').slice(0, 3).join(' ')} go sideways so fast?`,
+                          'Everything looks normal for three whole seconds.',
+                          'Then one tiny detail ruins the entire plan.',
+                          'Your friend just stares instead of helping.',
+                          'Backup plan is literally hoping nobody noticed.',
+                          `That is why ${cleanKw.split(' ').slice(0, 3).join(' ')} needs a plan.`,
                         ];
 
   const selectedBeats: string[] =
@@ -361,15 +371,24 @@ export function buildOfflineCowriterReply(
   if (hasAnimeReal && isEvent) {
     charA = '2D anime job-seeker in crisp casual blazer holding a glowing smartphone';
     charB = 'Real-world sunlit Goa venue hall with live recruiter booths and QR check-in kiosks';
+  } else if (humanScenario) {
+    charA = humanScenario.charA;
+    charB = humanScenario.charB;
   } else if (hasAnimeReal && /\banime\b/i.test(safePrompt)) {
     charA = animeRealCharAPool[seed % animeRealCharAPool.length];
     charB = animeRealCharBPool[(seed + 1) % animeRealCharBPool.length];
   }
 
+  const resolvedHook = resolveHookType('auto', safePrompt);
   const lines = selectedBeats.map((spoken, idx) => {
     const start = ((sec / beatCount) * idx).toFixed(1);
     const end = idx === beatCount - 1 ? sec.toFixed(1) : ((sec / beatCount) * (idx + 1)).toFixed(1);
-    return { title: `Part ${idx + 1}`, window: `${start}s-${end}s`, spoken };
+    return {
+      title: `Part ${idx + 1}`,
+      beatTag: assignRetentionTag(idx, beatCount, resolvedHook),
+      window: `${start}s-${end}s`,
+      spoken,
+    };
   });
 
   const badge = cleanKw.split(' ').slice(0, 2).join(' ').toUpperCase();
@@ -402,8 +421,18 @@ export function buildOfflineCowriterReply(
     : isEvent
       ? [`Skipping ${cleanKw} while everyone locks offers`, 'Walk in, scan QR, leave with an interview']
       : [`Two seconds into ${cleanKw}`, `Thinking ${cleanKw} would be quick`];
-  const creativeTitle = bizScenario ? bizScenario.title : titlePool[seed % titlePool.length];
-  const creativePov = bizScenario ? bizScenario.pov : povPool[seed % povPool.length];
+  const creativeTitle = bizScenario ? bizScenario.title : humanScenario ? humanScenario.title : titlePool[seed % titlePool.length];
+  const creativePov = bizScenario ? bizScenario.pov : humanScenario ? humanScenario.pov : povPool[seed % povPool.length];
+  const signals = buildAlgorithmSignals(cleanKw, resolvedHook, lines.map((l) => l.spoken));
+  const sigLines = [
+    'ig_signals:',
+    `  views_hook: "${signals.viewsHook.replace(/"/g, "'")}"`,
+    `  likes_relevance: "${signals.likesRelevance.replace(/"/g, "'")}"`,
+    `  comments_trigger: "${signals.commentsTrigger.replace(/"/g, "'")}"`,
+    `  shares_relatability: "${signals.sharesRelatability.replace(/"/g, "'")}"`,
+    `  saves_value: "${signals.savesValue.replace(/"/g, "'")}"`,
+    `  follows_cta: "${signals.followsCta.replace(/"/g, "'")}"`,
+  ];
 
   if (wantsSplit) {
     return lines
@@ -412,6 +441,8 @@ export function buildOfflineCowriterReply(
         const partYaml = [
           `title: "${creativeTitle}"`,
           `part: "${l.title} (${l.window})"`,
+          `hook_type: "${resolvedHook}"`,
+          `beat_tag: "${l.beatTag}"`,
           `duration: "${sec}s"`,
           'aspect_ratio: "9:16"',
           `style: "${styleStr}"`,
@@ -429,6 +460,7 @@ export function buildOfflineCowriterReply(
           `transition: "${transitions[i % transitions.length]}"`,
           `spoken: "${l.spoken}"`,
           `sfx: "${sfxLine}"`,
+          ...(i === lines.length - 1 ? sigLines : []),
         ].join('\n');
         return `#### ${l.title} (${l.window})\n\`\`\`yaml\n${partYaml}\n\`\`\``;
       })
@@ -438,6 +470,7 @@ export function buildOfflineCowriterReply(
   const yaml = [
     `title: "${creativeTitle}"`,
     `topic: "${cleanKw}"`,
+    `hook_type: "${resolvedHook}"`,
     `duration: "${sec}s"`,
     'aspect_ratio: "9:16"',
     `style: "${styleStr}"`,
@@ -453,9 +486,10 @@ export function buildOfflineCowriterReply(
     'scenes:',
     ...lines.map(
       (l, i) =>
-        `  - part: "${l.title} (${l.window})"\n    action: "${actions[i % actions.length]}"\n    camera: "${cameras[i % cameras.length]}"\n    transition: "${transitions[i % transitions.length]}"\n    spoken: "${l.spoken}"`,
+        `  - part: "${l.title} (${l.window})"\n    beat_tag: "${l.beatTag}"\n    action: "${actions[i % actions.length]}"\n    camera: "${cameras[i % cameras.length]}"\n    transition: "${transitions[i % transitions.length]}"\n    spoken: "${l.spoken}"`,
     ),
     `sfx: "${sfxLine}"`,
+    ...sigLines,
   ].join('\n');
   return `\`\`\`yaml\n${yaml}\n\`\`\``;
 }

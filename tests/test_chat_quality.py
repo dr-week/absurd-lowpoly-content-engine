@@ -389,6 +389,26 @@ def test_random_business_marketing_anime_real_prompt(tmp_path: Path) -> None:
     assert "real-world" in lower
 
 
+def test_relatable_human_pov_comedy_anime_real(tmp_path: Path) -> None:
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "human.db"))
+    client = TestClient(app)
+
+    prompt = "anime+real, what makes us human, funny, relatable,  POV comedy 10 sec"
+    res = client.post("/chat", json={"messages": [{"role": "user", "content": prompt}]})
+    assert res.status_code == 200
+    data = res.json()
+    lower = data["reply"].lower()
+
+    assert data["script"]["target_duration_seconds"] == 10
+    assert "abrupt scale glitch" not in lower
+    assert "ad invoices" not in lower
+    assert "shop owner" not in lower
+    assert "would be quick" not in lower
+    assert "2d anime" in lower or "2d cel-shaded anime" in lower
+    assert "real-world" in lower
+
+
+
 
 
 

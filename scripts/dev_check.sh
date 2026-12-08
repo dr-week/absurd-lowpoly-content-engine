@@ -10,11 +10,13 @@ MICRO_MODULES=(
   "src/absurd_engine/generators/retention_pacing.py"
   "src/absurd_engine/generators/algorithm_signals.py"
   "src/absurd_engine/generators/retention_script_builder.py"
+  "src/absurd_engine/generators/human_comedy_scenarios.py"
   "web/src/engine/script/hook_archetypes.ts"
   "web/src/engine/script/retention_pacing.ts"
   "web/src/engine/script/algorithm_signals.ts"
   "web/src/engine/script/script_types.ts"
   "web/src/engine/script/script_compiler.ts"
+  "web/src/engine/chat/human_comedy_scenarios.ts"
   "web/src/ui/stage/script_card_view.ts"
 )
 

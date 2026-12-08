@@ -12,6 +12,10 @@ from absurd_engine.generators.algorithm_signals import (
     format_algorithm_signals_yaml,
 )
 from absurd_engine.generators.hook_archetypes import apply_hook_archetype, resolve_hook_type
+from absurd_engine.generators.human_comedy_scenarios import (
+    is_relatable_human_query,
+    pick_human_comedy_scenario,
+)
 from absurd_engine.generators.retention_pacing import (
     assign_open_loop_tag,
     build_3step_system_prompt,
@@ -217,7 +221,7 @@ def parse_keyword_and_duration(query: str, explicit_seconds: int | None = None) 
     cleaned = re.sub(r"^(?:i|we)\s+", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"(?:[\s.,;:+?-]|\b(?:from|with|for|in|at|of|under|style)\b)+$", "", cleaned, flags=re.IGNORECASE)
     style_stripped = re.sub(
-        r"\b(?:cinematic|realistic|2d\s+anime|anime|real[\s-]*world|real|animation|script|deadpan|in\s+hinglish|hinglish|random)\b",
+        r"\b(?:cinematic|realistic|2d\s+anime|anime|real[\s-]*world|real|animation|script|deadpan|in\s+hinglish|hinglish|random|funny|relatable|comedy|humou?r|pov|absurd|hilarious)\b",
         "",
         cleaned,
         flags=re.IGNORECASE,
@@ -547,13 +551,14 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
             "Comment section asks for the price nobody replied to.",
             "Fix the first line and watch saves double.",
         ]
+    short_kw = " ".join(keyword.split()[:3]) or "this"
     return [
-        f"Thought {keyword} would be quick—big mistake.",
-        f"Two seconds later, {keyword} triggers {mechanic_name}.",
-        "Group chat goes silent as the warning blinks.",
-        "Everyone stares deadpan while the timer hits zero.",
-        "Backup plan is literally a torn sticky note.",
-        f"Next time, check {keyword} before pressing go. {payoff_tag}" if meme_line else f"Next time, check {keyword} before pressing go.",
+        f"Why does {short_kw} go sideways so fast?",
+        "Everything looks normal for three whole seconds.",
+        "Then one tiny detail ruins the entire plan.",
+        "Your friend just stares instead of helping.",
+        "Backup plan is literally hoping nobody noticed.",
+        f"That is why {short_kw} needs a plan. {payoff_tag}" if meme_line else f"That is why {short_kw} needs a plan.",
     ]
 
 
@@ -618,8 +623,15 @@ def generate_keyword_script(
             if _is_random_business_marketing_query(req.query)
             else None
         )
+        human_scenario = (
+            pick_human_comedy_scenario(rng)
+            if biz_scenario is None and is_relatable_human_query(req.query)
+            else None
+        )
         if biz_scenario is not None:
             keyword = str(biz_scenario["topic"])
+        elif human_scenario is not None:
+            keyword = str(human_scenario["topic"])
         char_a = rng.choice(_CHAR_A_POOL)
         char_b = rng.choice(_CHAR_B_POOL)
         motion = rng.choice(_MOTION_STYLES)
@@ -627,7 +639,11 @@ def generate_keyword_script(
         domain_lines = _select_domain_lines(
             list(biz_scenario["lines"])
             if biz_scenario is not None
-            else _pick_domain_lines(keyword, req.query, mechanic.name, meme_line, tone=req.tone),
+            else (
+                list(human_scenario["lines"])  # type: ignore[arg-type]
+                if human_scenario is not None
+                else _pick_domain_lines(keyword, req.query, mechanic.name, meme_line, tone=req.tone)
+            ),
             beat_count,
         )
 
@@ -674,8 +690,8 @@ def generate_keyword_script(
                 f"Final hero shot: character_a walks out smiling with an offer badge at {keyword}",
             ]
         elif has_anime_real and re.search(r"\banime\b", req.query, re.I):
-            char_a = rng.choice(_ANIME_REAL_CHAR_A_POOL)
-            char_b = rng.choice(_ANIME_REAL_CHAR_B_POOL)
+            char_a = str(human_scenario["char_a"]) if human_scenario is not None else rng.choice(_ANIME_REAL_CHAR_A_POOL)
+            char_b = str(human_scenario["char_b"]) if human_scenario is not None else rng.choice(_ANIME_REAL_CHAR_B_POOL)
             anime_cue = rng.choice(_ANIME_REAL_CUES)
             style_str = "2D anime speedlines + photorealistic real-world cinematic lighting, 9:16"
             sfx_line = "anime whoosh riser, crisp mechanical click, cinematic bass hit, deadpan room tone"
@@ -756,8 +772,16 @@ def generate_keyword_script(
                 f"Two seconds into {keyword}",
                 f"Nobody expected {keyword} to escalate this fast",
             ]
-        creative_title = str(biz_scenario["title"]) if biz_scenario is not None else rng.choice(title_pool)
-        creative_pov = str(biz_scenario["pov"]) if biz_scenario is not None else rng.choice(pov_pool)
+        creative_title = (
+            str(biz_scenario["title"])
+            if biz_scenario is not None
+            else (str(human_scenario["title"]) if human_scenario is not None else rng.choice(title_pool))
+        )
+        creative_pov = (
+            str(biz_scenario["pov"])
+            if biz_scenario is not None
+            else (str(human_scenario["pov"]) if human_scenario is not None else rng.choice(pov_pool))
+        )
 
         pov_lines = [
             f"POV: {creative_pov}" if i == 0 else (f"{creative_title.upper()}" if i == beat_count - 1 else f"PART {i + 1}: {creative_title}")
