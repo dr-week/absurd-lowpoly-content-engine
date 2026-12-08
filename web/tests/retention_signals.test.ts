@@ -32,7 +32,7 @@ describe('3-Step Open-Loop + 6-Signal IG Optimizer', () => {
 
     expect(script.resolvedHookType).toBe('rage_bait');
     expect(script.beats[0].beatTag).toBe('[ASK - RAGE BAIT]');
-    expect(script.beats[0].spokenText.toLowerCase()).toContain('unpopular truth');
+    expect(script.beats[0].spokenText).toMatch(/Stop ruining|completely backwards|Hot take:|burns money/i);
 
     const prompt = JSON.parse(buildByokScriptPrompt(script));
     expect(prompt.hookType).toBe('rage_bait');

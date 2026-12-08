@@ -13,19 +13,37 @@ export function getAskTag(hookType: ResolvedHookType): '[ASK - CURIOSITY]' | '[A
   return hookType === 'rage_bait' ? '[ASK - RAGE BAIT]' : '[ASK - CURIOSITY]';
 }
 
+function shortSubject(topic: string): string {
+  const words = topic.trim().replace(/[?.!]+$/, '').split(/\s+/).filter(Boolean);
+  return words.slice(0, 3).join(' ') || 'this';
+}
+
 export function applyHookArchetype(
   topic: string,
   baseLine: string,
   hookType: ResolvedHookType,
 ): string {
-  const cleanTopic = topic.trim().replace(/[?.!]+$/, '') || 'this';
+  const subj = shortSubject(topic);
   const line = baseLine.trim();
+  const seed = [...subj].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+
   if (hookType === 'rage_bait') {
-    if (line.includes('?') || /^(unpopular|stop |nobody |most )/i.test(line)) {
-      return line;
-    }
-    const lowered = line.length > 1 ? line[0].toLowerCase() + line.slice(1) : line;
-    return `Unpopular truth: most people ruin ${cleanTopic} in second one—${lowered}`;
+    const variants = [
+      `Stop ruining ${subj} with bad hooks.`,
+      `Most ${subj} advice is completely backwards.`,
+      `Hot take: ${subj} fails in 2s.`,
+      `Your ${subj} strategy burns money daily.`,
+    ];
+    return variants[seed % variants.length];
   }
-  return line;
+
+  if (line.includes('?') && line.split(/\s+/).length <= 8) {
+    return line;
+  }
+  const curiosityVariants = [
+    `Why does ${subj} fail in 2s?`,
+    `Nobody spotted this ${subj} trap yet.`,
+    `Wait—what actually broke ${subj} here?`,
+  ];
+  return curiosityVariants[seed % curiosityVariants.length];
 }

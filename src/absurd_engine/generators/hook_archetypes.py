@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 from typing import Literal
 
@@ -31,17 +32,36 @@ def get_ask_tag(hook_type: ResolvedHookType) -> str:
     return "[ASK - RAGE BAIT]" if hook_type == "rage_bait" else "[ASK - CURIOSITY]"
 
 
+def _short_subject(topic: str) -> str:
+    words = [w for w in topic.strip().rstrip("?.!").split() if w]
+    return " ".join(words[:3]) if words else "this"
+
+
 def apply_hook_archetype(
     topic: str,
     base_line: str,
     hook_type: ResolvedHookType,
 ) -> tuple[str, str]:
-    """Return (beat_tag, hook_line) tailored to the selected hook archetype."""
-    clean_topic = topic.strip().rstrip("?.!") or "this"
+    """Return (beat_tag, punchy_hook_line) tailored to the selected hook archetype."""
+    subj = _short_subject(topic)
     line = base_line.strip()
     tag = get_ask_tag(hook_type)
+    idx = int(hashlib.md5(subj.lower().encode()).hexdigest(), 16)
+
     if hook_type == "rage_bait":
-        if "?" in line or line.lower().startswith(("unpopular", "stop ", "nobody ", "most ")):
-            return tag, line
-        return tag, f"Unpopular truth: most people ruin {clean_topic} in second one—{line[0].lower() + line[1:] if len(line) > 1 else line}"
-    return tag, line
+        variants = (
+            f"Stop ruining {subj} with bad hooks.",
+            f"Most {subj} advice is completely backwards.",
+            f"Hot take: {subj} fails in 2s.",
+            f"Your {subj} strategy burns money daily.",
+        )
+        return tag, variants[idx % len(variants)]
+
+    if "?" in line and len(line.split()) <= 8:
+        return tag, line
+    curiosity_variants = (
+        f"Why does {subj} fail in 2s?",
+        f"Nobody spotted this {subj} trap yet.",
+        f"Wait—what actually broke {subj} here?",
+    )
+    return tag, curiosity_variants[idx % len(curiosity_variants)]
