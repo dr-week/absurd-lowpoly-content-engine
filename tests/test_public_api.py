@@ -100,3 +100,6 @@ def test_public_v1_dictionary_endpoints(tmp_path: Path) -> None:
     )
     assert added.status_code == 200
     assert client.get("/v1/dictionary/Chai-Break").status_code == 200
+    assert client.get("/v1/dictionary/Aura").status_code == 200
+    assert client.get("/v1/dictionary/Bawaal").status_code == 200
+    assert client.get("/v1/dictionary/Pattern Interrupt").status_code == 200

@@ -6,6 +6,10 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from absurd_engine.dictionary.creator_dialogs import CREATOR_DIALOGS
+from absurd_engine.dictionary.gen_z_slangs import GEN_Z_SLANGS
+from absurd_engine.dictionary.hinglish_idioms import HINGLISH_IDIOMS
+
 
 class DictionaryEntry(BaseModel):
     term: str = Field(..., min_length=1)
@@ -38,6 +42,7 @@ _CORE_DICTIONARY: list[DictionaryEntry] = [
     DictionaryEntry(term="Ratio", category="slang", meaning="When replies or disagreements outnumber likes on a post.", example_dialog="Posted a bold claim and got ratioed in four minutes.", best_beat="payoff"),
     DictionaryEntry(term="Plot Twist", category="dialog", meaning="An unexpected turn that flips the setup upside down.", example_dialog="Plot twist: the bug was actually our best feature.", best_beat="escalation"),
     DictionaryEntry(term="Deadpan", category="creator", meaning="Delivering absurd or chaotic lines with a completely straight face.", example_dialog="Staring deadpan into the lens while the timer hits zero.", best_beat="payoff"),
+    *[DictionaryEntry(**item) for item in (*GEN_Z_SLANGS, *HINGLISH_IDIOMS, *CREATOR_DIALOGS)],  # type: ignore[arg-type]
 ]
 
 _CUSTOM_ENTRIES: list[DictionaryEntry] = []
