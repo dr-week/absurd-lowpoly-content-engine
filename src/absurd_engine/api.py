@@ -789,6 +789,9 @@ def create_app(settings: EngineSettings | None = None) -> FastAPI:
         entry = MemeDialogEntry(**payload)
         return MemeDialogDB(cfg.db_path).add_dialog(entry)
 
+    from absurd_engine.public_api import build_public_v1_router
+
+    app.include_router(build_public_v1_router(provider))
     return app
 
 
