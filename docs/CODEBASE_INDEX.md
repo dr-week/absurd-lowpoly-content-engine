@@ -1,9 +1,9 @@
 # Modular Codebase Index (Auto-Generated)
 
-- **Backend Python Modules:** `48`
-- **Frontend TypeScript Modules:** `144`
+- **Backend Python Modules:** `49`
+- **Frontend TypeScript Modules:** `145`
 - **SCSS Stylesheets:** `14`
-- **Total Indexed Files:** `206`
+- **Total Indexed Files:** `208`
 
 Run `uv run python -m absurd_engine.code_indexer` to refresh this index automatically.
 
@@ -45,14 +45,15 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/llm/openai_compat.py` | 66 | `OpenAICompatProvider` | OpenAI-compatible provider (OpenAI, OpenRouter, Groq, Together, Ollama, vLLM, LM Studio). |
 | `src/absurd_engine/mcp_server.py` | 716 | `handle_mcp_request`, `run_stdio_server`, `main` | Full JSON-RPC 2.0 Model Context Protocol (MCP) server for Absurd Low-Poly Content Engine. |
 | `src/absurd_engine/mechanics.py` | 90 | `SurrealMechanic`, `get_mechanic`, `pick_mechanic` | Phase 2: Broken-Physics Mechanic Library for 1998 PS1/N64 absurdist variety. |
-| `src/absurd_engine/meme_dialog_db.py` | 171 | `MemeDialogEntry`, `MemeDialogDB` | SQLite FTS5 Database of Famous Short Viral Meme, Instagram Reels & TikTok Dialogs. |
+| `src/absurd_engine/meme_dialog_db.py` | 181 | `MemeDialogEntry`, `MemeDialogDB` | SQLite FTS5 Database of Famous Short Viral Meme, Instagram Reels & TikTok Dialogs. |
 | `src/absurd_engine/parody.py` | 104 | `sanitize_parody_text`, `strip_video_forbidden`, `find_exact_proper_name_leaks`, `has_emoji` | Phonetic lookalike parody sanitizer, parallel-dimension rules, and forbidden-token strippers. |
 | `src/absurd_engine/playbook.py` | 446 | `FrameSlot`, `BeatWindow`, `VisualStyleProfile` | Canonical Playbook rules, templates, timing windows, and aesthetic constraints. |
 | `src/absurd_engine/prompt_auditor.py` | 97 | `PromptAuditIssue`, `PromptAuditRequest`, `PromptAuditResponse`, `audit_prompt_text` | Prompt Continuity & Quality Auditor (ported from Prompting-Buddha). |
-| `src/absurd_engine/public_api.py` | 100 | `PublicScriptRequest`, `PublicValidateRequest`, `build_public_v1_router` | Micro-module: Public Versioned REST API (/v1) for external app integrations. |
+| `src/absurd_engine/public_api.py` | 123 | `PublicScriptRequest`, `PublicValidateRequest`, `build_public_v1_router` | Micro-module: Public Versioned REST API (/v1) for external app integrations. |
 | `src/absurd_engine/research_grounding.py` | 117 | `ResearchBrief`, `fetch_google_news_signals`, `synthesize_research_brief` | Research & Grounding Engine: combines SQLite FTS5 KnowledgeBase, Winners Memory, and free Google New |
 | `src/absurd_engine/research_learner.py` | 271 | `is_allowed_research_url`, `sanitize_learned_text`, `research_and_persist`, `improve_database_from_logs`, `purge_learned_records` | Self-Improving Research & Database Learner with Strict Safety Guardrails. |
 | `src/absurd_engine/schemas.py` | 543 | `TrendItem`, `IdeaRequest`, `PremiseIdea`, `IdeaBatch`, `StoryboardFrame` | Strict Pydantic v2 schemas for ideas, storyboards, video prompts, trends, and episodes. |
+| `src/absurd_engine/slang_dictionary.py` | 80 | `DictionaryEntry`, `list_dictionary`, `lookup_word`, `add_dictionary_entry` | Micro-module: Creator Slang, Hinglish Idioms, Viral Dialogs & Word Meanings Dictionary. |
 | `src/absurd_engine/stealth_sales.py` | 186 | `StealthReplyRequest`, `StealthReplyResponse`, `SocialDiagnoseRequest`, `SocialOption`, `SocialDiagnoseResponse` | Danger.Labs WhatsApp Stealth Sales, Konkani-English Rules & Trendjacking Pipeline Registry. |
 | `src/absurd_engine/storage.py` | 266 | `EpisodeStore` | Phase 4: Lightweight SQLite Episode Store for history, lookup, and anti-duplicate memory. |
 | `src/absurd_engine/trends.py` | 144 | `RSSFeedSource`, `clean_headline`, `parse_rss_xml`, `fetch_india_trends` | Phase 1: Live India RSS Trend & Offbeat News Ingestor (zero API keys required). |
@@ -149,6 +150,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/script/retention_pacing.ts` | 36 | `RetentionBeatTag`, `assignRetentionTag`, `formatBeatWithRetentionTag`, `build3StepSystemInstruction` |
 | `web/src/engine/script/script_compiler.ts` | 98 | `CompileOptions`, `normalizeTopic`, `compileScript`, `buildByokScriptPrompt` |
 | `web/src/engine/script/script_types.ts` | 49 | `BeatId`, `BlueprintBeat`, `NicheBlueprint`, `CompiledBeat`, `CompiledScript` |
+| `web/src/engine/script/slang_dictionary.ts` | 42 | `SlangDictionaryEntry`, `SLANG_DICTIONARY`, `lookupSlang`, `searchSlangDictionary` |
 | `web/src/engine/script/visual_gate.ts` | 14 | `sanitizeAudioFirst`, `extractVisualCues` |
 | `web/src/engine/sequel_engine.ts` | 37 | `buildPart2Topic` |
 | `web/src/engine/speech_dictation.ts` | 39 | `isSpeechDictationSupported`, `startVoiceDictation` |
