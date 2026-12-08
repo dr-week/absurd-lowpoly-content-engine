@@ -1,9 +1,9 @@
 # Modular Codebase Index (Auto-Generated)
 
-- **Backend Python Modules:** `49`
-- **Frontend TypeScript Modules:** `145`
+- **Backend Python Modules:** `53`
+- **Frontend TypeScript Modules:** `149`
 - **SCSS Stylesheets:** `14`
-- **Total Indexed Files:** `208`
+- **Total Indexed Files:** `216`
 
 Run `uv run python -m absurd_engine.code_indexer` to refresh this index automatically.
 
@@ -19,6 +19,10 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/cli.py` | 294 | `trends`, `idea`, `generate`, `batch`, `history` | Typer + Rich CLI for generating PS1/N64 absurdist ideas, storyboards, 20s video prompts, trends, and |
 | `src/absurd_engine/code_indexer.py` | 131 | `build_codebase_index`, `render_codebase_markdown`, `write_codebase_index_doc` | Automatic Modular Codebase Indexer for Absurd Low-Poly Content Engine. |
 | `src/absurd_engine/config.py` | 45 | `EngineSettings` | — |
+| `src/absurd_engine/dictionary/__init__.py` | 1 | — | Micro-modular Slang, Hinglish Idiom, Creator Term & Viral Dialog Packs. |
+| `src/absurd_engine/dictionary/creator_dialogs.py` | 16 | — | Micro-module: Creator Retention & Viral Dialog Dictionary with Meanings. |
+| `src/absurd_engine/dictionary/gen_z_slangs.py` | 21 | — | Micro-module: Gen-Z & Internet Slang Entries with Meanings and Example Dialogs. |
+| `src/absurd_engine/dictionary/hinglish_idioms.py` | 18 | — | Micro-module: Hinglish & Desi Slang Dictionary with Meanings and Example Dialogs. |
 | `src/absurd_engine/exporter.py` | 73 | `export_episode` | Export EpisodeBundle artifacts to disk (JSON, copy-paste TXT prompts, and Markdown). |
 | `src/absurd_engine/generators/__init__.py` | 37 | — | Prompt generators and pipeline orchestrator. |
 | `src/absurd_engine/generators/algorithm_signals.py` | 81 | `build_algorithm_signals`, `validate_algorithm_signals`, `format_algorithm_signals_yaml` | Micro-module: 6-Signal Instagram Algorithm Optimization & Validator. |
@@ -53,7 +57,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/research_grounding.py` | 117 | `ResearchBrief`, `fetch_google_news_signals`, `synthesize_research_brief` | Research & Grounding Engine: combines SQLite FTS5 KnowledgeBase, Winners Memory, and free Google New |
 | `src/absurd_engine/research_learner.py` | 271 | `is_allowed_research_url`, `sanitize_learned_text`, `research_and_persist`, `improve_database_from_logs`, `purge_learned_records` | Self-Improving Research & Database Learner with Strict Safety Guardrails. |
 | `src/absurd_engine/schemas.py` | 543 | `TrendItem`, `IdeaRequest`, `PremiseIdea`, `IdeaBatch`, `StoryboardFrame` | Strict Pydantic v2 schemas for ideas, storyboards, video prompts, trends, and episodes. |
-| `src/absurd_engine/slang_dictionary.py` | 80 | `DictionaryEntry`, `list_dictionary`, `lookup_word`, `add_dictionary_entry` | Micro-module: Creator Slang, Hinglish Idioms, Viral Dialogs & Word Meanings Dictionary. |
+| `src/absurd_engine/slang_dictionary.py` | 85 | `DictionaryEntry`, `list_dictionary`, `lookup_word`, `add_dictionary_entry` | Micro-module: Creator Slang, Hinglish Idioms, Viral Dialogs & Word Meanings Dictionary. |
 | `src/absurd_engine/stealth_sales.py` | 186 | `StealthReplyRequest`, `StealthReplyResponse`, `SocialDiagnoseRequest`, `SocialOption`, `SocialDiagnoseResponse` | Danger.Labs WhatsApp Stealth Sales, Konkani-English Rules & Trendjacking Pipeline Registry. |
 | `src/absurd_engine/storage.py` | 266 | `EpisodeStore` | Phase 4: Lightweight SQLite Episode Store for history, lookup, and anti-duplicate memory. |
 | `src/absurd_engine/trends.py` | 144 | `RSSFeedSource`, `clean_headline`, `parse_rss_xml`, `fetch_india_trends` | Phase 1: Live India RSS Trend & Offbeat News Ingestor (zero API keys required). |
@@ -150,7 +154,11 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/script/retention_pacing.ts` | 36 | `RetentionBeatTag`, `assignRetentionTag`, `formatBeatWithRetentionTag`, `build3StepSystemInstruction` |
 | `web/src/engine/script/script_compiler.ts` | 98 | `CompileOptions`, `normalizeTopic`, `compileScript`, `buildByokScriptPrompt` |
 | `web/src/engine/script/script_types.ts` | 49 | `BeatId`, `BlueprintBeat`, `NicheBlueprint`, `CompiledBeat`, `CompiledScript` |
-| `web/src/engine/script/slang_dictionary.ts` | 42 | `SlangDictionaryEntry`, `SLANG_DICTIONARY`, `lookupSlang`, `searchSlangDictionary` |
+| `web/src/engine/script/slang_creator.ts` | 12 | `CREATOR_SLANGS` |
+| `web/src/engine/script/slang_dictionary.ts` | 33 | `SLANG_DICTIONARY`, `lookupSlang`, `searchSlangDictionary` |
+| `web/src/engine/script/slang_genz.ts` | 18 | `GENZ_SLANGS` |
+| `web/src/engine/script/slang_hinglish.ts` | 16 | `HINGLISH_SLANGS` |
+| `web/src/engine/script/slang_types.ts` | 7 | `SlangDictionaryEntry` |
 | `web/src/engine/script/visual_gate.ts` | 14 | `sanitizeAudioFirst`, `extractVisualCues` |
 | `web/src/engine/sequel_engine.ts` | 37 | `buildPart2Topic` |
 | `web/src/engine/speech_dictation.ts` | 39 | `isSpeechDictationSupported`, `startVoiceDictation` |
