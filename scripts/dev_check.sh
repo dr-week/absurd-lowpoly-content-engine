@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+echo "==> 1. Checking micro-module line limits (< 150 lines)..."
+MICRO_MODULES=(
+  "src/absurd_engine/generators/hook_archetypes.py"
+  "src/absurd_engine/generators/retention_pacing.py"
+  "src/absurd_engine/generators/algorithm_signals.py"
+  "src/absurd_engine/generators/retention_script_builder.py"
+  "web/src/engine/script/hook_archetypes.ts"
+  "web/src/engine/script/retention_pacing.ts"
+  "web/src/engine/script/algorithm_signals.ts"
+  "web/src/engine/script/script_types.ts"
+  "web/src/engine/script/script_compiler.ts"
+  "web/src/ui/stage/script_card_view.ts"
+)
+
+for file in "${MICRO_MODULES[@]}"; do
+  lines=$(wc -l < "$file")
+  if (( lines >= 150 )); then
+    echo "FAIL: $file has $lines lines (must be < 150)" >&2
+    exit 1
+  fi
+  echo "  OK ($lines lines): $file"
+done
+
+echo "==> 2. Running backend pytest suite..."
+uv run --with pytest --with pytest-asyncio pytest -q
+
+echo "==> 3. Running frontend build, vitest, and 104-story harness..."
+pnpm --dir web build
+pnpm --dir web test
+pnpm --dir web test:harness
+
+echo "ALL DEV CHECKS PASSED."
