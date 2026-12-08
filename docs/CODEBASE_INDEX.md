@@ -1,9 +1,9 @@
 # Modular Codebase Index (Auto-Generated)
 
-- **Backend Python Modules:** `53`
-- **Frontend TypeScript Modules:** `149`
+- **Backend Python Modules:** `57`
+- **Frontend TypeScript Modules:** `150`
 - **SCSS Stylesheets:** `14`
-- **Total Indexed Files:** `216`
+- **Total Indexed Files:** `221`
 
 Run `uv run python -m absurd_engine.code_indexer` to refresh this index automatically.
 
@@ -38,6 +38,10 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/generators/retention_script_builder.py` | 73 | `generate_retention_script` | Module: 5-Part Behavioral Video Retention Architect & Scriptwriter. |
 | `src/absurd_engine/generators/storyboard_builder.py` | 73 | `render_storyboard_prompt`, `build_storyboard_user_prompt`, `generate_storyboard` | Module 2: 6-frame 3x2 Storyboard spec generator and canonical prompt renderer. |
 | `src/absurd_engine/generators/video_builder.py` | 141 | `render_video_prompt`, `build_video_user_prompt`, `generate_video_script` | Module 3: 20-second 9:16 vertical Video Prompt generator and canonical renderer. |
+| `src/absurd_engine/hybrid/__init__.py` | 1 | — | Micro-modular Zero-LLM Hybrid Content Engine (TF-IDF + FTS5 Retrieval + Constraints). |
+| `src/absurd_engine/hybrid/hybrid_assembler.py` | 55 | `generate_hybrid_script` | Micro-module: Zero-Cost Hybrid Script Assembler (TF-IDF + FTS5/Slang Retrieval + Constraints). |
+| `src/absurd_engine/hybrid/intent_classifier.py` | 63 | `classify_intent` | Micro-module: Lightweight Pure-Python TF-IDF Intent & Niche Classifier (<1ms). |
+| `src/absurd_engine/hybrid/retrieval_ranker.py` | 74 | `load_feedback_weights`, `retrieve_ranked_dialogs` | Micro-module: FTS5 Meme/Slang Retrieval + Thumbs Up/Down Feedback Ranker. |
 | `src/absurd_engine/knowledge_db.py` | 114 | `KnowledgeBaseDB` | SQLite FTS5 + JSON1 Structured Dictionary & Fast Knowledge-Base Engine. |
 | `src/absurd_engine/llm/__init__.py` | 6 | — | Provider-agnostic LLM adapters. |
 | `src/absurd_engine/llm/anthropic.py` | 55 | `AnthropicProvider` | Anthropic Messages API provider. |
@@ -53,7 +57,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/parody.py` | 104 | `sanitize_parody_text`, `strip_video_forbidden`, `find_exact_proper_name_leaks`, `has_emoji` | Phonetic lookalike parody sanitizer, parallel-dimension rules, and forbidden-token strippers. |
 | `src/absurd_engine/playbook.py` | 446 | `FrameSlot`, `BeatWindow`, `VisualStyleProfile` | Canonical Playbook rules, templates, timing windows, and aesthetic constraints. |
 | `src/absurd_engine/prompt_auditor.py` | 97 | `PromptAuditIssue`, `PromptAuditRequest`, `PromptAuditResponse`, `audit_prompt_text` | Prompt Continuity & Quality Auditor (ported from Prompting-Buddha). |
-| `src/absurd_engine/public_api.py` | 123 | `PublicScriptRequest`, `PublicValidateRequest`, `build_public_v1_router` | Micro-module: Public Versioned REST API (/v1) for external app integrations. |
+| `src/absurd_engine/public_api.py` | 134 | `PublicScriptRequest`, `PublicValidateRequest`, `build_public_v1_router` | Micro-module: Public Versioned REST API (/v1) for external app integrations. |
 | `src/absurd_engine/research_grounding.py` | 117 | `ResearchBrief`, `fetch_google_news_signals`, `synthesize_research_brief` | Research & Grounding Engine: combines SQLite FTS5 KnowledgeBase, Winners Memory, and free Google New |
 | `src/absurd_engine/research_learner.py` | 271 | `is_allowed_research_url`, `sanitize_learned_text`, `research_and_persist`, `improve_database_from_logs`, `purge_learned_records` | Self-Improving Research & Database Learner with Strict Safety Guardrails. |
 | `src/absurd_engine/schemas.py` | 543 | `TrendItem`, `IdeaRequest`, `PremiseIdea`, `IdeaBatch`, `StoryboardFrame` | Strict Pydantic v2 schemas for ideas, storyboards, video prompts, trends, and episodes. |
@@ -150,6 +154,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/script/delivery_cues.ts` | 26 | `CueKind`, `DeliveryCue`, `DELIVERY_CUES`, `insertCueAtEnd`, `stripAllCues` |
 | `web/src/engine/script/gemini_compiler.ts` | 56 | `compileWithGemini` |
 | `web/src/engine/script/hook_archetypes.ts` | 49 | `HookType`, `ResolvedHookType`, `resolveHookType`, `getAskTag`, `applyHookArchetype` |
+| `web/src/engine/script/intent_classifier.ts` | 54 | `classifyIntent` |
 | `web/src/engine/script/pacing_calc.ts` | 38 | `WORDS_PER_SEC`, `PAUSE_1S_PENALTY_WORDS`, `PAUSE_2S_PENALTY_WORDS`, `countSpokenWords`, `countPausePenaltyWords`, `computeWordBudget` |
 | `web/src/engine/script/retention_pacing.ts` | 36 | `RetentionBeatTag`, `assignRetentionTag`, `formatBeatWithRetentionTag`, `build3StepSystemInstruction` |
 | `web/src/engine/script/script_compiler.ts` | 98 | `CompileOptions`, `normalizeTopic`, `compileScript`, `buildByokScriptPrompt` |
