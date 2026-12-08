@@ -46,6 +46,16 @@ SEED_MEME_DIALOGS: tuple[dict[str, str], ...] = (
     {"dialog_id": "md_23", "dialog_line": "Control, Uday, control!", "source_platform": "meme", "emotion_cue": "panic", "best_beat": "escalation", "use_case": "Holding back before replying to angry comments"},
     {"dialog_id": "md_24", "dialog_line": "Main kya karun, job chhod dun?", "source_platform": "instagram", "emotion_cue": "deadpan", "best_beat": "payoff", "use_case": "Client asking for 19th revision at 11 PM"},
     {"dialog_id": "md_25", "dialog_line": "Wait—check the numbers again.", "source_platform": "tiktok", "emotion_cue": "shock", "best_beat": "hook", "use_case": "Sudden CPA spike or attribution gap"},
+    {"dialog_id": "md_26", "dialog_line": "Delulu is the solulu.", "source_platform": "tiktok", "emotion_cue": "smug", "best_beat": "payoff", "use_case": "Playfully delusional founder confidence"},
+    {"dialog_id": "md_27", "dialog_line": "Bro got cooked in 4K.", "source_platform": "instagram", "emotion_cue": "savage", "best_beat": "payoff", "use_case": "Publicly caught in a bad marketing claim"},
+    {"dialog_id": "md_28", "dialog_line": "Scene sort hai, tension mat le.", "source_platform": "instagram", "emotion_cue": "smug", "best_beat": "payoff", "use_case": "Overconfident reassurance right before chaos"},
+    {"dialog_id": "md_29", "dialog_line": "Kalesh incoming in 3... 2...", "source_platform": "meme", "emotion_cue": "panic", "best_beat": "hook", "use_case": "Family or team argument about to erupt"},
+    {"dialog_id": "md_30", "dialog_line": "Zero logic, full confidence.", "source_platform": "tiktok", "emotion_cue": "deadpan", "best_beat": "escalation", "use_case": "Shipping a feature without testing"},
+    {"dialog_id": "md_31", "dialog_line": "Plot twist nobody ordered.", "source_platform": "instagram", "emotion_cue": "shock", "best_beat": "escalation", "use_case": "Unexpected complication mid-story"},
+    {"dialog_id": "md_32", "dialog_line": "Living rent free at 3 AM.", "source_platform": "tiktok", "emotion_cue": "deadpan", "best_beat": "payoff", "use_case": "Awkward human memory replaying at night"},
+    {"dialog_id": "md_33", "dialog_line": "Pure tape and jugaad.", "source_platform": "meme", "emotion_cue": "smug", "best_beat": "payoff", "use_case": "Improvised last-minute workaround"},
+    {"dialog_id": "md_34", "dialog_line": "Famous last words: chalta hai.", "source_platform": "instagram", "emotion_cue": "deadpan", "best_beat": "hook", "use_case": "Ignoring a tiny warning sign"},
+    {"dialog_id": "md_35", "dialog_line": "No cap, that actually worked.", "source_platform": "tiktok", "emotion_cue": "hype", "best_beat": "payoff", "use_case": "Surprising fix that doubled results"},
 )
 
 

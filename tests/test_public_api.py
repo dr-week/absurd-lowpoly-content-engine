@@ -72,3 +72,31 @@ def test_public_v1_optional_api_key_auth(tmp_path: Path, monkeypatch) -> None:
         json={"prompt": "coffee 10s"},
     )
     assert ok_bearer.status_code == 200
+
+
+def test_public_v1_dictionary_endpoints(tmp_path: Path) -> None:
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "dict.db"))
+    client = TestClient(app)
+
+    all_items = client.get("/v1/dictionary?q=delulu")
+    assert all_items.status_code == 200
+    assert all_items.json()["count"] >= 1
+    assert all_items.json()["items"][0]["meaning"]
+
+    word = client.get("/v1/dictionary/Jugaad")
+    assert word.status_code == 200
+    assert word.json()["category"] == "hinglish"
+    assert word.json()["example_dialog"]
+
+    added = client.post(
+        "/v1/dictionary",
+        json={
+            "term": "Chai-Break",
+            "category": "hinglish",
+            "meaning": "An urgent 5-minute tea pause that lasts 45 minutes.",
+            "example_dialog": "Quick chai-break—see you next quarter.",
+            "best_beat": "payoff",
+        },
+    )
+    assert added.status_code == 200
+    assert client.get("/v1/dictionary/Chai-Break").status_code == 200

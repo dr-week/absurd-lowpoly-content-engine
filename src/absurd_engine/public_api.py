@@ -12,6 +12,12 @@ from absurd_engine.generators.algorithm_signals import validate_algorithm_signal
 from absurd_engine.generators.keyword_script_builder import generate_keyword_script
 from absurd_engine.llm.base import BaseLLMProvider
 from absurd_engine.schemas import AlgorithmSignals, KeywordScriptRequest
+from absurd_engine.slang_dictionary import (
+    DictionaryEntry,
+    add_dictionary_entry,
+    list_dictionary,
+    lookup_word,
+)
 
 
 class PublicScriptRequest(BaseModel):
@@ -51,7 +57,7 @@ def build_public_v1_router(provider: BaseLLMProvider) -> APIRouter:
             "status": "ok",
             "version": "v1",
             "auth_required": bool(os.getenv("ABSURD_PUBLIC_API_KEY", "").strip()),
-            "capabilities": ["3_step_open_loop", "curiosity_and_rage_bait_hooks", "6_signal_ig_optimizer"],
+            "capabilities": ["3_step_open_loop", "curiosity_and_rage_bait_hooks", "6_signal_ig_optimizer", "slang_dictionary"],
         }
 
     @router.post("/scripts/generate", dependencies=[Depends(_verify_public_key)])
@@ -83,6 +89,23 @@ def build_public_v1_router(provider: BaseLLMProvider) -> APIRouter:
     async def v1_validate_script(req: PublicValidateRequest) -> dict[str, Any]:
         issues = validate_algorithm_signals(req.algorithm_signals, req.beat_tags)
         return {"valid": len(issues) == 0, "issues": issues}
+
+    @router.get("/dictionary")
+    async def v1_list_dictionary(q: str = "", category: str | None = None) -> dict[str, Any]:
+        items = list_dictionary(q=q, category=category)
+        return {"count": len(items), "items": [i.model_dump(mode="json") for i in items]}
+
+    @router.get("/dictionary/{term}")
+    async def v1_lookup_word(term: str) -> dict[str, Any]:
+        entry = lookup_word(term)
+        if entry is None:
+            raise HTTPException(status_code=404, detail=f"Term '{term}' not found")
+        return entry.model_dump(mode="json")
+
+    @router.post("/dictionary", dependencies=[Depends(_verify_public_key)])
+    async def v1_add_dictionary(entry: DictionaryEntry) -> dict[str, Any]:
+        saved = add_dictionary_entry(entry)
+        return {"ok": True, "entry": saved.model_dump(mode="json")}
 
     @router.get("/docs/quickstart")
     async def v1_quickstart() -> dict[str, Any]:

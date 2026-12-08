@@ -38,4 +38,12 @@ describe('3-Step Open-Loop + 6-Signal IG Optimizer', () => {
     expect(prompt.hookType).toBe('rage_bait');
     expect(prompt.beats[0].beatTag).toBe('[ASK - RAGE BAIT]');
   });
+
+  it('looks up slangs, meanings, and example dialogs in slang_dictionary', async () => {
+    const { lookupSlang, searchSlangDictionary } = await import('../src/engine/script/slang_dictionary');
+    const delulu = lookupSlang('delulu');
+    expect(delulu?.meaning).toContain('delusional');
+    expect(delulu?.exampleDialog.length).toBeGreaterThan(5);
+    expect(searchSlangDictionary('', 'hinglish').length).toBeGreaterThanOrEqual(4);
+  });
 });
