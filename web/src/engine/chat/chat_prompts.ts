@@ -80,7 +80,10 @@ export function buildOfflineCowriterReply(
     ].join('\n');
   }
 
-  if (lower.includes('hook')) {
+  if (
+    (/\b(?:3\s*hooks?|hook\s+variants|cold-open\s+hooks?)\b/i.test(lower) || lower.startsWith('/3-hooks')) &&
+    !/\b\d{1,3}\s*(?:s|sec|secs|second|seconds)\b/i.test(lower)
+  ) {
     return [
       `3 Deadpan Hook Variants — ${subject}`,
       `1. [DEADPAN] Nobody reads the notice board until "${subject}" becomes a felony. [PAUSE:0.5s]`,

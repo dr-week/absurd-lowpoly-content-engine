@@ -92,4 +92,11 @@ describe('chat_engine (bot replies)', () => {
     expect(lower).not.toContain('would be quick');
     expect(lower).toContain('real-world');
   });
+
+  it('does not let the word hook hijack a timed 10s script request', () => {
+    const out = buildOfflineCowriterReply('D2C skincare ad with strong hook 10s');
+    expect(out).toContain('duration: "10s"');
+    expect(out).toContain('spoken:');
+    expect(out).toContain('ig_signals:');
+  });
 });
