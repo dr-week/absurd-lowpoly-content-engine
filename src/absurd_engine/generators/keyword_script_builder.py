@@ -7,6 +7,15 @@ import random
 import re
 from functools import lru_cache
 
+from absurd_engine.generators.algorithm_signals import (
+    build_algorithm_signals,
+    format_algorithm_signals_yaml,
+)
+from absurd_engine.generators.hook_archetypes import apply_hook_archetype, resolve_hook_type
+from absurd_engine.generators.retention_pacing import (
+    assign_open_loop_tag,
+    build_3step_system_prompt,
+)
 from absurd_engine.llm.base import BaseLLMProvider
 from absurd_engine.llm.mock import MockLLMProvider
 from absurd_engine.mechanics import pick_mechanic
@@ -45,6 +54,140 @@ _MOTION_STYLES = (
     "UI/UX Motion",
 )
 
+_ANIME_REAL_CHAR_A_POOL = (
+    "2D cel-shaded anime founder in navy hoodie, round glasses, iced coffee",
+    "2D cel-shaded anime marketing lead in crisp white shirt, lanyard, cracked phone",
+    "2D cel-shaded anime shop owner in mustard apron, holding a glowing tablet",
+    "2D cel-shaded anime strategist in oversized denim jacket, dual-screen laptop",
+)
+
+_ANIME_REAL_CHAR_B_POOL = (
+    "Real-world storefront desk with blinking POS terminal and ringing phone",
+    "2D anime Shiba Inu ops clerk in a paper visor beside a real-world laptop",
+    "Real-world sunlit studio table stacked with unshipped parcel boxes",
+    "2D anime capybara auditor calmly stamping real-world printed ad invoices",
+)
+
+_ANIME_REAL_CUES = (
+    "an anime red warning aura flickers across the real-world monitor",
+    "hand-drawn speedlines slice behind a real-world checkout receipt",
+    "a 2D sweat-drop pops over the character's brow in crisp 35mm sunlight",
+    "real-world fluorescent lights buzz as an anime shock-frame freezes the desk",
+)
+
+_RANDOM_BUSINESS_MARKETING_SCENARIOS = (
+    {
+        "topic": "Cloud Kitchen Discount Trap",
+        "title": "Why 50% Off Killed This Cloud Kitchen",
+        "pov": "Running 50% off ads with zero repeat plan",
+        "lines": (
+            "Fifty percent off ads packed orders on day one.",
+            "Zero follow-up message meant nobody ever reordered full price.",
+            "Delivery commissions ate every rupee of margin overnight.",
+            "Three-word menu names beat twenty-word gourmet paragraphs.",
+            "One WhatsApp reorder card saved twenty percent of buyers.",
+            "Fix retention before buying another click.",
+        ),
+    },
+    {
+        "topic": "D2C Skincare Hook Failure",
+        "title": "Three Seconds That Burned ₹80k in Ads",
+        "pov": "Opening a skincare ad with a slow logo",
+        "lines": (
+            "Two-second logo intro lost eighty percent of scrollers immediately.",
+            "Nobody cares about brand story before seeing the skin problem.",
+            "Muted captions were missing while viewers watched on transit.",
+            "Switching to a raw texture close-up tripled thumb-stops.",
+            "One real customer reaction beat four studio glam shots.",
+            "Hook the pain in second one.",
+        ),
+    },
+    {
+        "topic": "Boutique Gym Lead Leak",
+        "title": "100 Gym Leads, Zero Calls Back",
+        "pov": "Paying for leads nobody replies to",
+        "lines": (
+            "Hundred Instagram leads landed in a dead spreadsheet.",
+            "Calling forty-eight hours later meant everyone joined next door.",
+            "Generic 'DM for price' scared away shy beginners.",
+            "Posting a clear trial pass doubled same-day bookings.",
+            "Five-minute WhatsApp voice notes closed half the waitlist.",
+            "Speed beats ad budget every time.",
+        ),
+    },
+    {
+        "topic": "Specialty Coffee Invisible Pin",
+        "title": "Best Cold Brew, Empty Street Corner",
+        "pov": "Great coffee with a broken Google Maps pin",
+        "lines": (
+            "Five-star beans sat behind an unmarked alley door.",
+            "Google Maps pin dropped customers two blocks behind.",
+            "Aesthetic neon sign had zero menu or price outside.",
+            "Putting an iced-latte board on the curb doubled footfall.",
+            "One local creator reel outsold three boosted posts.",
+            "Make finding you effortless first.",
+        ),
+    },
+    {
+        "topic": "SaaS Feature-Dump Landing Page",
+        "title": "Why Nobody Clicked 'Book a Demo'",
+        "pov": "Listing 19 features instead of one outcome",
+        "lines": (
+            "Hero headline listed nineteen buzzwords and zero user outcome.",
+            "Visitors bounced in four seconds looking for simple pricing.",
+            "Hiding the product behind a mandatory sales call killed signups.",
+            "A sixty-second interactive GIF lifted trials by forty percent.",
+            "One clear 'saves 3 hours weekly' line beat every chart.",
+            "Sell the relief, not the dashboard.",
+        ),
+    },
+    {
+        "topic": "Streetwear Drop Trust Gap",
+        "title": "Sold Out Vibe, Zero Checkout Trust",
+        "pov": "Hype reels linking to a sketchy checkout",
+        "lines": (
+            "Viral reel drove ten thousand clicks to a broken bio link.",
+            "Zero sizing chart made buyers abandon carts at checkout.",
+            "Hidden shipping fees appeared only on the final screen.",
+            "Adding real fit videos and upfront shipping saved the drop.",
+            "Clear return badges turned lurkers into first-time buyers.",
+            "Never break trust at checkout.",
+        ),
+    },
+    {
+        "topic": "Local Bakery Zero Story",
+        "title": "Fresh Croissants, Boring Static Posts",
+        "pov": "Posting stiff menu flyers instead of oven steam",
+        "lines": (
+            "Canva discount flyers got three likes from family.",
+            "Nobody stops scrolling for a static twenty-percent coupon.",
+            "Filming butter layers cracking fresh from the oven went local-viral.",
+            "Showing the 6 AM baker routine built instant neighborhood loyalty.",
+            "Weekend pre-order links sold out trays before noon.",
+            "Show the craft, not just flyers.",
+        ),
+    },
+    {
+        "topic": "EdTech Cohort Funnel Drop",
+        "title": "Why Free Webinars Stopped Converting",
+        "pov": "Running a 90-minute pitch disguised as class",
+        "lines": (
+            "Forty minutes of fluff made attendees drop before the lesson.",
+            "Clickbait income claims killed trust with serious learners.",
+            "Teaching one real workflow in ten minutes built instant authority.",
+            "Student project breakdowns outperformed founder talking heads.",
+            "Honest curriculum previews cut refund requests in half.",
+            "Teach first, pitch second.",
+        ),
+    },
+)
+
+
+def _is_random_business_marketing_query(query: str) -> bool:
+    has_random_or_fail = bool(re.search(r"\b(random|why\s+fail|fail(?:ing|ure)?|problems?)\b", query, re.I))
+    has_biz_or_mkt = bool(re.search(r"\b(business|marketing|brand|startup|shop|company)\b", query, re.I))
+    return has_random_or_fail and has_biz_or_mkt
+
 
 def parse_keyword_and_duration(query: str, explicit_seconds: int | None = None) -> tuple[str, int]:
     """Extract clean keyword and target duration in seconds from any user query."""
@@ -64,14 +207,21 @@ def parse_keyword_and_duration(query: str, explicit_seconds: int | None = None) 
     )
     cleaned = re.sub(r"^.*?\b(?:script|ad|reel)\s+(?:for|about|on)\s+(?:a\s+|an\s+)?", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\b(?:there\s+is\s+(?:a|an)\s+|so\s+we\s+want\s+to\s+make\s+(?:a|an)\s+|to\s+promote\s+it)\b", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"^(?:i\s+)?(?:need|want)\s+(?:a\s+|an\s+)?", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\bwith\s+(?:a\s+)?mix\s+of\s+anime\s+(?:and|plus|\+)\s+real[\s-]*world\b", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\banime\s*(?:\+|plus|and)\s*real(?:[\s-]*world)?(?:\s+animation)?\b", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\b(?:split|divide|divided)\b", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\b(?:with|into|in)?[\s-]*(?:\d+|two|three|four|five|six)?[\s-]*parts?\b", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\bwith\s+(?:anime|cinematic|realistic|deadpan|hinglish)\s*(?:style)?\b", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"^(?:i\s+|we\s+)?(?:for|with|in|from|on|at|to|of|about)\s*[:.,-]?\s*(?:a\s+|an\s+)?", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"^(?:i|we)\s+", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"(?:[\s.,;:+?-]|\b(?:from|with|for|in|at|of|under|style)\b)+$", "", cleaned, flags=re.IGNORECASE)
-    style_stripped = re.sub(r"\b(?:cinematic|realistic|anime|real[\s-]*world|deadpan|in\s+hinglish|hinglish)\b", "", cleaned, flags=re.IGNORECASE)
+    style_stripped = re.sub(
+        r"\b(?:cinematic|realistic|2d\s+anime|anime|real[\s-]*world|real|animation|script|deadpan|in\s+hinglish|hinglish|random)\b",
+        "",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
     if re.search(r"\b(job fair|hiring|event|expo|workshop|festival|goa)\b", style_stripped, re.I):
         style_stripped = re.sub(r"\b(?:marketing\s+app|app)\b", "", style_stripped, flags=re.IGNORECASE)
     style_stripped = re.sub(r"[\s.,;:+?-]+", " ", style_stripped).strip()
@@ -459,15 +609,25 @@ def generate_keyword_script(
     is_hinglish = req.tone.lower() == "hinglish" or bool(re.search(r"\b(hinglish|hindi|desi)\b", req.query, re.I))
     meme_line = _fetch_meme_payoff(keyword, is_hinglish)
     brief = synthesize_research_brief(keyword)
+    resolved_hook = resolve_hook_type(req.hook_type, req.query)
 
     if isinstance(provider, MockLLMProvider):
         rng = random.Random()
+        biz_scenario = (
+            rng.choice(_RANDOM_BUSINESS_MARKETING_SCENARIOS)
+            if _is_random_business_marketing_query(req.query)
+            else None
+        )
+        if biz_scenario is not None:
+            keyword = str(biz_scenario["topic"])
         char_a = rng.choice(_CHAR_A_POOL)
         char_b = rng.choice(_CHAR_B_POOL)
         motion = rng.choice(_MOTION_STYLES)
         mechanic = pick_mechanic()
         domain_lines = _select_domain_lines(
-            _pick_domain_lines(keyword, req.query, mechanic.name, meme_line, tone=req.tone),
+            list(biz_scenario["lines"])
+            if biz_scenario is not None
+            else _pick_domain_lines(keyword, req.query, mechanic.name, meme_line, tone=req.tone),
             beat_count,
         )
 
@@ -479,11 +639,15 @@ def generate_keyword_script(
         step = target_sec / beat_count
         for i in range(beat_count):
             w_target = base_per_beat + (1 if i < remainder else 0)
-            line = _pad_or_trim_words(domain_lines[i], w_target, used_extensions=used_extensions)
+            raw_line = domain_lines[i]
+            if i == 0 and resolved_hook == "rage_bait":
+                _, raw_line = apply_hook_archetype(keyword, raw_line, resolved_hook)
+            line = _pad_or_trim_words(raw_line, w_target, used_extensions=used_extensions)
             end_t = float(target_sec) if i == beat_count - 1 else min(float(target_sec), round(cursor + step, 1))
             beats.append(
                 KeywordScriptBeat(
                     beat_number=i + 1,
+                    beat_tag=assign_open_loop_tag(i, beat_count, resolved_hook),
                     time_window=f"{round(cursor, 1)}s-{end_t}s",
                     spoken_line=line,
                     word_count=len(line.split()),
@@ -510,11 +674,14 @@ def generate_keyword_script(
                 f"Final hero shot: character_a walks out smiling with an offer badge at {keyword}",
             ]
         elif has_anime_real and re.search(r"\banime\b", req.query, re.I):
+            char_a = rng.choice(_ANIME_REAL_CHAR_A_POOL)
+            char_b = rng.choice(_ANIME_REAL_CHAR_B_POOL)
+            anime_cue = rng.choice(_ANIME_REAL_CUES)
             style_str = "2D anime speedlines + photorealistic real-world cinematic lighting, 9:16"
             sfx_line = "anime whoosh riser, crisp mechanical click, cinematic bass hit, deadpan room tone"
             actions = [
                 f"2D anime character_a freezes in a real-world setting staring at '{keyword}'",
-                f"character_b reacts in real-world lighting while {mechanic.visual_cue.lower()}",
+                f"character_b reacts in real-world lighting while {anime_cue}",
                 "Anime speedlines frame character_a as a red warning badge snaps in",
                 "character_b stares deadpan into the real-world lens without blinking",
                 "Quick match-cut between 2D anime reaction and real-world close-up",
@@ -589,13 +756,16 @@ def generate_keyword_script(
                 f"Two seconds into {keyword}",
                 f"Nobody expected {keyword} to escalate this fast",
             ]
-        creative_title = rng.choice(title_pool)
-        creative_pov = rng.choice(pov_pool)
+        creative_title = str(biz_scenario["title"]) if biz_scenario is not None else rng.choice(title_pool)
+        creative_pov = str(biz_scenario["pov"]) if biz_scenario is not None else rng.choice(pov_pool)
 
         pov_lines = [
             f"POV: {creative_pov}" if i == 0 else (f"{creative_title.upper()}" if i == beat_count - 1 else f"PART {i + 1}: {creative_title}")
             for i in range(beat_count)
         ]
+
+        signals = build_algorithm_signals(keyword, resolved_hook, [b.spoken_line for b in beats])
+        signal_yaml = format_algorithm_signals_yaml(signals)
 
         if wants_split:
             blocks = []
@@ -603,6 +773,8 @@ def generate_keyword_script(
                 part_lines = [
                     f'title: "{_yaml_str(creative_title)}"',
                     f'part: "{part_titles[i]} ({b.time_window})"',
+                    f'hook_type: "{resolved_hook}"',
+                    f'beat_tag: "{b.beat_tag}"',
                     f'duration: "{target_sec}s"',
                     'aspect_ratio: "9:16"',
                     f'style: "{_yaml_str(style_str)}"',
@@ -620,6 +792,7 @@ def generate_keyword_script(
                     f'transition: "{transitions[i % len(transitions)]}"',
                     f'spoken: "{_yaml_str(b.spoken_line)}"',
                     f'sfx: "{_yaml_str(sfx_line)}"',
+                    *(signal_yaml if i == beat_count - 1 else ()),
                 ]
                 blocks.append(f"#### {part_titles[i]} ({b.time_window})\n```yaml\n" + "\n".join(part_lines) + "\n```")
             full_script = "\n\n".join(blocks)
@@ -627,6 +800,7 @@ def generate_keyword_script(
             lines = [
                 f'title: "{_yaml_str(creative_title)}"',
                 f'topic: "{_yaml_str(keyword)}"',
+                f'hook_type: "{resolved_hook}"',
                 f'duration: "{target_sec}s"',
                 'aspect_ratio: "9:16"',
                 f'style: "{_yaml_str(style_str)}"',
@@ -641,31 +815,35 @@ def generate_keyword_script(
                 f'  character_b: "{_yaml_str(char_b)}"',
                 "scenes:",
                 *[
-                    f'  - part: "{part_titles[i]} ({b.time_window})"\n    action: "{_yaml_str(actions[i % len(actions)])}"\n    camera: "{cameras[i % len(cameras)]}"\n    transition: "{transitions[i % len(transitions)]}"\n    spoken: "{_yaml_str(b.spoken_line)}"'
+                    f'  - part: "{part_titles[i]} ({b.time_window})"\n    beat_tag: "{b.beat_tag}"\n    action: "{_yaml_str(actions[i % len(actions)])}"\n    camera: "{cameras[i % len(cameras)]}"\n    transition: "{transitions[i % len(transitions)]}"\n    spoken: "{_yaml_str(b.spoken_line)}"'
                     for i, b in enumerate(beats)
                 ],
                 f'sfx: "{_yaml_str(sfx_line)}"',
+                *signal_yaml,
             ]
             full_script = "```yaml\n" + "\n".join(lines) + "\n```"
         return KeywordScriptResult(
             keyword=keyword,
+            hook_type=resolved_hook,
             target_duration_seconds=target_sec,
             estimated_duration_seconds=round(total_words / WORDS_PER_SECOND, 1),
             total_words=total_words,
             beats=beats,
+            algorithm_signals=signals,
             full_script=full_script,
         )
 
     meme_hint = f" Optional viral payoff cue: '{meme_line}'." if meme_line else ""
     return provider.generate_structured(
         system_prompt=(
+            f"{build_3step_system_prompt(resolved_hook)}\n"
             f"Write a {target_sec}-second ({beat_count}-beat, ~{target_total_words} spoken words at 2.3 w/s) "
             f"viral comedy script for '{keyword}' in tone '{req.tone}'. "
             f"Creative angle: {brief.logical_angle}. Hook idea: {brief.hook_strategy}.{meme_hint} "
             "Do NOT output internal labels like viral_score, research_grounding, logical_angle, or CSS metrics."
         ),
         user_prompt=(
-            f"Keyword: {keyword}\nTarget duration: {target_sec} seconds\n"
+            f"Keyword: {keyword}\nHook type: {resolved_hook}\nTarget duration: {target_sec} seconds\n"
             f"News context: {brief.google_news_signals}\nTarget total words: {target_total_words}"
         ),
         schema=KeywordScriptResult,

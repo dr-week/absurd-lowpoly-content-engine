@@ -1,4 +1,6 @@
 import type { ScriptNiche } from '../storage/storage_types';
+import type { AlgorithmSignals } from './algorithm_signals.ts';
+import type { ResolvedHookType } from './hook_archetypes.ts';
 
 export type BeatId = 'hook' | 'setup' | 'escalation' | 'climax' | 'loop';
 
@@ -19,6 +21,7 @@ export interface NicheBlueprint {
 
 export interface CompiledBeat {
   id: BeatId;
+  beatTag?: string;
   label: string;
   transition: string;
   spokenText: string;
@@ -33,7 +36,9 @@ export interface CompiledScript {
   niche: ScriptNiche;
   topic: string;
   title: string;
+  resolvedHookType?: ResolvedHookType;
   beats: CompiledBeat[];
+  algorithmSignals?: AlgorithmSignals;
   totalWords: number;
   totalSec: number;
   targetDurationSec: number;

@@ -63,4 +63,18 @@ describe('chat_engine (bot replies)', () => {
     const sb = JSON.parse(buildStoryboardJson(script));
     expect(sb.scenes.length).toBe(script.beats.length);
   });
+
+  it('resolves random business marketing failure + anime+real without prompt echo or PS1 fog', () => {
+    const out = buildOfflineCowriterReply(
+      'I NEED A RANDOM BUSINESS WHY FAIL IN MARKETING PROBLEMS RANDOM , 10 SEC SCRIPT , ANIME+REAL ANIMATION',
+    );
+    const lower = out.toLowerCase();
+    expect(out).toContain('duration: "10s"');
+    expect(lower).not.toContain('need a random');
+    expect(lower).not.toContain('real animation');
+    expect(lower).not.toContain('ps1');
+    expect(lower).not.toContain('1998 fog');
+    expect(lower).toContain('2d anime');
+    expect(lower).toContain('real-world');
+  });
 });

@@ -482,7 +482,17 @@ class PosterStoryboardResult(BaseModel):
     frames: list[PosterStoryboardFrame] = Field(..., min_length=4, max_length=4)
 
 
+class AlgorithmSignals(BaseModel):
+    views_hook: str
+    likes_relevance: str
+    comments_trigger: str
+    shares_relatability: str
+    saves_value: str
+    follows_cta: str
+
+
 class RetentionEscalationBeat(BaseModel):
+    beat_tag: str = "[STRENGTHEN]"
     surprise_reveal: str
     question_trigger: str
     bridge: str
@@ -491,27 +501,32 @@ class RetentionEscalationBeat(BaseModel):
 class RetentionScriptSpec(BaseModel):
     topic: str
     format: str = "60-second Vertical Short"
+    hook_type: Literal["curiosity", "rage_bait"] = "curiosity"
     curiosity_hook_visual: str
     curiosity_hook_line: str
     cognitive_disruption: str
     escalation_beats: list[RetentionEscalationBeat] = Field(..., min_length=3, max_length=4)
     climax_loop_closure: str
     comment_trigger_ending: str
+    algorithm_signals: AlgorithmSignals | None = None
 
 
 class RetentionScriptRequest(BaseModel):
     topic: str = Field(..., min_length=3)
     format: str = "60-second Vertical Short"
+    hook_type: Literal["curiosity", "rage_bait", "auto"] = "auto"
 
 
 class KeywordScriptRequest(BaseModel):
     query: str = Field(..., min_length=1)
     duration_seconds: int | None = Field(default=None, ge=3, le=180)
     tone: str = "deadpan conversational"
+    hook_type: Literal["curiosity", "rage_bait", "auto"] = "auto"
 
 
 class KeywordScriptBeat(BaseModel):
     beat_number: int
+    beat_tag: str = ""
     time_window: str
     spoken_line: str
     word_count: int
@@ -519,8 +534,10 @@ class KeywordScriptBeat(BaseModel):
 
 class KeywordScriptResult(BaseModel):
     keyword: str
+    hook_type: Literal["curiosity", "rage_bait"] = "curiosity"
     target_duration_seconds: int
     estimated_duration_seconds: float
     total_words: int
     beats: list[KeywordScriptBeat]
+    algorithm_signals: AlgorithmSignals | None = None
     full_script: str

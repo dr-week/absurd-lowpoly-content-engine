@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import { validateAlgorithmSignals } from '../src/engine/script/algorithm_signals';
+import { buildByokScriptPrompt, compileScript } from '../src/engine/script/script_compiler';
+
+describe('3-Step Open-Loop + 6-Signal IG Optimizer', () => {
+  it('tags beats with [ASK - CURIOSITY], [STRENGTHEN], [ANSWER] and validates all 6 signals', () => {
+    const script = compileScript({
+      niche: 'growth',
+      topic: 'D2C ad hooks',
+      targetDurationSec: 20,
+      hookType: 'curiosity',
+    });
+
+    expect(script.resolvedHookType).toBe('curiosity');
+    expect(script.beats[0].beatTag).toBe('[ASK - CURIOSITY]');
+    expect(script.beats[1].beatTag).toBe('[STRENGTHEN]');
+    expect(script.beats[script.beats.length - 1].beatTag).toBe('[ANSWER]');
+
+    const issues = validateAlgorithmSignals(
+      script.algorithmSignals,
+      script.beats.map((b) => b.beatTag ?? ''),
+    );
+    expect(issues).toEqual([]);
+  });
+
+  it('supports rage_bait hookType and includes beatTag in BYOK prompt', () => {
+    const script = compileScript({
+      niche: 'tech',
+      topic: 'AI wrappers',
+      hookType: 'rage_bait',
+    });
+
+    expect(script.resolvedHookType).toBe('rage_bait');
+    expect(script.beats[0].beatTag).toBe('[ASK - RAGE BAIT]');
+    expect(script.beats[0].spokenText.toLowerCase()).toContain('unpopular truth');
+
+    const prompt = JSON.parse(buildByokScriptPrompt(script));
+    expect(prompt.hookType).toBe('rage_bait');
+    expect(prompt.beats[0].beatTag).toBe('[ASK - RAGE BAIT]');
+  });
+});

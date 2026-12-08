@@ -639,7 +639,14 @@ def create_app(settings: EngineSettings | None = None) -> FastAPI:
             "research_grounding:", "logical_angle:", "hook_strategy:",
             "cubic-bezier", "1080x1920",
         )
-        req_obj = KeywordScriptRequest(query=query_for_gen, duration_seconds=duration_seconds, tone=tone)
+        raw_hook_type = str(payload.get("hook_type") or "auto").strip().lower().replace("-", "_")
+        hook_type = raw_hook_type if raw_hook_type in ("curiosity", "rage_bait", "auto") else "auto"
+        req_obj = KeywordScriptRequest(
+            query=query_for_gen,
+            duration_seconds=duration_seconds,
+            tone=tone,
+            hook_type=hook_type,  # type: ignore[arg-type]
+        )
         try:
             res = generate_keyword_script(provider, req_obj)
             if not isinstance(provider, MockLLMProvider):

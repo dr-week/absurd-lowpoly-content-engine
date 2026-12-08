@@ -55,10 +55,10 @@ export function renderScriptCardView(
 
     const meta = Object.assign(document.createElement('div'), { className: 'script-beat-meta' });
     const timingSpan = Object.assign(document.createElement('span'), { textContent: `${beat.actualSec}s · ${beat.wordCount}w` });
-    meta.append(
-      Object.assign(document.createElement('span'), { textContent: beat.label }),
-      timingSpan,
-    );
+    const labelWrap = Object.assign(document.createElement('span'), {
+      textContent: beat.beatTag ? `${beat.label} · ${beat.beatTag}` : beat.label,
+    });
+    meta.append(labelWrap, timingSpan);
 
     const chips = Object.assign(document.createElement('div'), { className: 'script-cue-chips' });
     if (beat.visualCue) {
@@ -92,5 +92,26 @@ export function renderScriptCardView(
   });
 
   card.append(header, beatsList);
+
+  if (script.algorithmSignals) {
+    const sigBox = Object.assign(document.createElement('div'), { className: 'script-cue-chips' });
+    sigBox.style.marginTop = '8px';
+    const entries: Array<[string, string]> = [
+      ['Views', script.algorithmSignals.viewsHook],
+      ['Likes', script.algorithmSignals.likesRelevance],
+      ['Comments', script.algorithmSignals.commentsTrigger],
+      ['Shares', script.algorithmSignals.sharesRelatability],
+      ['Saves', script.algorithmSignals.savesValue],
+      ['Follows', script.algorithmSignals.followsCta],
+    ];
+    for (const [label, desc] of entries) {
+      sigBox.appendChild(Object.assign(document.createElement('span'), {
+        className: 'pill',
+        title: desc,
+        textContent: `${label}: ✓`,
+      }));
+    }
+    card.appendChild(sigBox);
+  }
   return card;
 }

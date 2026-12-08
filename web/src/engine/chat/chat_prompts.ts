@@ -106,18 +106,82 @@ export function buildOfflineCowriterReply(
     : 4;
   const beatCount = wantsSplit ? splitCount : 4;
 
-  const cleanKw = (timeMatch ? subject.replace(timeMatch[0], '') : subject)
+  const rawCleanKw = (timeMatch ? subject.replace(timeMatch[0], '') : subject)
     .replace(/^.*?\b(?:script|ad|reel)\s+(?:for|about|on)\s+(?:a\s+|an\s+)?/i, '')
     .replace(/\b(?:there\s+is\s+(?:a|an)\s+|so\s+we\s+want\s+to\s+make\s+(?:a|an)\s+|to\s+promote\s+it)\b/gi, '')
+    .replace(/^(?:i\s+)?(?:need|want)\s+(?:a\s+|an\s+)?/i, '')
     .replace(/\bwith\s+(?:a\s+)?mix\s+of\s+anime\s+(?:and|plus|\+)\s+real[\s-]*world\b/gi, '')
+    .replace(/\banime\s*(?:\+|plus|and)\s*real(?:[\s-]*world)?(?:\s+animation)?\b/gi, '')
     .replace(/\b(?:split|divide|divided)\b/gi, '')
     .replace(/\b(?:with|into|in)?[\s-]*(?:\d+|two|three|four|five|six)?[\s-]*parts?\b/gi, '')
-    .replace(/\b(?:cinematic|realistic|anime|real[\s-]*world|deadpan|in\s+hinglish|hinglish)\b/gi, '')
+    .replace(/\b(?:cinematic|realistic|2d\s+anime|anime|real[\s-]*world|real|animation|script|deadpan|in\s+hinglish|hinglish|random)\b/gi, '')
     .replace(/^(?:i\s+|we\s+)?(?:for|with|in|from|on|at|to|of|about)\s*[:.,-]?\s*(?:a\s+|an\s+)?/i, '')
     .replace(/^(?:i|we)\s+/i, '')
     .replace(/(?:[\s.,;:+?-]|\b(?:from|with|for|in|at|of|under|style)\b)+$/i, '')
     .replace(/[\s.,;:+?-]+/g, ' ')
     .trim() || 'everyday chaos';
+
+  const bizScenarios = [
+    {
+      topic: 'Cloud Kitchen Discount Trap',
+      title: 'Why 50% Off Killed This Cloud Kitchen',
+      pov: 'Running 50% off ads with zero repeat plan',
+      lines: [
+        'Fifty percent off ads packed orders on day one.',
+        'Zero follow-up message meant nobody ever reordered full price.',
+        'Delivery commissions ate every rupee of margin overnight.',
+        'Three-word menu names beat twenty-word gourmet paragraphs.',
+        'One WhatsApp reorder card saved twenty percent of buyers.',
+        'Fix retention before buying another click.',
+      ],
+    },
+    {
+      topic: 'D2C Skincare Hook Failure',
+      title: 'Three Seconds That Burned ₹80k in Ads',
+      pov: 'Opening a skincare ad with a slow logo',
+      lines: [
+        'Two-second logo intro lost eighty percent of scrollers immediately.',
+        'Nobody cares about brand story before seeing the skin problem.',
+        'Muted captions were missing while viewers watched on transit.',
+        'Switching to a raw texture close-up tripled thumb-stops.',
+        'One real customer reaction beat four studio glam shots.',
+        'Hook the pain in second one.',
+      ],
+    },
+    {
+      topic: 'Boutique Gym Lead Leak',
+      title: '100 Gym Leads, Zero Calls Back',
+      pov: 'Paying for leads nobody replies to',
+      lines: [
+        'Hundred Instagram leads landed in a dead spreadsheet.',
+        'Calling forty-eight hours later meant everyone joined next door.',
+        "Generic 'DM for price' scared away shy beginners.",
+        'Posting a clear trial pass doubled same-day bookings.',
+        'Five-minute WhatsApp voice notes closed half the waitlist.',
+        'Speed beats ad budget every time.',
+      ],
+    },
+    {
+      topic: 'Streetwear Drop Trust Gap',
+      title: 'Sold Out Vibe, Zero Checkout Trust',
+      pov: 'Hype reels linking to a sketchy checkout',
+      lines: [
+        'Viral reel drove ten thousand clicks to a broken bio link.',
+        'Zero sizing chart made buyers abandon carts at checkout.',
+        'Hidden shipping fees appeared only on the final screen.',
+        'Adding real fit videos and upfront shipping saved the drop.',
+        'Clear return badges turned lurkers into first-time buyers.',
+        'Never break trust at checkout.',
+      ],
+    },
+  ];
+  const isRandomBizMkt =
+    /\b(random|why\s+fail|fail(?:ing|ure)?|problems?)\b/i.test(safePrompt) &&
+    /\b(business|marketing|brand|startup|shop|company)\b/i.test(safePrompt);
+  const bizScenario = isRandomBizMkt
+    ? bizScenarios[Math.floor(Math.random() * bizScenarios.length)]
+    : null;
+  const cleanKw = bizScenario ? bizScenario.topic : rawCleanKw;
 
   const charAPool = [
     '2D anime founder in navy hoodie, round glasses, iced coffee',
@@ -131,6 +195,24 @@ export function buildOfflineCowriterReply(
     '3D shoebill stork in a tiny tie staring deadpan at a blinking monitor',
     '3D capybara auditor calmly balancing a wobbling tower of sticky notes',
     '3D mantis shrimp wearing tiny boxing gloves beside a checkout button',
+  ];
+  const animeRealCharAPool = [
+    '2D cel-shaded anime founder in navy hoodie, round glasses, iced coffee',
+    '2D cel-shaded anime marketing lead in crisp white shirt, lanyard, cracked phone',
+    '2D cel-shaded anime shop owner in mustard apron, holding a glowing tablet',
+    '2D cel-shaded anime strategist in oversized denim jacket, dual-screen laptop',
+  ];
+  const animeRealCharBPool = [
+    'Real-world storefront desk with blinking POS terminal and ringing phone',
+    '2D anime Shiba Inu ops clerk in a paper visor beside a real-world laptop',
+    'Real-world sunlit studio table stacked with unshipped parcel boxes',
+    '2D anime capybara auditor calmly stamping real-world printed ad invoices',
+  ];
+  const animeRealCues = [
+    'an anime red warning aura flickers across the real-world monitor',
+    'hand-drawn speedlines slice behind a real-world checkout receipt',
+    "a 2D sweat-drop pops over the character's brow in crisp 35mm sunlight",
+    'real-world fluorescent lights buzz as an anime shock-frame freezes the desk',
   ];
   const motionPool = ['Mixed Media / Collage', 'Kinetic Typography', '3D Motion Graphics', 'UI/UX Motion'];
   const mechanicPool = [
@@ -157,7 +239,9 @@ export function buildOfflineCowriterReply(
   const isMoney = /\b(invoice|client|salary|rent|tax|gst|upi|budget|startup|pitch|deck|founder)\b/i.test(qAll);
   const isMarketing = /\b(social media|content|marketing|roas|growth|funnel|hook|algorithm)\b/i.test(qAll);
 
-  const sixBeats: string[] = isEvent
+  const sixBeats: string[] = bizScenario
+    ? bizScenario.lines
+    : isEvent
     ? [
         `Skipping ${cleanKw}? Bold move for your career.`,
         '2D anime lightning cracks as recruiters open portfolios live.',
@@ -277,6 +361,9 @@ export function buildOfflineCowriterReply(
   if (hasAnimeReal && isEvent) {
     charA = '2D anime job-seeker in crisp casual blazer holding a glowing smartphone';
     charB = 'Real-world sunlit Goa venue hall with live recruiter booths and QR check-in kiosks';
+  } else if (hasAnimeReal && /\banime\b/i.test(safePrompt)) {
+    charA = animeRealCharAPool[seed % animeRealCharAPool.length];
+    charB = animeRealCharBPool[(seed + 1) % animeRealCharBPool.length];
   }
 
   const lines = selectedBeats.map((spoken, idx) => {
@@ -288,9 +375,10 @@ export function buildOfflineCowriterReply(
   const badge = cleanKw.split(' ').slice(0, 2).join(' ').toUpperCase();
   const transitions = ['hard-cut', 'snap-zoom-in', 'whip-pan', 'deadpan-freeze', 'match-cut', 'crash-zoom'];
   const cameras = ['low-angle tracking shot', 'tight 35mm whip-pan', 'dutch-tilt close-up', 'static deadpan wide', 'over-the-shoulder handheld', 'macro screen punch-in'];
+  const visualCue = hasAnimeReal ? animeRealCues[seed % animeRealCues.length] : mechanic.cue;
   const actions = [
     `2D anime character_a freezes in a real-world frame staring at '${badge}'`,
-    `character_b reacts in real-world lighting while ${mechanic.cue}`,
+    `character_b reacts in real-world lighting while ${visualCue}`,
     'Anime speedlines frame character_a as a red warning badge snaps in',
     'character_b stares deadpan into the real-world lens without blinking',
     'Quick match-cut between 2D anime reaction and real-world close-up',
@@ -314,8 +402,8 @@ export function buildOfflineCowriterReply(
     : isEvent
       ? [`Skipping ${cleanKw} while everyone locks offers`, 'Walk in, scan QR, leave with an interview']
       : [`Two seconds into ${cleanKw}`, `Thinking ${cleanKw} would be quick`];
-  const creativeTitle = titlePool[seed % titlePool.length];
-  const creativePov = povPool[seed % povPool.length];
+  const creativeTitle = bizScenario ? bizScenario.title : titlePool[seed % titlePool.length];
+  const creativePov = bizScenario ? bizScenario.pov : povPool[seed % povPool.length];
 
   if (wantsSplit) {
     return lines

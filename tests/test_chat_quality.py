@@ -368,6 +368,28 @@ def test_chat_feedback_records_votes(tmp_path: Path) -> None:
     assert (root / "errors" / "error_findings.jsonl").exists()
 
 
+def test_random_business_marketing_anime_real_prompt(tmp_path: Path) -> None:
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "biz.db"))
+    client = TestClient(app)
+
+    prompt = "I NEED A RANDOM BUSINESS WHY FAIL IN MARKETING PROBLEMS RANDOM , 10 SEC SCRIPT , ANIME+REAL ANIMATION"
+    res = client.post("/chat", json={"messages": [{"role": "user", "content": prompt}]})
+    assert res.status_code == 200
+    data = res.json()
+    reply = data["reply"]
+    lower = reply.lower()
+
+    assert data["script"]["target_duration_seconds"] == 10
+    assert "need a random" not in lower
+    assert "real animation" not in lower
+    assert "ps1" not in lower
+    assert "n64" not in lower
+    assert "draw-distance fog" not in lower
+    assert "2d anime" in lower
+    assert "real-world" in lower
+
+
+
 
 
 
