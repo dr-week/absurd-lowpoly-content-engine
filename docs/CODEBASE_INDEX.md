@@ -24,7 +24,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/generators/algorithm_signals.py` | 81 | `build_algorithm_signals`, `validate_algorithm_signals`, `format_algorithm_signals_yaml` | Micro-module: 6-Signal Instagram Algorithm Optimization & Validator. |
 | `src/absurd_engine/generators/anime_reel_builder.py` | 477 | `render_anime_reel_yaml`, `render_voiceover_srt`, `generate_anime_reel` | Module: <10s 9:16 Anime-Meets-Reality Reel Script & Video Prompt Generator. |
 | `src/absurd_engine/generators/event_reel_builder.py` | 134 | `render_event_reel_yaml`, `generate_event_reel` | Module: <10s 9:16 Wide+Drone Commercial / Event Reel Prompt Generator (<80 LOC). |
-| `src/absurd_engine/generators/hook_archetypes.py` | 47 | `resolve_hook_type`, `get_ask_tag`, `apply_hook_archetype` | Micro-module: Selectable hook archetypes (curiosity, rage_bait, auto). |
+| `src/absurd_engine/generators/hook_archetypes.py` | 67 | `resolve_hook_type`, `get_ask_tag`, `apply_hook_archetype` | Micro-module: Selectable hook archetypes (curiosity, rage_bait, auto). |
 | `src/absurd_engine/generators/idea_generator.py` | 67 | `build_idea_user_prompt`, `generate_ideas` | Module 1: Surreal & unpredictable Indian low-poly premise generator. |
 | `src/absurd_engine/generators/keyword_script_builder.py` | 851 | `parse_keyword_and_duration`, `parse_requested_part_count`, `generate_keyword_script` | Module: Any-Keyword & Custom-Duration Script Generator (2.3 words/sec pacing). |
 | `src/absurd_engine/generators/pipeline.py` | 178 | `generate_episode` | End-to-end episode generation pipeline: Fused (1-call) or Modular (3-call) + Auto-Repair Lint Loop. |
@@ -141,7 +141,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/script/byok_router.ts` | 46 | `ByokProvider`, `compileWithByokOrFallback` |
 | `web/src/engine/script/delivery_cues.ts` | 26 | `CueKind`, `DeliveryCue`, `DELIVERY_CUES`, `insertCueAtEnd`, `stripAllCues` |
 | `web/src/engine/script/gemini_compiler.ts` | 56 | `compileWithGemini` |
-| `web/src/engine/script/hook_archetypes.ts` | 31 | `HookType`, `ResolvedHookType`, `resolveHookType`, `getAskTag`, `applyHookArchetype` |
+| `web/src/engine/script/hook_archetypes.ts` | 49 | `HookType`, `ResolvedHookType`, `resolveHookType`, `getAskTag`, `applyHookArchetype` |
 | `web/src/engine/script/pacing_calc.ts` | 38 | `WORDS_PER_SEC`, `PAUSE_1S_PENALTY_WORDS`, `PAUSE_2S_PENALTY_WORDS`, `countSpokenWords`, `countPausePenaltyWords`, `computeWordBudget` |
 | `web/src/engine/script/retention_pacing.ts` | 36 | `RetentionBeatTag`, `assignRetentionTag`, `formatBeatWithRetentionTag`, `build3StepSystemInstruction` |
 | `web/src/engine/script/script_compiler.ts` | 98 | `CompileOptions`, `normalizeTopic`, `compileScript`, `buildByokScriptPrompt` |
