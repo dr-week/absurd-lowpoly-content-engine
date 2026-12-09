@@ -69,3 +69,5 @@ def test_hybrid_subject_grounded_logic(tmp_path: Path) -> None:
     shirts = generate_hybrid_script("Stop Falling for This White Shirts Hack 10s", db_path=tmp_path / "s.db")
     shirts_text = " ".join(b["spoken_line"].lower() for b in shirts["beats"])
     assert "bleach" in shirts_text or "cotton" in shirts_text or "cold water" in shirts_text
+    assert shirts["design_language"]["name"]
+    assert f'design_language: "{shirts["design_language"]["name"]}"' in shirts["yaml_script"]

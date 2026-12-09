@@ -23,6 +23,7 @@ MICRO_MODULES=(
   "src/absurd_engine/hybrid/intent_classifier.py"
   "src/absurd_engine/hybrid/retrieval_ranker.py"
   "src/absurd_engine/hybrid/subject_beats.py"
+  "src/absurd_engine/hybrid/design_languages.py"
   "src/absurd_engine/hybrid/hybrid_assembler.py"
   "web/src/engine/script/hook_archetypes.ts"
   "web/src/engine/script/retention_pacing.ts"

@@ -1,7 +1,9 @@
-"""Micro-module: Zero-Cost Hybrid Script Assembler (TF-IDF + Subject Arcs + FTS5 + Constraints)."""
+"""Micro-module: Zero-Cost Hybrid Script Assembler (TF-IDF + Subject Arcs + Design Languages)."""
 
 from __future__ import annotations
 
+import random
+import re
 from pathlib import Path
 from typing import Any
 
@@ -10,11 +12,23 @@ from absurd_engine.generators.algorithm_signals import (
     validate_algorithm_signals,
 )
 from absurd_engine.generators.keyword_script_builder import generate_keyword_script
+from absurd_engine.hybrid.design_languages import pick_design_language
 from absurd_engine.hybrid.intent_classifier import classify_intent
 from absurd_engine.hybrid.retrieval_ranker import retrieve_ranked_dialogs
 from absurd_engine.hybrid.subject_beats import match_subject_beats
 from absurd_engine.llm.mock import MockLLMProvider
 from absurd_engine.schemas import KeywordScriptRequest
+
+
+def _apply_design_to_yaml(yaml_text: str, design: dict[str, Any]) -> str:
+    colors = design["colors"]
+    out = re.sub(r'style:\s*"[^"]*"', f'style: "{design["style"]}"', yaml_text, count=1)
+    out = re.sub(r'canvas:\s*"[^"]*"', f'canvas: "{colors["canvas"]}"', out, count=1)
+    out = re.sub(r'ink:\s*"[^"]*"', f'ink: "{colors["ink"]}"', out, count=1)
+    out = re.sub(r'accent:\s*"[^"]*"', f'accent: "{colors["accent"]}"', out, count=1)
+    out = re.sub(r'gold:\s*"[^"]*"', f'gold: "{colors["gold"]}"', out, count=1)
+    out = re.sub(r'sfx:\s*"[^"]*"', f'sfx: "{design["sfx"]}"', out, count=1)
+    return out.replace('aspect_ratio: "9:16"', f'aspect_ratio: "9:16"\ndesign_language: "{design["name"]}"', 1)
 
 
 def generate_hybrid_script(
@@ -24,8 +38,10 @@ def generate_hybrid_script(
     tone: str = "deadpan",
     db_path: str | Path = "data/absurd_engine.db",
 ) -> dict[str, Any]:
-    """Generate a script using the Hybrid (TF-IDF + Subject Arcs + FTS5 + Constraints) pipeline."""
+    """Generate a script with fresh design language, TF-IDF intent, subject arcs, and constraints."""
+    rng = random.Random()
     intent, confidence = classify_intent(prompt)
+    design = pick_design_language(rng)
     req = KeywordScriptRequest(
         query=prompt,
         duration_seconds=duration_seconds,
@@ -35,14 +51,19 @@ def generate_hybrid_script(
     res = generate_keyword_script(MockLLMProvider(), req)
 
     subject_arc = match_subject_beats(prompt)
+    yaml_source = res.full_script
     if subject_arc and len(res.beats) == len(subject_arc):
         for i, line in enumerate(subject_arc):
+            old_line = res.beats[i].spoken_line
+            if old_line in yaml_source:
+                yaml_source = yaml_source.replace(f'spoken: "{old_line}"', f'spoken: "{line}"', 1)
             res.beats[i].spoken_line = line
             res.beats[i].word_count = len(line.split())
         res.total_words = sum(b.word_count for b in res.beats)
         res.estimated_duration_seconds = round(res.total_words / 2.3, 1)
         res.algorithm_signals = build_algorithm_signals(res.keyword, res.hook_type, subject_arc)
 
+    yaml_script = _apply_design_to_yaml(yaml_source, design)
     retrieved_hook = retrieve_ranked_dialogs(res.keyword, "hook", db_path=db_path, limit=1)
     retrieved_payoff = retrieve_ranked_dialogs(res.keyword, "payoff", db_path=db_path, limit=1)
     issues = validate_algorithm_signals(res.algorithm_signals, [b.beat_tag for b in res.beats])
@@ -52,6 +73,7 @@ def generate_hybrid_script(
         "engine": "hybrid_zero_llm",
         "intent": intent,
         "intent_confidence": confidence,
+        "design_language": design,
         "topic": res.keyword,
         "hook_type": res.hook_type,
         "duration_seconds": res.target_duration_seconds,
@@ -64,5 +86,5 @@ def generate_hybrid_script(
         },
         "algorithm_signals": res.algorithm_signals.model_dump(mode="json") if res.algorithm_signals else None,
         "constraint_issues": issues,
-        "yaml_script": res.full_script,
+        "yaml_script": yaml_script,
     }
