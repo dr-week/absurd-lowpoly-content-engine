@@ -17,8 +17,9 @@ def audit_topic_output(
     topic: str,
     title: str,
     beats: list[str],
+    seen_hooks: set[str] | None = None,
 ) -> dict[str, object]:
-    """Score a generated topic/script and flag any robotic jargon or truncation."""
+    """Score a generated topic/script and flag robotic jargon, truncation, or duplicates."""
     flags: list[str] = []
     combined = f"{topic}\n{title}\n" + "\n".join(beats)
     for label, pattern in _JARGON_PATTERNS:
@@ -26,5 +27,10 @@ def audit_topic_output(
             flags.append(label)
     if len(set(beats)) < len(beats):
         flags.append("duplicate_beats")
+    if seen_hooks is not None and beats:
+        h_key = beats[0].strip().lower()
+        if h_key in seen_hooks:
+            flags.append("duplicate_batch_hook")
+        seen_hooks.add(h_key)
     score = max(0, 100 - len(flags) * 20)
     return {"score": score, "flags": flags, "clean": len(flags) == 0}

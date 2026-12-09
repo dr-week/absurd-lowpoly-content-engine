@@ -1,4 +1,4 @@
-"""Micro-module: Randomized, Spoken-Style Topic & Title Improver for Short Reels."""
+"""Micro-module: Hybrid Combinatorial Topic & Title Generator (Zero Repeats)."""
 
 from __future__ import annotations
 
@@ -6,27 +6,42 @@ import hashlib
 import random
 from typing import Any
 
-_CLEAR_TOPICS: tuple[dict[str, str], ...] = (
-    {"niche": "business", "topic": "The 1 Mistake That Makes Customers Never Come Back", "hook_type": "curiosity"},
-    {"niche": "marketing", "topic": "Your Ad Loses Everyone Before Second 3", "hook_type": "rage_bait"},
-    {"niche": "everyday", "topic": "The Snooze Button Trick That Ruins Your Morning", "hook_type": "curiosity"},
-    {"niche": "money", "topic": "You Spent 5,000 Rupees Without Even Noticing", "hook_type": "curiosity"},
-    {"niche": "fitness", "topic": "Stop Doing 2-Hour Workouts on Day One", "hook_type": "rage_bait"},
-    {"niche": "food", "topic": "The 1 Ingredient Restaurants Hide From You", "hook_type": "curiosity"},
-    {"niche": "tech", "topic": "Turn Off This 1 Setting Saving Half Your Battery", "hook_type": "curiosity"},
-    {"niche": "social", "topic": "Never Run Out of Things to Say Again", "hook_type": "curiosity"},
-    {"niche": "shopping", "topic": "The Hidden Catch Behind 50% Off Sales", "hook_type": "rage_bait"},
-    {"niche": "career", "topic": "Hard Work Alone Never Gets You Promoted", "hook_type": "rage_bait"},
-    {"niche": "sleep", "topic": "Scrolling in Bed Tricks Your Brain Into Panic", "hook_type": "curiosity"},
-    {"niche": "coffee", "topic": "Drinking Coffee Right After Waking Kills Energy", "hook_type": "rage_bait"},
-    {"niche": "habits", "topic": "Your To-Do List Actually Makes You Procrastinate", "hook_type": "curiosity"},
-    {"niche": "rent", "topic": "3 Photos That Save Your Entire Rent Deposit", "hook_type": "curiosity"},
-    {"niche": "travel", "topic": "Never Book Flights on Friday Evening", "hook_type": "rage_bait"},
-    {"niche": "study", "topic": "Reading Notes Twice Is the Worst Way to Study", "hook_type": "rage_bait"},
-    {"niche": "cooking", "topic": "Stop Washing Mushrooms Under Running Water", "hook_type": "rage_bait"},
-    {"niche": "phone", "topic": "Charging to 100% Overnight Ages Your Battery", "hook_type": "curiosity"},
-    {"niche": "cars", "topic": "Warming Up Your Car for 5 Minutes Hurts It", "hook_type": "rage_bait"},
-    {"niche": "focus", "topic": "A Messy Desk Actually Steals Half Your Focus", "hook_type": "curiosity"},
+_SUBJECTS: tuple[tuple[str, str, str], ...] = (
+    ("coffee", "Morning Coffee", "rage_bait"),
+    ("shopping", "Online Carts", "curiosity"),
+    ("phone", "Phone Charging", "curiosity"),
+    ("career", "Job Interviews", "rage_bait"),
+    ("fitness", "Day-One Workouts", "rage_bait"),
+    ("money", "Grocery Bills", "curiosity"),
+    ("sleep", "Midnight Scrolling", "curiosity"),
+    ("food", "Restaurant Menus", "curiosity"),
+    ("rent", "Rent Deposits", "curiosity"),
+    ("travel", "Weekend Flights", "rage_bait"),
+    ("cooking", "Home Pasta", "curiosity"),
+    ("study", "Exam Notes", "rage_bait"),
+    ("cars", "Car AC", "curiosity"),
+    ("tech", "Slow Wi-Fi", "curiosity"),
+    ("habits", "Alarm Snoozing", "rage_bait"),
+    ("social", "First Impressions", "curiosity"),
+    ("delivery", "Food Delivery", "rage_bait"),
+    ("focus", "Desk Clutter", "curiosity"),
+    ("shoes", "Running Shoes", "rage_bait"),
+    ("water", "Plastic Bottles", "curiosity"),
+    ("email", "Work Emails", "rage_bait"),
+    ("laundry", "White Shirts", "curiosity"),
+    ("audio", "Cheap Earbuds", "rage_bait"),
+    ("tea", "Milk Tea", "curiosity"),
+)
+
+_FRAMES: tuple[str, ...] = (
+    "Stop Making This {s} Mistake",
+    "The Weird Truth About {s}",
+    "The Hidden Way {s} Costs You",
+    "The 5-Second {s} Fix",
+    "What Nobody Notices About {s}",
+    "3 Signs Your {s} Is Wrong",
+    "What Happens When You Change {s}",
+    "The Hidden Rule Behind {s}",
 )
 
 
@@ -38,7 +53,7 @@ def build_clear_title_and_pov(keyword: str, seed_text: str = "") -> tuple[str, s
     full_title = " ".join(w.capitalize() if w.islower() else w for w in words)
     idx = int(hashlib.md5((seed_text or full_title).lower().encode()).hexdigest(), 16)
 
-    if len(words) >= 5:
+    if len(words) >= 4:
         povs = (
             "Most people learn this the hard way",
             "Wait until you hear the real reason",
@@ -64,13 +79,21 @@ def build_clear_title_and_pov(keyword: str, seed_text: str = "") -> tuple[str, s
 
 
 def suggest_clear_topics(niche: str = "", count: int = 10, seed: int | None = None) -> list[dict[str, Any]]:
-    """Return randomized, spoken-style topic ideas with zero repeats."""
-    items = [dict(t) for t in _CLEAR_TOPICS]
+    """Synthesize fresh, non-repeating topics from 24 subjects x 8 frames (192 combinations)."""
+    rng = random.Random(seed) if seed is not None else random.Random()
+    pool = list(_SUBJECTS)
     if niche.strip():
         needle = niche.strip().lower()
-        filtered = [t for t in items if needle in t["niche"] or needle in t["topic"].lower()]
+        filtered = [s for s in pool if needle in s[0] or needle in s[1].lower()]
         if filtered:
-            items = filtered
-    rng = random.Random(seed) if seed is not None else random.Random()
-    rng.shuffle(items)
-    return items[: max(1, min(count, len(items)))]
+            pool = filtered
+    rng.shuffle(pool)
+
+    frames = list(_FRAMES)
+    out: list[dict[str, Any]] = []
+    for idx in range(max(1, min(count, len(pool)))):
+        n_key, subj, h_type = pool[idx]
+        frame = rng.choice(frames)
+        topic = frame.format(s=subj)
+        out.append({"niche": n_key, "subject": subj, "topic": topic, "hook_type": h_type})
+    return out

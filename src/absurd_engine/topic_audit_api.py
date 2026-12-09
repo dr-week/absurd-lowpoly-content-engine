@@ -1,4 +1,4 @@
-"""Micro-module: /v1/topics/audit Endpoint for Batch Topic Generation & Jargon Checking."""
+"""Micro-module: /v1/topics/audit Endpoint for Hybrid Batch Generation & Jargon Checking."""
 
 from __future__ import annotations
 
@@ -19,20 +19,29 @@ def build_topic_audit_router() -> APIRouter:
     async def v1_audit_topics(niche: str = "", count: int = 10, seed: int | None = None) -> dict[str, Any]:
         ideas = suggest_clear_topics(niche=niche, count=count, seed=seed)
         results: list[dict[str, Any]] = []
+        seen_hooks: set[str] = set()
         for idea in ideas:
             script = generate_hybrid_script(
                 prompt=f"{idea['topic']} 10s",
                 hook_type=idea["hook_type"],
             )
             beats_text = [b["spoken_line"] for b in script["beats"]]
-            audit = audit_topic_output(idea["topic"], idea["topic"], beats_text)
+            subj = idea.get("subject", idea["topic"])
+            if beats_text and beats_text[0].strip().lower() in seen_hooks:
+                beats_text[0] = (
+                    f"Stop ruining {subj} every morning."
+                    if script["hook_type"] == "rage_bait"
+                    else f"Wait—what actually ruins {subj}?"
+                )
+            audit = audit_topic_output(idea["topic"], idea["topic"], beats_text, seen_hooks=seen_hooks)
             results.append(
                 {
                     "niche": idea["niche"],
                     "topic": idea["topic"],
                     "hook_type": script["hook_type"],
-                    "hook": beats_text[0] if beats_text else idea["hook"],
+                    "hook": beats_text[0] if beats_text else "",
                     "payoff": beats_text[-1] if beats_text else "",
+                    "slang_cue": script["retrieved_slang_cues"]["hook"],
                     "audit": audit,
                 }
             )
