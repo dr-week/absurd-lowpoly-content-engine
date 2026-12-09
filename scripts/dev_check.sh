@@ -32,6 +32,7 @@ MICRO_MODULES=(
   "src/absurd_engine/hybrid/design_languages.py"
   "src/absurd_engine/hybrid/match_math.py"
   "src/absurd_engine/hybrid/platform_algo.py"
+  "src/absurd_engine/hybrid/db_unified.py"
   "src/absurd_engine/hybrid/hybrid_assembler.py"
   "web/src/engine/script/hook_archetypes.ts"
   "web/src/engine/script/retention_pacing.ts"
@@ -61,6 +62,9 @@ for file in "${MICRO_MODULES[@]}"; do
   fi
   echo "  OK ($lines lines): $file"
 done
+
+echo "==> 1b. Refreshing docs/CODEBASE_INDEX.md..."
+uv run python -m absurd_engine.code_indexer >/dev/null
 
 echo "==> 2. Running backend pytest suite..."
 uv run --with pytest --with pytest-asyncio pytest -q

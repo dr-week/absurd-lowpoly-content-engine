@@ -66,11 +66,14 @@ def build_codebase_index(root: Path | None = None) -> dict[str, Any]:
         for p in scss_files
     ]
 
+    test_files = sorted((base / "tests").glob("test_*.py"))
+
     return {
         "counts": {
             "backend_modules": len(backend),
             "frontend_modules": len(frontend),
             "stylesheets": len(styles),
+            "test_files": len(test_files),
             "total_files": len(backend) + len(frontend) + len(styles),
         },
         "backend": backend,
@@ -87,29 +90,32 @@ def render_codebase_markdown(index: dict[str, Any]) -> str:
         f"- **Backend Python Modules:** `{c['backend_modules']}`",
         f"- **Frontend TypeScript Modules:** `{c['frontend_modules']}`",
         f"- **SCSS Stylesheets:** `{c['stylesheets']}`",
+        f"- **Backend Test Suites:** `{c.get('test_files', 0)}`",
         f"- **Total Indexed Files:** `{c['total_files']}`",
         "",
         "Run `uv run python -m absurd_engine.code_indexer` to refresh this index automatically.",
         "",
         "## Backend (`src/absurd_engine/`)",
         "",
-        "| Module | Lines | Key Symbols | Purpose |",
-        "| :--- | :---: | :--- | :--- |",
+        "| Module | Lines | <150 | Key Symbols | Purpose |",
+        "| :--- | :---: | :---: | :--- | :--- |",
     ]
     for m in index["backend"]:
         syms = ", ".join(f"`{s}`" for s in m["symbols"][:5]) or "—"
-        lines.append(f"| `{m['path']}` | {m['lines']} | {syms} | {m['summary'] or '—'} |")
+        flag = "OK" if m["lines"] < 150 else "LARGE"
+        lines.append(f"| `{m['path']}` | {m['lines']} | {flag} | {syms} | {m['summary'] or '—'} |")
 
     lines.extend([
         "",
         "## Frontend (`web/src/`)",
         "",
-        "| Module | Lines | Exported Symbols |",
-        "| :--- | :---: | :--- |",
+        "| Module | Lines | <150 | Exported Symbols |",
+        "| :--- | :---: | :---: | :--- |",
     ])
     for m in index["frontend"]:
         syms = ", ".join(f"`{s}`" for s in m["symbols"][:6]) or "—"
-        lines.append(f"| `{m['path']}` | {m['lines']} | {syms} |")
+        flag = "OK" if m["lines"] < 150 else "LARGE"
+        lines.append(f"| `{m['path']}` | {m['lines']} | {flag} | {syms} |")
 
     lines.extend(["", "## Stylesheets (`web/src/styles/`)", "", "| File | Lines |", "| :--- | :---: |"])
     for s in index["styles"]:
