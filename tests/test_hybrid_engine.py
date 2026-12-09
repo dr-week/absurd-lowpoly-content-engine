@@ -144,3 +144,28 @@ def test_sentence_polisher_flow() -> None:
     assert not seq[1].startswith("Everyone ")
     assert seq[1].startswith(("Meanwhile, ", "Plus, ", "Still, "))
 
+
+def test_summarizer_and_api(tmp_path: Path) -> None:
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "sum.db"))
+    client = TestClient(app)
+
+    res = client.post(
+        "/v1/summarize",
+        json={
+            "title": "Morning Coffee Timing",
+            "beats": [
+                "Coffee right after waking crashes your energy.",
+                "Morning cortisol already peaks in hour one.",
+                "Wait sixty minutes—your focus lasts twice longer.",
+            ],
+            "hook_type": "curiosity",
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["ok"] is True
+    assert "Morning Coffee Timing" in body["tldr"]
+    assert "TL;DR:" in body["cowriter_note"]
+    assert body["word_count"] > 10
+
+

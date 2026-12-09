@@ -101,4 +101,23 @@ describe('3-Step Open-Loop + 6-Signal IG Optimizer', () => {
     expect(seq[1].startsWith('Everyone ')).toBe(false);
     expect(/^(Meanwhile, |Plus, |Still, )/.test(seq[1])).toBe(true);
   });
+
+  it('summarizes scripts and formats co-writer communication via summarizer', async () => {
+    const { summarizeText, summarizeScriptBeats, formatCowriterBrief } = await import(
+      '../src/engine/script/summarizer'
+    );
+    const short = summarizeText(
+      'Why does morning coffee crash your focus? Cortisol peaks in hour one. Wait sixty minutes for better energy. Save this tip.',
+      2,
+      30,
+    );
+    expect(short.split(/\s+/).length).toBeLessThanOrEqual(30);
+    const beatSum = summarizeScriptBeats([
+      'Hot water locks shirt stains in forever.',
+      'Soak in cold water and baking soda.',
+    ], 'Shirt Stains');
+    expect(beatSum.tldr).toContain('Shirt Stains');
+    const note = formatCowriterBrief('Shirt Stains', 'rage_bait', beatSum.tldr);
+    expect(note).toContain('TL;DR:');
+  });
 });

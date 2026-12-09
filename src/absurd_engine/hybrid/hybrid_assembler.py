@@ -86,6 +86,16 @@ def generate_hybrid_script(
         hook_type=res.hook_type,
     )
 
+    from absurd_engine.generators.summarizer import format_cowriter_brief, summarize_script_beats
+
+    beat_summary = summarize_script_beats([b.spoken_line for b in res.beats], title=res.keyword)
+    cowriter_note = format_cowriter_brief(
+        res.keyword,
+        res.hook_type,
+        beat_summary["tldr"],
+        plat_push.get("improvise_tips", []),
+    )
+
     return {
         "ok": True,
         "engine": "hybrid_zero_llm",
@@ -100,6 +110,8 @@ def generate_hybrid_script(
         "pacing_metrics": pacing,
         "retention_score": ret_score,
         "platform_push": plat_push,
+        "summary": beat_summary,
+        "cowriter_note": cowriter_note,
         "beats": [b.model_dump(mode="json") for b in res.beats],
         "retrieved_slang_cues": {
             "hook": retrieved_hook[0] if retrieved_hook else "",

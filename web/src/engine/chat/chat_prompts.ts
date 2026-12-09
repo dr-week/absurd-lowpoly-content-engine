@@ -93,6 +93,16 @@ export function buildOfflineCowriterReply(
     ].join('\n\n');
   }
 
+  if (/\b(summarize|summary|tl;?dr|explain\s+this)\b/i.test(lower)) {
+    const bodyText = safePrompt.replace(/^(summarize|summary|tl;?dr|explain\s+this)\s*[:-]?\s*/i, '').trim() || activeTopic?.pitch || subject;
+    const tldr = bodyText.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ').trim();
+    return [
+      `Summary — ${activeTopic?.title ?? subject.slice(0, 48)}`,
+      `TL;DR: ${tldr}`,
+      `Next move: Lead with the sharpest question in the first 2 seconds and save the payoff for the final beat.`,
+    ].join('\n\n');
+  }
+
   if (lower === '/hinglish' || (lower.includes('hinglish') && !/\b\d{1,3}\s*(?:s|sec|secs|second|seconds)\b/i.test(lower) && !/\b(split|divide|divided|parts?)\b/i.test(lower))) {
     return [
       `Hinglish Deadpan Pass — ${subject}`,

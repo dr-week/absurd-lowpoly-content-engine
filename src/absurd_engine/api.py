@@ -791,11 +791,13 @@ def create_app(settings: EngineSettings | None = None) -> FastAPI:
 
     from absurd_engine.algo_api import build_algo_router
     from absurd_engine.public_api import build_public_v1_router
+    from absurd_engine.summarize_api import build_summarize_router
     from absurd_engine.topic_audit_api import build_topic_audit_router
 
     app.include_router(build_public_v1_router(provider))
     app.include_router(build_topic_audit_router())
     app.include_router(build_algo_router())
+    app.include_router(build_summarize_router())
     return app
 
 
