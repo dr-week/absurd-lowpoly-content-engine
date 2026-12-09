@@ -37,8 +37,8 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/generators/retention_pacing.py` | 61 | `assign_open_loop_tag`, `tag_open_loop_beats`, `build_3step_system_prompt` | Micro-module: 3-Step Open-Loop Retention Pacing (Ask -> Strengthen -> Answer). |
 | `src/absurd_engine/generators/retention_script_builder.py` | 73 | `generate_retention_script` | Module: 5-Part Behavioral Video Retention Architect & Scriptwriter. |
 | `src/absurd_engine/generators/storyboard_builder.py` | 73 | `render_storyboard_prompt`, `build_storyboard_user_prompt`, `generate_storyboard` | Module 2: 6-frame 3x2 Storyboard spec generator and canonical prompt renderer. |
-| `src/absurd_engine/generators/topic_improver.py` | 76 | `build_clear_title_and_pov`, `suggest_clear_topics` | Micro-module: Randomized, Spoken-Style Topic & Title Improver for Short Reels. |
-| `src/absurd_engine/generators/topic_quality_auditor.py` | 30 | `audit_topic_output` | Micro-module: Robotic Jargon & Topic Quality Auditor. |
+| `src/absurd_engine/generators/topic_improver.py` | 99 | `build_clear_title_and_pov`, `suggest_clear_topics` | Micro-module: Hybrid Combinatorial Topic & Title Generator (Zero Repeats). |
+| `src/absurd_engine/generators/topic_quality_auditor.py` | 36 | `audit_topic_output` | Micro-module: Robotic Jargon & Topic Quality Auditor. |
 | `src/absurd_engine/generators/video_builder.py` | 141 | `render_video_prompt`, `build_video_user_prompt`, `generate_video_script` | Module 3: 20-second 9:16 vertical Video Prompt generator and canonical renderer. |
 | `src/absurd_engine/hybrid/__init__.py` | 1 | — | Micro-modular Zero-LLM Hybrid Content Engine (TF-IDF + FTS5 Retrieval + Constraints). |
 | `src/absurd_engine/hybrid/hybrid_assembler.py` | 55 | `generate_hybrid_script` | Micro-module: Zero-Cost Hybrid Script Assembler (TF-IDF + FTS5/Slang Retrieval + Constraints). |
@@ -66,7 +66,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/slang_dictionary.py` | 85 | `DictionaryEntry`, `list_dictionary`, `lookup_word`, `add_dictionary_entry` | Micro-module: Creator Slang, Hinglish Idioms, Viral Dialogs & Word Meanings Dictionary. |
 | `src/absurd_engine/stealth_sales.py` | 186 | `StealthReplyRequest`, `StealthReplyResponse`, `SocialDiagnoseRequest`, `SocialOption`, `SocialDiagnoseResponse` | Danger.Labs WhatsApp Stealth Sales, Konkani-English Rules & Trendjacking Pipeline Registry. |
 | `src/absurd_engine/storage.py` | 266 | `EpisodeStore` | Phase 4: Lightweight SQLite Episode Store for history, lookup, and anti-duplicate memory. |
-| `src/absurd_engine/topic_audit_api.py` | 42 | `build_topic_audit_router` | Micro-module: /v1/topics/audit Endpoint for Batch Topic Generation & Jargon Checking. |
+| `src/absurd_engine/topic_audit_api.py` | 51 | `build_topic_audit_router` | Micro-module: /v1/topics/audit Endpoint for Hybrid Batch Generation & Jargon Checking. |
 | `src/absurd_engine/trends.py` | 144 | `RSSFeedSource`, `clean_headline`, `parse_rss_xml`, `fetch_india_trends` | Phase 1: Live India RSS Trend & Offbeat News Ingestor (zero API keys required). |
 | `src/absurd_engine/ui_controller.py` | 347 | `UIButtonDef`, `UIControllerState`, `UIController` | Headless + Bridge UI/UX Controller so any AI agent can control every view and button via MCP. |
 | `src/absurd_engine/validator.py` | 268 | `lint_episode` | Playbook Linter: validates premises, storyboards, and 20s video prompts against the canonical rules. |
