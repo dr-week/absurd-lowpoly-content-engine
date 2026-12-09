@@ -554,14 +554,36 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
         ]
     kw_words = keyword.split()
     if len(kw_words) >= 4:
-        return [
-            "Why does everyone miss this rule?",
-            "Everything looks fine at first glance.",
-            "Then one small habit ruins it.",
-            "Most people repeat this same mistake.",
-            "One simple change fixes it fast.",
-            f"Save this before tomorrow. {payoff_tag}" if meme_line else "Save this before you forget tomorrow.",
-        ]
+        import hashlib
+
+        pools = (
+            [
+                "Most people miss this on day one.",
+                "You keep trying harder with zero results.",
+                "One hidden habit quietly ruins the outcome.",
+                "Fixing that one piece changes everything fast.",
+                "Start small today instead of guessing.",
+                "Save this so you remember tomorrow.",
+            ],
+            [
+                "Everyone thinks the problem is bad luck.",
+                "First three seconds decide if people stay.",
+                "Adding more noise only pushes viewers away.",
+                "One clear sentence beats ten fancy slides.",
+                "Test the simple version before spending more.",
+                "Follow for more quick 10-second breakdowns.",
+            ],
+            [
+                "You blame time, not the real habit.",
+                "Every small tap adds up by Friday.",
+                "Nobody notices until the bill arrives.",
+                "Cut one tiny leak and watch it grow.",
+                "Keep the rule simple enough to repeat.",
+                "Send this to a friend who does this.",
+            ],
+        )
+        chosen = pools[int(hashlib.md5(keyword.lower().encode()).hexdigest(), 16) % len(pools)]
+        return chosen if not meme_line else [*chosen[:-1], f"{chosen[-1]} {payoff_tag}"]
     short_kw = " ".join(kw_words[:3]) or "this"
     return [
         f"Why does {short_kw} go sideways fast?",

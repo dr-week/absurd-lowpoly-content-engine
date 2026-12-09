@@ -118,3 +118,9 @@ def test_public_v1_clear_topic_suggestions(tmp_path: Path) -> None:
     wed = client.post("/v1/scripts/hybrid", json={"prompt": "Indian wedding DJ 10s"})
     assert wed.status_code == 200
     assert "dian" not in wed.json()["yaml_script"].lower() or "indian" in wed.json()["yaml_script"].lower()
+
+    audit = client.get("/v1/topics/audit?count=10")
+    assert audit.status_code == 200
+    audit_data = audit.json()
+    assert audit_data["count"] == 10
+    assert audit_data["clean_count"] == 10

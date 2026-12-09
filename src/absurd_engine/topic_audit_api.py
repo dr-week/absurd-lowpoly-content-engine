@@ -1,0 +1,42 @@
+"""Micro-module: /v1/topics/audit Endpoint for Batch Topic Generation & Jargon Checking."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import APIRouter
+
+from absurd_engine.generators.topic_improver import suggest_clear_topics
+from absurd_engine.generators.topic_quality_auditor import audit_topic_output
+from absurd_engine.hybrid.hybrid_assembler import generate_hybrid_script
+
+
+def build_topic_audit_router() -> APIRouter:
+    """Create /v1/topics/audit route for external apps and UI topic pickers."""
+    router = APIRouter(prefix="/v1", tags=["Public App API v1"])
+
+    @router.get("/topics/audit")
+    async def v1_audit_topics(niche: str = "", count: int = 10) -> dict[str, Any]:
+        ideas = suggest_clear_topics(niche=niche, count=count)
+        results: list[dict[str, Any]] = []
+        for idea in ideas:
+            script = generate_hybrid_script(
+                prompt=f"{idea['topic']} 10s",
+                hook_type=idea["hook_type"],
+            )
+            beats_text = [b["spoken_line"] for b in script["beats"]]
+            audit = audit_topic_output(idea["topic"], idea["topic"], beats_text)
+            results.append(
+                {
+                    "niche": idea["niche"],
+                    "topic": idea["topic"],
+                    "hook_type": script["hook_type"],
+                    "hook": beats_text[0] if beats_text else idea["hook"],
+                    "payoff": beats_text[-1] if beats_text else "",
+                    "audit": audit,
+                }
+            )
+        clean_count = sum(1 for r in results if r["audit"]["clean"])
+        return {"count": len(results), "clean_count": clean_count, "items": results}
+
+    return router
