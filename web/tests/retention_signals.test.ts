@@ -88,4 +88,17 @@ describe('3-Step Open-Loop + 6-Signal IG Optimizer', () => {
     );
     expect(weak.improviseTips.length).toBeGreaterThan(0);
   });
+
+  it('polishes spoken sentence contractions and beat sequence openers via sentence_polisher', async () => {
+    const { polishSentence, polishBeatSequence } = await import('../src/engine/script/sentence_polisher');
+    expect(polishSentence('  it is true that you are doing this in order to win.. ')).toBe(
+      "It's true that you're doing this to win.",
+    );
+    const seq = polishBeatSequence([
+      'Everyone thinks this is fine.',
+      'Everyone forgets the second step.',
+    ]);
+    expect(seq[1].startsWith('Everyone ')).toBe(false);
+    expect(/^(Meanwhile, |Plus, |Still, )/.test(seq[1])).toBe(true);
+  });
 });

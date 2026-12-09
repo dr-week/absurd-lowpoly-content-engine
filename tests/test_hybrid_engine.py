@@ -129,3 +129,18 @@ def test_platform_algo_insights_and_scoring(tmp_path: Path) -> None:
     body = sc.json()
     assert body["instagram_reels"]["score"] >= 85
     assert body["youtube_shorts"]["score"] >= 85
+
+
+def test_sentence_polisher_flow() -> None:
+    from absurd_engine.generators.sentence_polisher import polish_beat_sequence, polish_sentence
+
+    cleaned = polish_sentence("  it is true that you are doing this in order to save time.. ")
+    assert cleaned == "It's true that you're doing this to save time."
+
+    seq = polish_beat_sequence([
+        "Everyone thinks this is fine.",
+        "Everyone forgets the second step.",
+    ])
+    assert not seq[1].startswith("Everyone ")
+    assert seq[1].startswith(("Meanwhile, ", "Plus, ", "Still, "))
+

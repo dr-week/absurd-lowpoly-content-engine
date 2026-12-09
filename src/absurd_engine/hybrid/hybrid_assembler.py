@@ -53,6 +53,9 @@ def generate_hybrid_script(
     subject_arc = match_subject_beats(prompt)
     yaml_source = res.full_script
     if subject_arc and len(res.beats) == len(subject_arc):
+        from absurd_engine.generators.sentence_polisher import polish_beat_sequence
+
+        subject_arc = polish_beat_sequence(subject_arc)
         for i, line in enumerate(subject_arc):
             old_line = res.beats[i].spoken_line
             if old_line in yaml_source:

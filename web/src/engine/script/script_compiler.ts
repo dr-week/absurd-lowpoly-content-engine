@@ -12,6 +12,7 @@ import { sanitizeAudioFirst } from './visual_gate';
 import { buildAlgorithmSignals } from './algorithm_signals.ts';
 import { resolveHookType, type HookType } from './hook_archetypes.ts';
 import { build3StepSystemInstruction, formatBeatWithRetentionTag } from './retention_pacing.ts';
+import { polishSentence } from './sentence_polisher.ts';
 import type { CompiledBeat, CompiledScript, NicheBlueprint } from './script_types';
 export type { CompiledScript };
 
@@ -51,17 +52,18 @@ export function compileScript(opts: CompileOptions): CompiledScript {
     const withVisual = includeVisuals ? `${raw} ${b.visualCue}` : raw;
     const sanitized = sanitizeAudioFirst(withVisual, includeVisuals);
     const tagged = formatBeatWithRetentionTag(idx, bp.beats.length, cleanTopic, sanitized, resolvedHookType);
+    const polishedText = polishSentence(tagged.spokenText);
     const targetSec = Math.max(2, Math.round(b.targetSec * scale));
     return {
       id: b.id,
       beatTag: tagged.beatTag,
       label: b.label,
       transition: b.transition,
-      spokenText: tagged.spokenText,
+      spokenText: polishedText,
       visualCue: b.visualCue,
       targetSec,
-      actualSec: estimateSpokenSeconds(tagged.spokenText),
-      wordCount: countSpokenWords(tagged.spokenText),
+      actualSec: estimateSpokenSeconds(polishedText),
+      wordCount: countSpokenWords(polishedText),
     };
   });
 

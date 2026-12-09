@@ -274,9 +274,18 @@ def _yaml_str(text: str) -> str:
     return text.replace('"', "'").replace("\n", " ").strip()
 
 
-def _pad_or_trim_words(text: str, target_words: int, used_extensions: set[str] | None = None) -> str:
-    words = text.split()
-    extensions = [
+def _pad_or_trim_words(
+    text: str,
+    target_words: int,
+    used_extensions: set[str] | None = None,
+    beat_tag: str = "",
+) -> str:
+    from absurd_engine.generators.sentence_polisher import pick_role_followup, polish_sentence
+
+    words = polish_sentence(text).split()
+    used = used_extensions if used_extensions is not None else set()
+    role_followups = pick_role_followup(beat_tag, used)
+    extensions = role_followups + [
         "Nobody blinks while the warning light pulses.",
         "The backup plan is a torn sticky note.",
         "Everyone nods like this is totally normal.",
@@ -311,7 +320,6 @@ def _pad_or_trim_words(text: str, target_words: int, used_extensions: set[str] |
         "Look closer.",
         "Time ticks.",
     ]
-    used = used_extensions if used_extensions is not None else set()
     if len(words) <= target_words + 2:
         while len(words) < target_words:
             remaining = target_words - len(words)
@@ -360,7 +368,7 @@ def _pad_or_trim_words(text: str, target_words: int, used_extensions: set[str] |
     out = " ".join(words).rstrip(".,;:-—")
     if not out.endswith(("?", "!")):
         out += "."
-    return out
+    return polish_sentence(out)
 
 
 def _fetch_meme_payoff(keyword: str, is_hinglish: bool) -> str:
@@ -710,12 +718,13 @@ def generate_keyword_script(
             raw_line = domain_lines[i]
             if i == 0 and resolved_hook == "rage_bait":
                 _, raw_line = apply_hook_archetype(keyword, raw_line, resolved_hook)
-            line = _pad_or_trim_words(raw_line, w_target, used_extensions=used_extensions)
+            beat_tag = assign_open_loop_tag(i, beat_count, resolved_hook)
+            line = _pad_or_trim_words(raw_line, w_target, used_extensions=used_extensions, beat_tag=beat_tag)
             end_t = float(target_sec) if i == beat_count - 1 else min(float(target_sec), round(cursor + step, 1))
             beats.append(
                 KeywordScriptBeat(
                     beat_number=i + 1,
-                    beat_tag=assign_open_loop_tag(i, beat_count, resolved_hook),
+                    beat_tag=beat_tag,
                     time_window=f"{round(cursor, 1)}s-{end_t}s",
                     spoken_line=line,
                     word_count=len(line.split()),
