@@ -24,12 +24,12 @@ def build_algorithm_signals(
     )
 
     return AlgorithmSignals(
-        views_hook=f"0-2s pattern-interrupt open loop: \"{first_line[:90]}\"",
-        likes_relevance=f"Direct callout to creators/operators struggling with {clean_topic}",
+        views_hook=f"0-2s scroll-stopper: \"{first_line[:90]}\"",
+        likes_relevance=f"Speaks directly to people dealing with {clean_topic}",
         comments_trigger=comment_angle,
-        shares_relatability=f"Send-to-a-friend 'that's literally us' moment: \"{mid_line[:85]}\"",
-        saves_value=f"Bookmarkable takeaway & rule: \"{final_line[:90]}\"",
-        follows_cta=f"Follow for daily {clean_topic} teardowns and 10s fix-it breakdowns",
+        shares_relatability=f"Relatable 'that's literally me' moment: \"{mid_line[:85]}\"",
+        saves_value=f"Clear takeaway worth saving: \"{final_line[:90]}\"",
+        follows_cta=f"Follow for more quick 10-second stories on {clean_topic}",
     )
 
 

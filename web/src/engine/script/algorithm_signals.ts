@@ -20,15 +20,15 @@ export function buildAlgorithmSignals(
   const final = beats[beats.length - 1] ?? `Actionable rule for ${cleanTopic}`;
 
   return {
-    viewsHook: `0-2s pattern-interrupt open loop: "${first.slice(0, 90)}"`,
-    likesRelevance: `Direct callout to creators/operators struggling with ${cleanTopic}`,
+    viewsHook: `0-2s scroll-stopper: "${first.slice(0, 90)}"`,
+    likesRelevance: `Speaks directly to people dealing with ${cleanTopic}`,
     commentsTrigger:
       hookType === 'rage_bait'
-        ? `Rage-bait hot take on ${cleanTopic} inviting viewers to debate or correct the claim`
-        : `Unresolved curiosity gap on ${cleanTopic} prompting viewers to guess or weigh in`,
-    sharesRelatability: `Send-to-a-friend "that's literally us" moment: "${mid.slice(0, 85)}"`,
-    savesValue: `Bookmarkable takeaway & rule: "${final.slice(0, 90)}"`,
-    followsCta: `Follow for daily ${cleanTopic} teardowns and 10s fix-it breakdowns`,
+        ? `Bold hot take on ${cleanTopic} inviting viewers to agree or argue`
+        : `Open question on ${cleanTopic} making viewers guess the ending`,
+    sharesRelatability: `Relatable "that's literally me" moment: "${mid.slice(0, 85)}"`,
+    savesValue: `Clear takeaway worth saving: "${final.slice(0, 90)}"`,
+    followsCta: `Follow for more quick 10-second stories on ${cleanTopic}`,
   };
 }
 
