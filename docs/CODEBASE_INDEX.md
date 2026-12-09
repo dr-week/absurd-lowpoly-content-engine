@@ -1,9 +1,9 @@
 # Modular Codebase Index (Auto-Generated)
 
-- **Backend Python Modules:** `66`
-- **Frontend TypeScript Modules:** `153`
+- **Backend Python Modules:** `67`
+- **Frontend TypeScript Modules:** `154`
 - **SCSS Stylesheets:** `14`
-- **Total Indexed Files:** `233`
+- **Total Indexed Files:** `235`
 
 Run `uv run python -m absurd_engine.code_indexer` to refresh this index automatically.
 
@@ -32,11 +32,12 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/generators/hook_archetypes.py` | 87 | `resolve_hook_type`, `get_ask_tag`, `apply_hook_archetype` | Micro-module: Selectable hook archetypes (curiosity, rage_bait, auto). |
 | `src/absurd_engine/generators/human_comedy_scenarios.py` | 85 | `is_relatable_human_query`, `pick_human_comedy_scenario` | Micro-module: Relatable Human Behavior & Everyday POV Comedy Scenarios. |
 | `src/absurd_engine/generators/idea_generator.py` | 67 | `build_idea_user_prompt`, `generate_ideas` | Module 1: Surreal & unpredictable Indian low-poly premise generator. |
-| `src/absurd_engine/generators/keyword_script_builder.py` | 919 | `parse_keyword_and_duration`, `parse_requested_part_count`, `generate_keyword_script` | Module: Any-Keyword & Custom-Duration Script Generator (2.3 words/sec pacing). |
+| `src/absurd_engine/generators/keyword_script_builder.py` | 928 | `parse_keyword_and_duration`, `parse_requested_part_count`, `generate_keyword_script` | Module: Any-Keyword & Custom-Duration Script Generator (2.3 words/sec pacing). |
 | `src/absurd_engine/generators/pipeline.py` | 178 | `generate_episode` | End-to-end episode generation pipeline: Fused (1-call) or Modular (3-call) + Auto-Repair Lint Loop. |
 | `src/absurd_engine/generators/poster_builder.py` | 133 | `generate_poster_storyboard`, `generate_poster_prompt` | Module: Flat Front-Facing 9:16 Luxury Invitation & Poster Prompt Builder. |
 | `src/absurd_engine/generators/retention_pacing.py` | 61 | `assign_open_loop_tag`, `tag_open_loop_beats`, `build_3step_system_prompt` | Micro-module: 3-Step Open-Loop Retention Pacing (Ask -> Strengthen -> Answer). |
 | `src/absurd_engine/generators/retention_script_builder.py` | 73 | `generate_retention_script` | Module: 5-Part Behavioral Video Retention Architect & Scriptwriter. |
+| `src/absurd_engine/generators/sentence_polisher.py` | 88 | `polish_sentence`, `pick_role_followup`, `polish_beat_sequence` | Micro-module: Natural Spoken Sentence Formation & Flow Polisher. |
 | `src/absurd_engine/generators/storyboard_builder.py` | 73 | `render_storyboard_prompt`, `build_storyboard_user_prompt`, `generate_storyboard` | Module 2: 6-frame 3x2 Storyboard spec generator and canonical prompt renderer. |
 | `src/absurd_engine/generators/topic_improver.py` | 99 | `build_clear_title_and_pov`, `suggest_clear_topics` | Micro-module: Hybrid Combinatorial Topic & Title Generator (Zero Repeats). |
 | `src/absurd_engine/generators/topic_quality_auditor.py` | 36 | `audit_topic_output` | Micro-module: Robotic Jargon & Topic Quality Auditor. |
@@ -44,7 +45,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/generators/video_builder.py` | 141 | `render_video_prompt`, `build_video_user_prompt`, `generate_video_script` | Module 3: 20-second 9:16 vertical Video Prompt generator and canonical renderer. |
 | `src/absurd_engine/hybrid/__init__.py` | 1 | — | Micro-modular Zero-LLM Hybrid Content Engine (TF-IDF + FTS5 Retrieval + Constraints). |
 | `src/absurd_engine/hybrid/design_languages.py` | 57 | `pick_design_language` | Micro-module: Randomized Visual Design Languages for Hybrid Scripts. |
-| `src/absurd_engine/hybrid/hybrid_assembler.py` | 108 | `generate_hybrid_script` | Micro-module: Zero-Cost Hybrid Script Assembler (TF-IDF + Subject Arcs + Design Languages). |
+| `src/absurd_engine/hybrid/hybrid_assembler.py` | 111 | `generate_hybrid_script` | Micro-module: Zero-Cost Hybrid Script Assembler (TF-IDF + Subject Arcs + Design Languages). |
 | `src/absurd_engine/hybrid/intent_classifier.py` | 63 | `classify_intent` | Micro-module: Lightweight Pure-Python TF-IDF Intent & Niche Classifier (<1ms). |
 | `src/absurd_engine/hybrid/match_math.py` | 141 | `PacingMetrics`, `RetentionScore`, `fuzzy_match_score`, `calculate_pacing_metrics`, `calculate_retention_score` | Micro-module: Mathematical Formulas, Structured Scoring & General System Calculators. |
 | `src/absurd_engine/hybrid/platform_algo.py` | 75 | `score_platform_push`, `get_platform_insights` | Micro-module: Instagram Reels & YouTube Shorts Algorithm Push Intelligence. |
@@ -168,8 +169,9 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/script/pacing_calc.ts` | 38 | `WORDS_PER_SEC`, `PAUSE_1S_PENALTY_WORDS`, `PAUSE_2S_PENALTY_WORDS`, `countSpokenWords`, `countPausePenaltyWords`, `computeWordBudget` |
 | `web/src/engine/script/platform_algo.ts` | 59 | `PlatformPushScore`, `PLATFORM_ALGO_INSIGHTS`, `scorePlatformPush` |
 | `web/src/engine/script/retention_pacing.ts` | 36 | `RetentionBeatTag`, `assignRetentionTag`, `formatBeatWithRetentionTag`, `build3StepSystemInstruction` |
-| `web/src/engine/script/script_compiler.ts` | 98 | `CompileOptions`, `normalizeTopic`, `compileScript`, `buildByokScriptPrompt` |
+| `web/src/engine/script/script_compiler.ts` | 100 | `CompileOptions`, `normalizeTopic`, `compileScript`, `buildByokScriptPrompt` |
 | `web/src/engine/script/script_types.ts` | 49 | `BeatId`, `BlueprintBeat`, `NicheBlueprint`, `CompiledBeat`, `CompiledScript` |
+| `web/src/engine/script/sentence_polisher.ts` | 59 | `polishSentence`, `polishBeatSequence` |
 | `web/src/engine/script/slang_creator.ts` | 12 | `CREATOR_SLANGS` |
 | `web/src/engine/script/slang_dictionary.ts` | 33 | `SLANG_DICTIONARY`, `lookupSlang`, `searchSlangDictionary` |
 | `web/src/engine/script/slang_genz.ts` | 18 | `GENZ_SLANGS` |
