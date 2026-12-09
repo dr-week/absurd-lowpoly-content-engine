@@ -124,3 +124,9 @@ def test_public_v1_clear_topic_suggestions(tmp_path: Path) -> None:
     audit_data = audit.json()
     assert audit_data["count"] == 10
     assert audit_data["clean_count"] == 10
+
+    b1 = client.get("/v1/trends/baits?count=10").json()
+    b2 = client.get("/v1/trends/baits?count=10").json()
+    assert b1["count"] == 10
+    assert b1["clean_count"] == 10
+    assert [x["topic"] for x in b1["items"]] != [x["topic"] for x in b2["items"]]

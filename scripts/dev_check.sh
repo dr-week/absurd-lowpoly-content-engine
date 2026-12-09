@@ -13,6 +13,7 @@ MICRO_MODULES=(
   "src/absurd_engine/generators/human_comedy_scenarios.py"
   "src/absurd_engine/generators/topic_improver.py"
   "src/absurd_engine/generators/topic_quality_auditor.py"
+  "src/absurd_engine/generators/trendjack_baits.py"
   "src/absurd_engine/topic_audit_api.py"
   "src/absurd_engine/public_api.py"
   "src/absurd_engine/slang_dictionary.py"

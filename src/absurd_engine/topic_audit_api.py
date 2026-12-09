@@ -1,4 +1,4 @@
-"""Micro-module: /v1/topics/audit Endpoint for Hybrid Batch Generation & Jargon Checking."""
+"""Micro-module: /v1/topics/audit & /v1/trends/baits Endpoints."""
 
 from __future__ import annotations
 
@@ -6,13 +6,14 @@ from typing import Any
 
 from fastapi import APIRouter
 
-from absurd_engine.generators.topic_improver import suggest_clear_topics
+from absurd_engine.generators.topic_improver import _SUBJECTS, suggest_clear_topics
 from absurd_engine.generators.topic_quality_auditor import audit_topic_output
+from absurd_engine.generators.trendjack_baits import generate_trendjack_topics
 from absurd_engine.hybrid.hybrid_assembler import generate_hybrid_script
 
 
 def build_topic_audit_router() -> APIRouter:
-    """Create /v1/topics/audit route for external apps and UI topic pickers."""
+    """Create /v1/topics/audit and /v1/trends/baits routes."""
     router = APIRouter(prefix="/v1", tags=["Public App API v1"])
 
     @router.get("/topics/audit")
@@ -47,5 +48,19 @@ def build_topic_audit_router() -> APIRouter:
             )
         clean_count = sum(1 for r in results if r["audit"]["clean"])
         return {"count": len(results), "clean_count": clean_count, "items": results}
+
+    @router.get("/trends/baits")
+    async def v1_trendjack_baits(count: int = 10, seed: int | None = None) -> dict[str, Any]:
+        items = generate_trendjack_topics(_SUBJECTS, count=count, seed=seed)
+        seen: set[str] = set()
+        for item in items:
+            item["audit"] = audit_topic_output(
+                item["topic"],
+                item["topic"],
+                [item["hook"], item["payoff"]],
+                seen_hooks=seen,
+            )
+        clean_count = sum(1 for r in items if r["audit"]["clean"])
+        return {"count": len(items), "clean_count": clean_count, "items": items}
 
     return router
