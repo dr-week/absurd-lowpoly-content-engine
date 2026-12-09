@@ -16,8 +16,8 @@ def build_topic_audit_router() -> APIRouter:
     router = APIRouter(prefix="/v1", tags=["Public App API v1"])
 
     @router.get("/topics/audit")
-    async def v1_audit_topics(niche: str = "", count: int = 10) -> dict[str, Any]:
-        ideas = suggest_clear_topics(niche=niche, count=count)
+    async def v1_audit_topics(niche: str = "", count: int = 10, seed: int | None = None) -> dict[str, Any]:
+        ideas = suggest_clear_topics(niche=niche, count=count, seed=seed)
         results: list[dict[str, Any]] = []
         for idea in ideas:
             script = generate_hybrid_script(

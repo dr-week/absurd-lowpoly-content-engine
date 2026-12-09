@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import hashlib
+import random
 import re
 from typing import Literal
 
@@ -42,12 +42,12 @@ def apply_hook_archetype(
     base_line: str,
     hook_type: ResolvedHookType,
 ) -> tuple[str, str]:
-    """Return (beat_tag, punchy_hook_line) tailored to the selected hook archetype."""
+    """Return (beat_tag, punchy_hook_line) with randomized non-repetitive variants."""
     words = [w for w in topic.strip().rstrip("?.!").split() if w]
     subj = _short_subject(topic)
     line = base_line.strip()
     tag = get_ask_tag(hook_type)
-    idx = int(hashlib.md5(topic.lower().encode()).hexdigest(), 16)
+    rng = random.Random()
 
     if hook_type == "rage_bait":
         if len(words) >= 5:
@@ -55,24 +55,33 @@ def apply_hook_archetype(
                 "Most people get this completely backwards.",
                 "Stop believing this common myth today.",
                 "You are doing this wrong daily.",
-                "Hot take: this fails in 2s.",
+                "Everyone repeats this bad habit blindly.",
+                "This popular advice actually backfires fast.",
+                "Stop copying what everyone else does.",
             )
-            return tag, sentence_variants[idx % len(sentence_variants)]
+            return tag, rng.choice(sentence_variants)
         variants = (
             f"Stop ruining {subj} with bad hooks.",
             f"Most {subj} advice is completely backwards.",
             f"Hot take: {subj} fails in 2s.",
-            f"Your {subj} strategy burns money daily.",
+            f"Your {subj} habit wastes effort daily.",
         )
-        return tag, variants[idx % len(variants)]
+        return tag, rng.choice(variants)
 
     if "?" in line and len(line.split()) <= 8:
         return tag, line
     if len(words) >= 5:
-        return tag, "Wait—why does almost everyone miss this?"
+        curiosity_sentence_variants = (
+            "Wait—why does almost everyone miss this?",
+            "Nobody notices this until it hurts.",
+            "Here is what actually happens next.",
+            "Ever wonder why this keeps happening?",
+            "Look closer—this changes everything fast.",
+        )
+        return tag, rng.choice(curiosity_sentence_variants)
     curiosity_variants = (
         f"Why does {subj} fail in 2s?",
         f"Nobody spotted this {subj} trap yet.",
         f"Wait—what actually broke {subj} here?",
     )
-    return tag, curiosity_variants[idx % len(curiosity_variants)]
+    return tag, rng.choice(curiosity_variants)

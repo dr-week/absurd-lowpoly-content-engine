@@ -554,11 +554,9 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
         ]
     kw_words = keyword.split()
     if len(kw_words) >= 4:
-        import hashlib
-
         pools = (
             [
-                "Most people miss this on day one.",
+                "Why does everyone miss this early?",
                 "You keep trying harder with zero results.",
                 "One hidden habit quietly ruins the outcome.",
                 "Fixing that one piece changes everything fast.",
@@ -566,23 +564,39 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
                 "Save this so you remember tomorrow.",
             ],
             [
-                "Everyone thinks the problem is bad luck.",
-                "First three seconds decide if people stay.",
-                "Adding more noise only pushes viewers away.",
+                "What actually happens in second two?",
+                "First three seconds decide who stays.",
+                "Adding more noise only pushes people away.",
                 "One clear sentence beats ten fancy slides.",
-                "Test the simple version before spending more.",
-                "Follow for more quick 10-second breakdowns.",
+                "Test the simple fix before spending more.",
+                "Follow for more 10-second real-life tips.",
             ],
             [
-                "You blame time, not the real habit.",
+                "Ever notice where your time goes?",
                 "Every small tap adds up by Friday.",
                 "Nobody notices until the bill arrives.",
                 "Cut one tiny leak and watch it grow.",
                 "Keep the rule simple enough to repeat.",
-                "Send this to a friend who does this.",
+                "Send this to a friend who does it.",
+            ],
+            [
+                "Nobody talks about this simple trick.",
+                "You blame luck instead of the routine.",
+                "One tiny tweak flips the whole result.",
+                "Do it once today and watch tomorrow.",
+                "Most people quit right before it works.",
+                "Bookmark this for your next try.",
+            ],
+            [
+                "Here is what nobody tells you.",
+                "Doing the usual thing wastes half your effort.",
+                "One small change saves hours every week.",
+                "Try the opposite approach just once today.",
+                "Notice how fast things feel lighter.",
+                "Share this with someone who needs it.",
             ],
         )
-        chosen = pools[int(hashlib.md5(keyword.lower().encode()).hexdigest(), 16) % len(pools)]
+        chosen = list(random.Random().choice(pools))
         return chosen if not meme_line else [*chosen[:-1], f"{chosen[-1]} {payoff_tag}"]
     short_kw = " ".join(kw_words[:3]) or "this"
     return [

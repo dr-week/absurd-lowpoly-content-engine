@@ -119,10 +119,10 @@ def build_public_v1_router(provider: BaseLLMProvider) -> APIRouter:
         return {"ok": True, "entry": saved.model_dump(mode="json")}
 
     @router.get("/topics/suggest")
-    async def v1_suggest_topics(niche: str = "", count: int = 10) -> dict[str, Any]:
+    async def v1_suggest_topics(niche: str = "", count: int = 10, seed: int | None = None) -> dict[str, Any]:
         from absurd_engine.generators.topic_improver import suggest_clear_topics
 
-        items = suggest_clear_topics(niche=niche, count=count)
+        items = suggest_clear_topics(niche=niche, count=count, seed=seed)
         return {"count": len(items), "topics": items}
 
     @router.get("/docs/quickstart")
