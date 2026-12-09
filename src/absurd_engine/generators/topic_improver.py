@@ -33,13 +33,30 @@ _SUBJECTS: tuple[tuple[str, str, str], ...] = (
     ("tea", "Milk Tea", "curiosity"),
 )
 
+_DYNAMIC_SUBJECTS: tuple[tuple[str, str, str], ...] = (
+    ("daily", "Group Trip Splits", "rage_bait"),
+    ("food", "Leftover Pizza Reheating", "curiosity"),
+    ("office", "Office Slack Pings", "rage_bait"),
+    ("travel", "Airport Gate Boarding", "rage_bait"),
+    ("home", "Midnight Fridge Raids", "curiosity"),
+    ("money", "Rainy Cab Surge", "rage_bait"),
+    ("cooking", "Sunday Meal Prep", "curiosity"),
+    ("tech", "Self-Checkout Scanners", "rage_bait"),
+    ("habits", "Weekend Alarm Traps", "curiosity"),
+    ("social", "Group Chat Polls", "curiosity"),
+    ("fitness", "Gym Mirror Rests", "rage_bait"),
+    ("shopping", "Free Shipping Carts", "curiosity"),
+)
+
+_RECENT_SUBJECTS: list[str] = []
+
 _FRAMES: tuple[str, ...] = (
     "Stop Making This {s} Mistake",
     "The Weird Truth About {s}",
     "The Hidden Way {s} Costs You",
     "The 5-Second {s} Fix",
     "What Nobody Notices About {s}",
-    "3 Signs Your {s} Is Wrong",
+    "3 Signs Your {s} Needs Fixing",
     "What Happens When You Change {s}",
     "The Hidden Rule Behind {s}",
 )
@@ -79,14 +96,18 @@ def build_clear_title_and_pov(keyword: str, seed_text: str = "") -> tuple[str, s
 
 
 def suggest_clear_topics(niche: str = "", count: int = 10, seed: int | None = None) -> list[dict[str, Any]]:
-    """Synthesize fresh, non-repeating topics from 24 subjects x 8 frames (192 combinations)."""
+    """Synthesize fresh, non-repeating topics across 36 subjects x 8 frames (288 combinations)."""
     rng = random.Random(seed) if seed is not None else random.Random()
-    pool = list(_SUBJECTS)
+    pool = list(_SUBJECTS) + list(_DYNAMIC_SUBJECTS)
     if niche.strip():
         needle = niche.strip().lower()
         filtered = [s for s in pool if needle in s[0] or needle in s[1].lower()]
         if filtered:
             pool = filtered
+    if seed is None and len(pool) > count:
+        fresh = [s for s in pool if s[1] not in _RECENT_SUBJECTS]
+        if len(fresh) >= count:
+            pool = fresh
     rng.shuffle(pool)
 
     frames = list(_FRAMES)
@@ -96,4 +117,8 @@ def suggest_clear_topics(niche: str = "", count: int = 10, seed: int | None = No
         frame = rng.choice(frames)
         topic = frame.format(s=subj)
         out.append({"niche": n_key, "subject": subj, "topic": topic, "hook_type": h_type})
+        if seed is None:
+            _RECENT_SUBJECTS.append(subj)
+            if len(_RECENT_SUBJECTS) > 18:
+                _RECENT_SUBJECTS.pop(0)
     return out

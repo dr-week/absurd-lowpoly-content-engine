@@ -41,7 +41,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/generators/sentence_polisher.py` | 90 | OK | `polish_sentence`, `pick_role_followup`, `polish_beat_sequence` | Micro-module: Natural Spoken Sentence Formation & Flow Polisher. |
 | `src/absurd_engine/generators/storyboard_builder.py` | 73 | OK | `render_storyboard_prompt`, `build_storyboard_user_prompt`, `generate_storyboard` | Module 2: 6-frame 3x2 Storyboard spec generator and canonical prompt renderer. |
 | `src/absurd_engine/generators/summarizer.py` | 110 | OK | `summarize_text`, `summarize_script_beats`, `format_cowriter_brief` | Micro-module: Zero-LLM Extractive Summarizer & Natural Co-Writer Communication. |
-| `src/absurd_engine/generators/topic_improver.py` | 99 | OK | `build_clear_title_and_pov`, `suggest_clear_topics` | Micro-module: Hybrid Combinatorial Topic & Title Generator (Zero Repeats). |
+| `src/absurd_engine/generators/topic_improver.py` | 124 | OK | `build_clear_title_and_pov`, `suggest_clear_topics` | Micro-module: Hybrid Combinatorial Topic & Title Generator (Zero Repeats). |
 | `src/absurd_engine/generators/topic_quality_auditor.py` | 36 | OK | `audit_topic_output` | Micro-module: Robotic Jargon & Topic Quality Auditor. |
 | `src/absurd_engine/generators/trendjack_baits.py` | 85 | OK | `build_topic_specific_hook_and_payoff`, `generate_trendjack_topics` | Micro-module: Trendjacking & Viral Bait Generator (Curiosity, Rage, FOMO, Relatable). |
 | `src/absurd_engine/generators/video_builder.py` | 141 | OK | `render_video_prompt`, `build_video_user_prompt`, `generate_video_script` | Module 3: 20-second 9:16 vertical Video Prompt generator and canonical renderer. |

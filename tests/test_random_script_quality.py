@@ -91,3 +91,12 @@ def test_online_research_automation_and_api(tmp_path: Path) -> None:
     assert resp.status_code == 200
     assert resp.json()["researched_count"] == 1
 
+
+def test_consecutive_random_topics_do_not_repeat() -> None:
+    first = {t["subject"] for t in suggest_clear_topics(count=5)}
+    second = {t["subject"] for t in suggest_clear_topics(count=5)}
+    assert len(first) == 5
+    assert len(second) == 5
+    assert first.isdisjoint(second)
+
+
