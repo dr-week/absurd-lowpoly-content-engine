@@ -28,16 +28,16 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/generators/algorithm_signals.py` | 81 | `build_algorithm_signals`, `validate_algorithm_signals`, `format_algorithm_signals_yaml` | Micro-module: 6-Signal Instagram Algorithm Optimization & Validator. |
 | `src/absurd_engine/generators/anime_reel_builder.py` | 477 | `render_anime_reel_yaml`, `render_voiceover_srt`, `generate_anime_reel` | Module: <10s 9:16 Anime-Meets-Reality Reel Script & Video Prompt Generator. |
 | `src/absurd_engine/generators/event_reel_builder.py` | 134 | `render_event_reel_yaml`, `generate_event_reel` | Module: <10s 9:16 Wide+Drone Commercial / Event Reel Prompt Generator (<80 LOC). |
-| `src/absurd_engine/generators/hook_archetypes.py` | 67 | `resolve_hook_type`, `get_ask_tag`, `apply_hook_archetype` | Micro-module: Selectable hook archetypes (curiosity, rage_bait, auto). |
+| `src/absurd_engine/generators/hook_archetypes.py` | 78 | `resolve_hook_type`, `get_ask_tag`, `apply_hook_archetype` | Micro-module: Selectable hook archetypes (curiosity, rage_bait, auto). |
 | `src/absurd_engine/generators/human_comedy_scenarios.py` | 85 | `is_relatable_human_query`, `pick_human_comedy_scenario` | Micro-module: Relatable Human Behavior & Everyday POV Comedy Scenarios. |
 | `src/absurd_engine/generators/idea_generator.py` | 67 | `build_idea_user_prompt`, `generate_ideas` | Module 1: Surreal & unpredictable Indian low-poly premise generator. |
-| `src/absurd_engine/generators/keyword_script_builder.py` | 868 | `parse_keyword_and_duration`, `parse_requested_part_count`, `generate_keyword_script` | Module: Any-Keyword & Custom-Duration Script Generator (2.3 words/sec pacing). |
+| `src/absurd_engine/generators/keyword_script_builder.py` | 878 | `parse_keyword_and_duration`, `parse_requested_part_count`, `generate_keyword_script` | Module: Any-Keyword & Custom-Duration Script Generator (2.3 words/sec pacing). |
 | `src/absurd_engine/generators/pipeline.py` | 178 | `generate_episode` | End-to-end episode generation pipeline: Fused (1-call) or Modular (3-call) + Auto-Repair Lint Loop. |
 | `src/absurd_engine/generators/poster_builder.py` | 133 | `generate_poster_storyboard`, `generate_poster_prompt` | Module: Flat Front-Facing 9:16 Luxury Invitation & Poster Prompt Builder. |
 | `src/absurd_engine/generators/retention_pacing.py` | 61 | `assign_open_loop_tag`, `tag_open_loop_beats`, `build_3step_system_prompt` | Micro-module: 3-Step Open-Loop Retention Pacing (Ask -> Strengthen -> Answer). |
 | `src/absurd_engine/generators/retention_script_builder.py` | 73 | `generate_retention_script` | Module: 5-Part Behavioral Video Retention Architect & Scriptwriter. |
 | `src/absurd_engine/generators/storyboard_builder.py` | 73 | `render_storyboard_prompt`, `build_storyboard_user_prompt`, `generate_storyboard` | Module 2: 6-frame 3x2 Storyboard spec generator and canonical prompt renderer. |
-| `src/absurd_engine/generators/topic_improver.py` | 51 | `build_clear_title_and_pov`, `suggest_clear_topics` | Micro-module: Spoken-Style, Jargon-Free Topic & Title Improver for Short Reels. |
+| `src/absurd_engine/generators/topic_improver.py` | 62 | `build_clear_title_and_pov`, `suggest_clear_topics` | Micro-module: Spoken-Style, Jargon-Free Topic & Title Improver for Short Reels. |
 | `src/absurd_engine/generators/video_builder.py` | 141 | `render_video_prompt`, `build_video_user_prompt`, `generate_video_script` | Module 3: 20-second 9:16 vertical Video Prompt generator and canonical renderer. |
 | `src/absurd_engine/hybrid/__init__.py` | 1 | — | Micro-modular Zero-LLM Hybrid Content Engine (TF-IDF + FTS5 Retrieval + Constraints). |
 | `src/absurd_engine/hybrid/hybrid_assembler.py` | 55 | `generate_hybrid_script` | Micro-module: Zero-Cost Hybrid Script Assembler (TF-IDF + FTS5/Slang Retrieval + Constraints). |
@@ -116,7 +116,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/backup_sync.ts` | 71 | `StudioBackupPayload`, `exportStudioBackup`, `restoreStudioBackup` |
 | `web/src/engine/character_variability.ts` | 109 | `CharacterArchetype`, `formatCastPair`, `pickSituationCastDirective`, `cycleSituationCast` |
 | `web/src/engine/chat/chat_engine.ts` | 109 | `sanitizeChatText`, `enforcePartLimit`, `generateChatReply` |
-| `web/src/engine/chat/chat_prompts.ts` | 500 | `CHAT_STARTERS`, `CHAT_SLASH_CHIPS`, `buildChatSystemPrompt`, `buildOfflineCowriterReply` |
+| `web/src/engine/chat/chat_prompts.ts` | 509 | `CHAT_STARTERS`, `CHAT_SLASH_CHIPS`, `buildChatSystemPrompt`, `buildOfflineCowriterReply` |
 | `web/src/engine/chat/chat_providers.ts` | 112 | `callByokChatProvider`, `callFreeChatProvider`, `callChromeNanoProvider`, `fetchOnlineKeywordContext` |
 | `web/src/engine/chat/chat_suggestions.ts` | 216 | `DropupSuggestion`, `pickRandomTopic`, `getDropupSuggestions`, `fetchBackendSuggestions` |
 | `web/src/engine/chat/human_comedy_scenarios.ts` | 81 | `HumanComedyScenario`, `isRelatableHumanQuery`, `pickHumanComedyScenario` |
@@ -154,7 +154,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/script/byok_router.ts` | 46 | `ByokProvider`, `compileWithByokOrFallback` |
 | `web/src/engine/script/delivery_cues.ts` | 26 | `CueKind`, `DeliveryCue`, `DELIVERY_CUES`, `insertCueAtEnd`, `stripAllCues` |
 | `web/src/engine/script/gemini_compiler.ts` | 56 | `compileWithGemini` |
-| `web/src/engine/script/hook_archetypes.ts` | 49 | `HookType`, `ResolvedHookType`, `resolveHookType`, `getAskTag`, `applyHookArchetype` |
+| `web/src/engine/script/hook_archetypes.ts` | 62 | `HookType`, `ResolvedHookType`, `resolveHookType`, `getAskTag`, `applyHookArchetype` |
 | `web/src/engine/script/intent_classifier.ts` | 54 | `classifyIntent` |
 | `web/src/engine/script/pacing_calc.ts` | 38 | `WORDS_PER_SEC`, `PAUSE_1S_PENALTY_WORDS`, `PAUSE_2S_PENALTY_WORDS`, `countSpokenWords`, `countPausePenaltyWords`, `computeWordBudget` |
 | `web/src/engine/script/retention_pacing.ts` | 36 | `RetentionBeatTag`, `assignRetentionTag`, `formatBeatWithRetentionTag`, `build3StepSystemInstruction` |
@@ -165,7 +165,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/script/slang_genz.ts` | 18 | `GENZ_SLANGS` |
 | `web/src/engine/script/slang_hinglish.ts` | 16 | `HINGLISH_SLANGS` |
 | `web/src/engine/script/slang_types.ts` | 7 | `SlangDictionaryEntry` |
-| `web/src/engine/script/topic_improver.ts` | 38 | `ClearTopicIdea`, `CLEAR_TOPICS`, `buildClearTitleAndPov` |
+| `web/src/engine/script/topic_improver.ts` | 50 | `ClearTopicIdea`, `CLEAR_TOPICS`, `buildClearTitleAndPov` |
 | `web/src/engine/script/visual_gate.ts` | 14 | `sanitizeAudioFirst`, `extractVisualCues` |
 | `web/src/engine/sequel_engine.ts` | 37 | `buildPart2Topic` |
 | `web/src/engine/speech_dictation.ts` | 39 | `isSpeechDictationSupported`, `startVoiceDictation` |
