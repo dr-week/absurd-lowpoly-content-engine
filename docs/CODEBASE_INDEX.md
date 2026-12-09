@@ -1,10 +1,10 @@
 # Modular Codebase Index (Auto-Generated)
 
-- **Backend Python Modules:** `74`
-- **Frontend TypeScript Modules:** `156`
+- **Backend Python Modules:** `75`
+- **Frontend TypeScript Modules:** `157`
 - **SCSS Stylesheets:** `14`
 - **Backend Test Suites:** `21`
-- **Total Indexed Files:** `244`
+- **Total Indexed Files:** `246`
 
 Run `uv run python -m absurd_engine.code_indexer` to refresh this index automatically.
 
@@ -33,7 +33,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/generators/hook_archetypes.py` | 87 | OK | `resolve_hook_type`, `get_ask_tag`, `apply_hook_archetype` | Micro-module: Selectable hook archetypes (curiosity, rage_bait, auto). |
 | `src/absurd_engine/generators/human_comedy_scenarios.py` | 85 | OK | `is_relatable_human_query`, `pick_human_comedy_scenario` | Micro-module: Relatable Human Behavior & Everyday POV Comedy Scenarios. |
 | `src/absurd_engine/generators/idea_generator.py` | 67 | OK | `build_idea_user_prompt`, `generate_ideas` | Module 1: Surreal & unpredictable Indian low-poly premise generator. |
-| `src/absurd_engine/generators/keyword_script_builder.py` | 933 | LARGE | `parse_keyword_and_duration`, `parse_requested_part_count`, `generate_keyword_script` | Module: Any-Keyword & Custom-Duration Script Generator (2.3 words/sec pacing). |
+| `src/absurd_engine/generators/keyword_script_builder.py` | 934 | LARGE | `parse_keyword_and_duration`, `parse_requested_part_count`, `generate_keyword_script` | Module: Any-Keyword & Custom-Duration Script Generator (2.3 words/sec pacing). |
 | `src/absurd_engine/generators/pipeline.py` | 178 | LARGE | `generate_episode` | End-to-end episode generation pipeline: Fused (1-call) or Modular (3-call) + Auto-Repair Lint Loop. |
 | `src/absurd_engine/generators/poster_builder.py` | 133 | OK | `generate_poster_storyboard`, `generate_poster_prompt` | Module: Flat Front-Facing 9:16 Luxury Invitation & Poster Prompt Builder. |
 | `src/absurd_engine/generators/retention_pacing.py` | 61 | OK | `assign_open_loop_tag`, `tag_open_loop_beats`, `build_3step_system_prompt` | Micro-module: 3-Step Open-Loop Retention Pacing (Ask -> Strengthen -> Answer). |
@@ -48,7 +48,8 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/hybrid/__init__.py` | 1 | OK | — | Micro-modular Zero-LLM Hybrid Content Engine (TF-IDF + FTS5 Retrieval + Constraints). |
 | `src/absurd_engine/hybrid/db_unified.py` | 112 | OK | `UnifiedContentDB` | Micro-module: Unified FTS5 Knowledge, Meme, Slang & Winning Scripts DB Facade. |
 | `src/absurd_engine/hybrid/design_languages.py` | 57 | OK | `pick_design_language` | Micro-module: Randomized Visual Design Languages for Hybrid Scripts. |
-| `src/absurd_engine/hybrid/hybrid_assembler.py` | 130 | OK | `generate_hybrid_script` | Micro-module: Zero-Cost Hybrid Script Assembler (TF-IDF + Subject Arcs + Design Languages). |
+| `src/absurd_engine/hybrid/duration_categorizer.py` | 48 | OK | `categorize_duration`, `categorize_topic` | Micro-module: Topic & Script Categorization by Duration Tier and Niche. |
+| `src/absurd_engine/hybrid/hybrid_assembler.py` | 133 | OK | `generate_hybrid_script` | Micro-module: Zero-Cost Hybrid Script Assembler (TF-IDF + Subject Arcs + Design Languages). |
 | `src/absurd_engine/hybrid/intent_classifier.py` | 63 | OK | `classify_intent` | Micro-module: Lightweight Pure-Python TF-IDF Intent & Niche Classifier (<1ms). |
 | `src/absurd_engine/hybrid/match_math.py` | 141 | OK | `PacingMetrics`, `RetentionScore`, `fuzzy_match_score`, `calculate_pacing_metrics`, `calculate_retention_score` | Micro-module: Mathematical Formulas, Structured Scoring & General System Calculators. |
 | `src/absurd_engine/hybrid/online_research_auto.py` | 55 | OK | `auto_research_topics`, `get_or_learn_grounding` | Micro-module: Automated Online Research Integration for Hybrid Engine & Unified DB. |
@@ -170,6 +171,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/script/blueprints_types.ts` | 22 | OK | `BeatRole`, `BlueprintBeat`, `ScriptBlueprint` |
 | `web/src/engine/script/byok_router.ts` | 46 | OK | `ByokProvider`, `compileWithByokOrFallback` |
 | `web/src/engine/script/delivery_cues.ts` | 26 | OK | `CueKind`, `DeliveryCue`, `DELIVERY_CUES`, `insertCueAtEnd`, `stripAllCues` |
+| `web/src/engine/script/duration_categorizer.ts` | 28 | OK | `DurationTier`, `DurationCategory`, `categorizeDuration`, `categorizeTopic` |
 | `web/src/engine/script/gemini_compiler.ts` | 56 | OK | `compileWithGemini` |
 | `web/src/engine/script/hook_archetypes.ts` | 62 | OK | `HookType`, `ResolvedHookType`, `resolveHookType`, `getAskTag`, `applyHookArchetype` |
 | `web/src/engine/script/intent_classifier.ts` | 54 | OK | `classifyIntent` |

@@ -100,3 +100,16 @@ def test_consecutive_random_topics_do_not_repeat() -> None:
     assert first.isdisjoint(second)
 
 
+def test_duration_and_topic_categorization() -> None:
+    res_10 = generate_hybrid_script("Morning Coffee", duration_seconds=10)
+    assert res_10["duration_category"]["tier"] == "micro_punch"
+    assert res_10["topic_category"] == "food_and_drink"
+
+    res_20 = generate_hybrid_script("Morning Coffee", duration_seconds=20)
+    assert res_20["duration_category"]["tier"] == "short_reel"
+
+    res_45 = generate_hybrid_script("Morning Coffee", duration_seconds=45)
+    assert res_45["duration_category"]["tier"] == "deep_story"
+
+
+

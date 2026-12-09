@@ -97,6 +97,7 @@ def generate_hybrid_script(
 
     beat_summary = summarize_script_beats([b.spoken_line for b in res.beats], title=res.keyword)
     cowriter_note = format_cowriter_brief(res.keyword, res.hook_type, beat_summary["tldr"], plat_push.get("improvise_tips", []))
+    from absurd_engine.hybrid.duration_categorizer import categorize_duration, categorize_topic
     from absurd_engine.hybrid.online_research_auto import get_or_learn_grounding
 
     grounding = get_or_learn_grounding(res.keyword, db_path=db_path, auto_fetch=False)
@@ -106,6 +107,8 @@ def generate_hybrid_script(
         "engine": "hybrid_zero_llm",
         "intent": intent,
         "intent_confidence": confidence,
+        "topic_category": categorize_topic(res.keyword, intent),
+        "duration_category": categorize_duration(res.target_duration_seconds),
         "design_language": design,
         "topic": res.keyword,
         "hook_type": res.hook_type,

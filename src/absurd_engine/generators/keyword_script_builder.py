@@ -268,6 +268,7 @@ _DANGLING_WORDS = frozenset(
         "since", "because", "when", "where", "if", "though", "although",
         "got", "made", "took", "gave", "left", "said", "puts", "keeps", "asks",
         "has", "have", "had", "does", "did", "will", "would", "can", "could", "should",
+        "next", "stuck", "someone", "something",
     }
 )
 
@@ -595,7 +596,7 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
                 "One hidden habit quietly ruins the outcome.",
                 "Fixing that one piece changes everything fast.",
                 "Start small today instead of guessing.",
-                f"Save this before your next {short_kw}.",
+                f"Save this {short_kw} tip.",
             ],
             [
                 f"What actually breaks {short_kw} in seconds?",
@@ -603,7 +604,7 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
                 "Adding more noise only pushes people away.",
                 "One clear move beats ten complicated steps.",
                 "Test the simple fix before spending more.",
-                f"Share this with someone stuck on {short_kw}.",
+                f"Share this {short_kw} fix.",
             ],
             [
                 f"Here's what nobody says about {short_kw}.",
@@ -611,7 +612,7 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
                 "One small tweak flips the whole result.",
                 "Try the opposite approach just once today.",
                 "Notice how fast things feel lighter.",
-                f"Save this for your next {short_kw}.",
+                f"Save this {short_kw} rule.",
             ],
         )
         chosen = list(random.Random().choice(pools))

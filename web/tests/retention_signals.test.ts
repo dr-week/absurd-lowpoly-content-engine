@@ -138,4 +138,13 @@ describe('3-Step Open-Loop + 6-Signal IG Optimizer', () => {
     expect(check.hasPrematureEnding).toBe(false);
     expect(check.hasCleanClosure).toBe(true);
   });
+
+  it('categorizes duration tiers and topic niches via duration_categorizer', async () => {
+    const { categorizeDuration, categorizeTopic } = await import('../src/engine/script/duration_categorizer');
+    expect(categorizeDuration(10).tier).toBe('micro_punch');
+    expect(categorizeDuration(20).tier).toBe('short_reel');
+    expect(categorizeDuration(45).tier).toBe('deep_story');
+    expect(categorizeTopic('Morning Coffee')).toBe('food_and_drink');
+    expect(categorizeTopic('Slow Wi-Fi')).toBe('tech_and_gear');
+  });
 });
