@@ -37,7 +37,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/generators/retention_pacing.py` | 61 | `assign_open_loop_tag`, `tag_open_loop_beats`, `build_3step_system_prompt` | Micro-module: 3-Step Open-Loop Retention Pacing (Ask -> Strengthen -> Answer). |
 | `src/absurd_engine/generators/retention_script_builder.py` | 73 | `generate_retention_script` | Module: 5-Part Behavioral Video Retention Architect & Scriptwriter. |
 | `src/absurd_engine/generators/storyboard_builder.py` | 73 | `render_storyboard_prompt`, `build_storyboard_user_prompt`, `generate_storyboard` | Module 2: 6-frame 3x2 Storyboard spec generator and canonical prompt renderer. |
-| `src/absurd_engine/generators/topic_improver.py` | 51 | `build_clear_title_and_pov`, `suggest_clear_topics` | Micro-module: Clear, Jargon-Free Topic & Title Improver for Everyday Audiences. |
+| `src/absurd_engine/generators/topic_improver.py` | 51 | `build_clear_title_and_pov`, `suggest_clear_topics` | Micro-module: Spoken-Style, Jargon-Free Topic & Title Improver for Short Reels. |
 | `src/absurd_engine/generators/video_builder.py` | 141 | `render_video_prompt`, `build_video_user_prompt`, `generate_video_script` | Module 3: 20-second 9:16 vertical Video Prompt generator and canonical renderer. |
 | `src/absurd_engine/hybrid/__init__.py` | 1 | — | Micro-modular Zero-LLM Hybrid Content Engine (TF-IDF + FTS5 Retrieval + Constraints). |
 | `src/absurd_engine/hybrid/hybrid_assembler.py` | 55 | `generate_hybrid_script` | Micro-module: Zero-Cost Hybrid Script Assembler (TF-IDF + FTS5/Slang Retrieval + Constraints). |
