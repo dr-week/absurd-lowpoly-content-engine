@@ -1,9 +1,9 @@
 # Modular Codebase Index (Auto-Generated)
 
-- **Backend Python Modules:** `64`
-- **Frontend TypeScript Modules:** `152`
+- **Backend Python Modules:** `66`
+- **Frontend TypeScript Modules:** `153`
 - **SCSS Stylesheets:** `14`
-- **Total Indexed Files:** `230`
+- **Total Indexed Files:** `233`
 
 Run `uv run python -m absurd_engine.code_indexer` to refresh this index automatically.
 
@@ -13,7 +13,8 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | :--- | :---: | :--- | :--- |
 | `src/absurd_engine/__init__.py` | 3 | — | Absurd Low-Poly Content Engine — backend for PS1/N64 absurdist storyboards and video prompts. |
 | `src/absurd_engine/ad_buying.py` | 78 | `AdCampaignMetrics`, `AdActionRecommendation`, `evaluate_ad_campaign` | Phase 1-2 Bounded Ad-Buying Guardrail, Fatigue Detector & HITL Decision Engine. |
-| `src/absurd_engine/api.py` | 800 | `VideoFromIdeaRequest`, `EpisodeExportResponse`, `BatchExportResponse`, `LintEpisodeRequest`, `create_app` | FastAPI backend for the Absurd Low-Poly Content Engine (UI-ready REST API). |
+| `src/absurd_engine/algo_api.py` | 30 | `build_algo_router` | Micro-module: /v1/algo/* Endpoints for Instagram Reels & YouTube Shorts Intelligence. |
+| `src/absurd_engine/api.py` | 802 | `VideoFromIdeaRequest`, `EpisodeExportResponse`, `BatchExportResponse`, `LintEpisodeRequest`, `create_app` | FastAPI backend for the Absurd Low-Poly Content Engine (UI-ready REST API). |
 | `src/absurd_engine/benchmark.py` | 172 | `estimate_tokens`, `BenchmarkComparison`, `run_token_benchmark` | Token efficiency benchmark: compares manual prompting, v1 modular, and v2 fused engine. |
 | `src/absurd_engine/chat_logger.py` | 58 | `log_chat_turn`, `list_chat_logs` | Automatic Chat System Logger — writes structured JSONL logs into `logs/chat/`. |
 | `src/absurd_engine/cli.py` | 294 | `trends`, `idea`, `generate`, `batch`, `history` | Typer + Rich CLI for generating PS1/N64 absurdist ideas, storyboards, 20s video prompts, trends, and |
@@ -43,9 +44,10 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/generators/video_builder.py` | 141 | `render_video_prompt`, `build_video_user_prompt`, `generate_video_script` | Module 3: 20-second 9:16 vertical Video Prompt generator and canonical renderer. |
 | `src/absurd_engine/hybrid/__init__.py` | 1 | — | Micro-modular Zero-LLM Hybrid Content Engine (TF-IDF + FTS5 Retrieval + Constraints). |
 | `src/absurd_engine/hybrid/design_languages.py` | 57 | `pick_design_language` | Micro-module: Randomized Visual Design Languages for Hybrid Scripts. |
-| `src/absurd_engine/hybrid/hybrid_assembler.py` | 100 | `generate_hybrid_script` | Micro-module: Zero-Cost Hybrid Script Assembler (TF-IDF + Subject Arcs + Design Languages). |
+| `src/absurd_engine/hybrid/hybrid_assembler.py` | 108 | `generate_hybrid_script` | Micro-module: Zero-Cost Hybrid Script Assembler (TF-IDF + Subject Arcs + Design Languages). |
 | `src/absurd_engine/hybrid/intent_classifier.py` | 63 | `classify_intent` | Micro-module: Lightweight Pure-Python TF-IDF Intent & Niche Classifier (<1ms). |
 | `src/absurd_engine/hybrid/match_math.py` | 141 | `PacingMetrics`, `RetentionScore`, `fuzzy_match_score`, `calculate_pacing_metrics`, `calculate_retention_score` | Micro-module: Mathematical Formulas, Structured Scoring & General System Calculators. |
+| `src/absurd_engine/hybrid/platform_algo.py` | 75 | `score_platform_push`, `get_platform_insights` | Micro-module: Instagram Reels & YouTube Shorts Algorithm Push Intelligence. |
 | `src/absurd_engine/hybrid/retrieval_ranker.py` | 74 | `load_feedback_weights`, `retrieve_ranked_dialogs` | Micro-module: FTS5 Meme/Slang Retrieval + Thumbs Up/Down Feedback Ranker. |
 | `src/absurd_engine/hybrid/subject_beats.py` | 148 | `match_subject_beats` | Micro-module: Subject-Grounded Logical 4-Beat Story Arcs for the Hybrid Engine. |
 | `src/absurd_engine/knowledge_db.py` | 114 | `KnowledgeBaseDB` | SQLite FTS5 + JSON1 Structured Dictionary & Fast Knowledge-Base Engine. |
@@ -164,6 +166,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/script/intent_classifier.ts` | 54 | `classifyIntent` |
 | `web/src/engine/script/match_math.ts` | 88 | `PacingMetrics`, `fuzzyMatchScore`, `calculatePacingMetrics` |
 | `web/src/engine/script/pacing_calc.ts` | 38 | `WORDS_PER_SEC`, `PAUSE_1S_PENALTY_WORDS`, `PAUSE_2S_PENALTY_WORDS`, `countSpokenWords`, `countPausePenaltyWords`, `computeWordBudget` |
+| `web/src/engine/script/platform_algo.ts` | 59 | `PlatformPushScore`, `PLATFORM_ALGO_INSIGHTS`, `scorePlatformPush` |
 | `web/src/engine/script/retention_pacing.ts` | 36 | `RetentionBeatTag`, `assignRetentionTag`, `formatBeatWithRetentionTag`, `build3StepSystemInstruction` |
 | `web/src/engine/script/script_compiler.ts` | 98 | `CompileOptions`, `normalizeTopic`, `compileScript`, `buildByokScriptPrompt` |
 | `web/src/engine/script/script_types.ts` | 49 | `BeatId`, `BlueprintBeat`, `NicheBlueprint`, `CompiledBeat`, `CompiledScript` |
