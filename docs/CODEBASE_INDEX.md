@@ -1,9 +1,9 @@
 # Modular Codebase Index (Auto-Generated)
 
-- **Backend Python Modules:** `69`
+- **Backend Python Modules:** `71`
 - **Frontend TypeScript Modules:** `155`
 - **SCSS Stylesheets:** `14`
-- **Total Indexed Files:** `238`
+- **Total Indexed Files:** `240`
 
 Run `uv run python -m absurd_engine.code_indexer` to refresh this index automatically.
 
@@ -32,7 +32,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/generators/hook_archetypes.py` | 87 | `resolve_hook_type`, `get_ask_tag`, `apply_hook_archetype` | Micro-module: Selectable hook archetypes (curiosity, rage_bait, auto). |
 | `src/absurd_engine/generators/human_comedy_scenarios.py` | 85 | `is_relatable_human_query`, `pick_human_comedy_scenario` | Micro-module: Relatable Human Behavior & Everyday POV Comedy Scenarios. |
 | `src/absurd_engine/generators/idea_generator.py` | 67 | `build_idea_user_prompt`, `generate_ideas` | Module 1: Surreal & unpredictable Indian low-poly premise generator. |
-| `src/absurd_engine/generators/keyword_script_builder.py` | 928 | `parse_keyword_and_duration`, `parse_requested_part_count`, `generate_keyword_script` | Module: Any-Keyword & Custom-Duration Script Generator (2.3 words/sec pacing). |
+| `src/absurd_engine/generators/keyword_script_builder.py` | 930 | `parse_keyword_and_duration`, `parse_requested_part_count`, `generate_keyword_script` | Module: Any-Keyword & Custom-Duration Script Generator (2.3 words/sec pacing). |
 | `src/absurd_engine/generators/pipeline.py` | 178 | `generate_episode` | End-to-end episode generation pipeline: Fused (1-call) or Modular (3-call) + Auto-Repair Lint Loop. |
 | `src/absurd_engine/generators/poster_builder.py` | 133 | `generate_poster_storyboard`, `generate_poster_prompt` | Module: Flat Front-Facing 9:16 Luxury Invitation & Poster Prompt Builder. |
 | `src/absurd_engine/generators/retention_pacing.py` | 61 | `assign_open_loop_tag`, `tag_open_loop_beats`, `build_3step_system_prompt` | Micro-module: 3-Step Open-Loop Retention Pacing (Ask -> Strengthen -> Answer). |
@@ -46,12 +46,14 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/generators/video_builder.py` | 141 | `render_video_prompt`, `build_video_user_prompt`, `generate_video_script` | Module 3: 20-second 9:16 vertical Video Prompt generator and canonical renderer. |
 | `src/absurd_engine/hybrid/__init__.py` | 1 | — | Micro-modular Zero-LLM Hybrid Content Engine (TF-IDF + FTS5 Retrieval + Constraints). |
 | `src/absurd_engine/hybrid/design_languages.py` | 57 | `pick_design_language` | Micro-module: Randomized Visual Design Languages for Hybrid Scripts. |
-| `src/absurd_engine/hybrid/hybrid_assembler.py` | 123 | `generate_hybrid_script` | Micro-module: Zero-Cost Hybrid Script Assembler (TF-IDF + Subject Arcs + Design Languages). |
+| `src/absurd_engine/hybrid/hybrid_assembler.py` | 142 | `generate_hybrid_script` | Micro-module: Zero-Cost Hybrid Script Assembler (TF-IDF + Subject Arcs + Design Languages). |
 | `src/absurd_engine/hybrid/intent_classifier.py` | 63 | `classify_intent` | Micro-module: Lightweight Pure-Python TF-IDF Intent & Niche Classifier (<1ms). |
 | `src/absurd_engine/hybrid/match_math.py` | 141 | `PacingMetrics`, `RetentionScore`, `fuzzy_match_score`, `calculate_pacing_metrics`, `calculate_retention_score` | Micro-module: Mathematical Formulas, Structured Scoring & General System Calculators. |
 | `src/absurd_engine/hybrid/platform_algo.py` | 75 | `score_platform_push`, `get_platform_insights` | Micro-module: Instagram Reels & YouTube Shorts Algorithm Push Intelligence. |
 | `src/absurd_engine/hybrid/retrieval_ranker.py` | 74 | `load_feedback_weights`, `retrieve_ranked_dialogs` | Micro-module: FTS5 Meme/Slang Retrieval + Thumbs Up/Down Feedback Ranker. |
+| `src/absurd_engine/hybrid/scene_action_builder.py` | 61 | `build_grounded_scene_actions`, `sync_yaml_actions_and_signals` | Micro-module: Topic-Grounded Visual Scene Action Builder (Zero Robotic Boilerplate). |
 | `src/absurd_engine/hybrid/subject_beats.py` | 148 | `match_subject_beats` | Micro-module: Subject-Grounded Logical 4-Beat Story Arcs for the Hybrid Engine. |
+| `src/absurd_engine/hybrid/subject_beats_extra.py` | 28 | `match_extra_subject_beats` | Micro-module: Additional Subject-Grounded 4-Beat Story Arcs. |
 | `src/absurd_engine/knowledge_db.py` | 114 | `KnowledgeBaseDB` | SQLite FTS5 + JSON1 Structured Dictionary & Fast Knowledge-Base Engine. |
 | `src/absurd_engine/llm/__init__.py` | 6 | — | Provider-agnostic LLM adapters. |
 | `src/absurd_engine/llm/anthropic.py` | 55 | `AnthropicProvider` | Anthropic Messages API provider. |
