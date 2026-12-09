@@ -1,21 +1,21 @@
 {
-  "updated_at": "2026-12-08T22:53:51.048905+00:00",
+  "updated_at": "2026-12-09T08:53:55.083722+00:00",
   "count": 30,
   "keywords": [
     "scientists",
     "discover",
     "mysterious",
     "black",
-    "evolution",
-    "living",
-    "million-year-old",
-    "beneath",
     "brain",
+    "evolution",
+    "human",
+    "living",
+    "beneath",
     "cells",
     "decades",
     "hidden",
     "holes",
-    "human",
+    "million-year-old",
     "secret",
     "these",
     "time",
@@ -39,6 +39,12 @@
     "build"
   ],
   "trends": [
+    {
+      "title": "Man starts seeing his cat’s eyes on human faces after brain surgery",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Tue, 08 Dec 2026 23:22:14 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261208005142.htm"
+    },
     {
       "title": "Scientists discover fish from the 1800s still swimming in an American river",
       "source": "ScienceDaily Strange & Offbeat",
@@ -212,12 +218,6 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Thu, 19 Nov 2026 22:17:52 EST",
       "url": "https://www.sciencedaily.com/releases/2026/11/261118065531.htm"
-    },
-    {
-      "title": "This 6-million-year-old whale may have had the most crooked face in mammal history",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Thu, 19 Nov 2026 05:59:55 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261118065528.htm"
     }
   ]
 }
