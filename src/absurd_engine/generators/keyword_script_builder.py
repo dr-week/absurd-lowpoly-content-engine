@@ -396,12 +396,13 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
     is_event_promo = bool(re.search(r"\b(job fair|hiring|walk-?in|career|recruitment|event|expo|workshop|festival|college fest|fest|goa|promote|promo)\b", q, re.I))
     is_wedding = bool(re.search(r"\b(wedding|dj|baraat|sangeet|shaadi|dulha|dulhan)\b", q, re.I))
     is_landlord = bool(re.search(r"\b(landlord|deposits?|painting charges|broker|flatmate|pg|hostel warden)\b", q, re.I))
-    is_family = bool(re.search(r"\b(dad|papa|mom|mummy|parent|rishtedar|aunt|uncle|sharma|wifi|router|tv|ac|remote)\b", q, re.I))
+    is_family = bool(re.search(r"\b(dads?|papa|moms?|mummy|parents?|rishtedar|aunt|uncle|sharma|wifi|router|tv|ac|remote|air[\s-]*fryer)\b", q, re.I))
     is_dating = bool(re.search(r"\b(breakup|ex|crush|date|tinder|hinge|ghost|text|reply|love|situationship)\b", q, re.I))
     is_fitness = bool(re.search(r"\b(gym|protein|trainer|workout|leg day|diet|creatine|cardio|scam)\b", q, re.I))
     is_delivery = bool(re.search(r"\b(zomato|swiggy|zepto|blinkit|delivery|order|rider|coupon|parcel)\b", q, re.I))
     is_civic = bool(re.search(r"\b(monsoon|pothole|bmc|traffic|metro|auto|rickshaw|train|local|rain)\b", q, re.I))
-    is_food = bool(re.search(r"\b(chai|tea|coffee|cold brew|maggi|food|samosa|pizza|biryani|cafe|stall|hotel|snack)\b", q, re.I))
+    is_drink = bool(re.search(r"\b(chai|tea|coffee|cold brew|latte|espresso|matcha)\b", q, re.I))
+    is_food = bool(re.search(r"\b(maggi|noodles|pasta|food|samosa|pizza|biryani|cafe|stall|hotel|snack)\b", q, re.I))
     is_brand_ad = bool(re.search(r"\b(brand|skincare|serum|sneaker|app|saas|ai\s+resume|builder|fintech|upi\s+app|d2c|launch|product)\b", q, re.I))
     is_money = bool(re.search(r"\b(invoice|client|salary|rent|tax|gst|upi|budget|startup|pitch|deck|founder)\b", q, re.I))
     is_marketing = bool(re.search(r"\b(social media|content|marketing|roas|growth|funnel|hook|algorithm)\b", q, re.I))
@@ -531,7 +532,7 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
             "Read at 11:04, still silent at midnight.",
             "Left on read; time to delete the app.",
         ]
-    if is_food:
+    if is_drink:
         return [
             f"Promised {keyword} in two minutes—watch says twenty.",
             "The kettle screams like an alarm while nobody moves.",
@@ -539,6 +540,15 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
             "Three buyers stare at empty cups in silence.",
             "Extra ginger costs extra patience this morning.",
             "He slides a napkin over: still steeping.",
+        ]
+    if is_food:
+        return [
+            f"Promised {keyword} in two minutes—watch says twenty.",
+            "The pan hisses while three hungry friends hover.",
+            "Someone checks the kitchen every thirty seconds.",
+            "Extra spice turns into an instant group debate.",
+            "Every plate vanishes before anyone sits down.",
+            "One late-night craving never stays simple.",
         ]
     if is_brand_ad:
         return [
@@ -568,47 +578,32 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
             "Fix the first line and watch saves double.",
         ]
     kw_words = keyword.split()
+    short_kw = " ".join(kw_words[:3]) or "this"
     if len(kw_words) >= 4:
         pools = (
             [
-                "Why does everyone miss this early?",
-                "You keep trying harder with zero results.",
+                f"Why does {short_kw} go wrong fast?",
+                "Most people rush past the first warning sign.",
                 "One hidden habit quietly ruins the outcome.",
                 "Fixing that one piece changes everything fast.",
                 "Start small today instead of guessing.",
-                "Save this so you remember tomorrow.",
+                f"Save this before your next {short_kw}.",
             ],
             [
-                "What actually happens in second two?",
-                "First three seconds decide who stays.",
+                f"What actually breaks {short_kw} in seconds?",
+                "The first three seconds decide who stays.",
                 "Adding more noise only pushes people away.",
-                "One clear sentence beats ten fancy slides.",
+                "One clear move beats ten complicated steps.",
                 "Test the simple fix before spending more.",
-                "Follow for more 10-second real-life tips.",
+                f"Share this with someone stuck on {short_kw}.",
             ],
             [
-                "Ever notice where your time goes?",
-                "Every small tap adds up by Friday.",
-                "Nobody notices until the bill arrives.",
-                "Cut one tiny leak and watch it grow.",
-                "Keep the rule simple enough to repeat.",
-                "Send this to a friend who does it.",
-            ],
-            [
-                "Nobody talks about this simple trick.",
-                "You blame luck instead of the routine.",
-                "One tiny tweak flips the whole result.",
-                "Do it once today and watch tomorrow.",
-                "Most people quit right before it works.",
-                "Bookmark this for your next try.",
-            ],
-            [
-                "Here is what nobody tells you.",
-                "Doing the usual thing wastes half your effort.",
-                "One small change saves hours every week.",
+                f"Here's what nobody says about {short_kw}.",
+                "Doing it on autopilot wastes half your effort.",
+                "One small tweak flips the whole result.",
                 "Try the opposite approach just once today.",
                 "Notice how fast things feel lighter.",
-                "Share this with someone who needs it.",
+                f"Save this for your next {short_kw}.",
             ],
         )
         chosen = list(random.Random().choice(pools))

@@ -7,6 +7,8 @@ import re
 _CONTRACTIONS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\bThat is\b"), "That's"),
     (re.compile(r"\bthat is\b"), "that's"),
+    (re.compile(r"\bHere is\b"), "Here's"),
+    (re.compile(r"\bhere is\b"), "here's"),
     (re.compile(r"\bIt is\b"), "It's"),
     (re.compile(r"\bit is\b"), "it's"),
     (re.compile(r"\bDo not\b"), "Don't"),
