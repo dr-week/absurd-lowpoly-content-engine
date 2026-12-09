@@ -6,7 +6,7 @@ import random
 import re
 
 _HUMAN_COMEDY_RE = re.compile(
-    r"\b(what\s+makes\s+us\s+human|human|relatable|overthink|awkward|introvert|brain|sleep|3\s*am|morning|everyday)\b",
+    r"\b(what\s+makes\s+us\s+human|relatable|overthink|awkward|introvert|everyday)\b",
     re.IGNORECASE,
 )
 

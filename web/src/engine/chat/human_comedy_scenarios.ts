@@ -7,7 +7,7 @@ export interface HumanComedyScenario {
   lines: string[];
 }
 
-const HUMAN_COMEDY_RE = /\b(what\s+makes\s+us\s+human|human|relatable|overthink|awkward|introvert|brain|sleep|3\s*am|morning|everyday)\b/i;
+const HUMAN_COMEDY_RE = /\b(what\s+makes\s+us\s+human|relatable|overthink|awkward|introvert|everyday)\b/i;
 
 const HUMAN_SCENARIOS: HumanComedyScenario[] = [
   {

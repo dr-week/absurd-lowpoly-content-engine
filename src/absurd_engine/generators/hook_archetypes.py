@@ -43,12 +43,21 @@ def apply_hook_archetype(
     hook_type: ResolvedHookType,
 ) -> tuple[str, str]:
     """Return (beat_tag, punchy_hook_line) tailored to the selected hook archetype."""
+    words = [w for w in topic.strip().rstrip("?.!").split() if w]
     subj = _short_subject(topic)
     line = base_line.strip()
     tag = get_ask_tag(hook_type)
-    idx = int(hashlib.md5(subj.lower().encode()).hexdigest(), 16)
+    idx = int(hashlib.md5(topic.lower().encode()).hexdigest(), 16)
 
     if hook_type == "rage_bait":
+        if len(words) >= 5:
+            sentence_variants = (
+                "Most people get this completely backwards.",
+                "Stop believing this common myth today.",
+                "You are doing this wrong daily.",
+                "Hot take: this fails in 2s.",
+            )
+            return tag, sentence_variants[idx % len(sentence_variants)]
         variants = (
             f"Stop ruining {subj} with bad hooks.",
             f"Most {subj} advice is completely backwards.",
@@ -59,6 +68,8 @@ def apply_hook_archetype(
 
     if "?" in line and len(line.split()) <= 8:
         return tag, line
+    if len(words) >= 5:
+        return tag, "Wait—why does almost everyone miss this?"
     curiosity_variants = (
         f"Why does {subj} fail in 2s?",
         f"Nobody spotted this {subj} trap yet.",

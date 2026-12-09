@@ -345,14 +345,23 @@ export function buildOfflineCowriterReply(
                           'Comment section asks for the price nobody replied to.',
                           'Fix the first line and watch saves double.',
                         ]
-                      : [
-                          `Why does ${cleanKw.split(' ').slice(0, 3).join(' ')} go sideways so fast?`,
-                          'Everything looks normal for three whole seconds.',
-                          'Then one tiny detail ruins the entire plan.',
-                          'Your friend just stares instead of helping.',
-                          'Backup plan is literally hoping nobody noticed.',
-                          `That is why ${cleanKw.split(' ').slice(0, 3).join(' ')} needs a plan.`,
-                        ];
+                      : cleanKw.split(' ').length >= 4
+                        ? [
+                            'Why does everyone miss this rule?',
+                            'Everything looks fine at first glance.',
+                            'Then one small habit ruins it.',
+                            'Most people repeat this same mistake.',
+                            'One simple change fixes it fast.',
+                            'Save this before you forget tomorrow.',
+                          ]
+                        : [
+                            `Why does ${cleanKw.split(' ').slice(0, 3).join(' ')} go sideways fast?`,
+                            'Everything looks normal for three seconds.',
+                            'Then one tiny detail ruins it.',
+                            'Your friend just stares instead of helping.',
+                            'Backup plan is hoping nobody noticed.',
+                            'That is why you plan ahead.',
+                          ];
 
   const selectedBeats: string[] =
     beatCount <= 2

@@ -552,14 +552,24 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
             "Comment section asks for the price nobody replied to.",
             "Fix the first line and watch saves double.",
         ]
-    short_kw = " ".join(keyword.split()[:3]) or "this"
+    kw_words = keyword.split()
+    if len(kw_words) >= 4:
+        return [
+            "Why does everyone miss this rule?",
+            "Everything looks fine at first glance.",
+            "Then one small habit ruins it.",
+            "Most people repeat this same mistake.",
+            "One simple change fixes it fast.",
+            f"Save this before tomorrow. {payoff_tag}" if meme_line else "Save this before you forget tomorrow.",
+        ]
+    short_kw = " ".join(kw_words[:3]) or "this"
     return [
-        f"Why does {short_kw} go sideways so fast?",
-        "Everything looks normal for three whole seconds.",
-        "Then one tiny detail ruins the entire plan.",
+        f"Why does {short_kw} go sideways fast?",
+        "Everything looks normal for three seconds.",
+        "Then one tiny detail ruins it.",
         "Your friend just stares instead of helping.",
-        "Backup plan is literally hoping nobody noticed.",
-        f"That is why {short_kw} needs a plan. {payoff_tag}" if meme_line else f"That is why {short_kw} needs a plan.",
+        "Backup plan is hoping nobody noticed.",
+        f"That needs a plan. {payoff_tag}" if meme_line else "That is why you plan ahead.",
     ]
 
 

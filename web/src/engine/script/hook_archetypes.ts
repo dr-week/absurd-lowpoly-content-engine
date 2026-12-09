@@ -23,11 +23,21 @@ export function applyHookArchetype(
   baseLine: string,
   hookType: ResolvedHookType,
 ): string {
+  const words = topic.trim().replace(/[?.!]+$/, '').split(/\s+/).filter(Boolean);
   const subj = shortSubject(topic);
   const line = baseLine.trim();
-  const seed = [...subj].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  const seed = [...topic].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
 
   if (hookType === 'rage_bait') {
+    if (words.length >= 5) {
+      const sentenceVariants = [
+        'Most people get this completely backwards.',
+        'Stop believing this common myth today.',
+        'You are doing this wrong daily.',
+        'Hot take: this fails in 2s.',
+      ];
+      return sentenceVariants[seed % sentenceVariants.length];
+    }
     const variants = [
       `Stop ruining ${subj} with bad hooks.`,
       `Most ${subj} advice is completely backwards.`,
@@ -39,6 +49,9 @@ export function applyHookArchetype(
 
   if (line.includes('?') && line.split(/\s+/).length <= 8) {
     return line;
+  }
+  if (words.length >= 5) {
+    return 'Wait—why does almost everyone miss this?';
   }
   const curiosityVariants = [
     `Why does ${subj} fail in 2s?`,

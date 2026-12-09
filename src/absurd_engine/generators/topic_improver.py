@@ -20,22 +20,33 @@ _CLEAR_TOPICS: tuple[dict[str, str], ...] = (
 
 
 def build_clear_title_and_pov(keyword: str, seed_text: str = "") -> tuple[str, str]:
-    """Return a natural, spoken-style (title, pov_overlay) without essay jargon."""
+    """Return a natural, spoken-style (title, pov_overlay) without slicing headlines."""
     words = [w for w in keyword.strip().split() if w]
-    short = " ".join(words[:4]) or "Everyday Life"
-    title_kw = " ".join(w.capitalize() if w.islower() else w for w in short.split())
-    idx = int(hashlib.md5((seed_text or title_kw).lower().encode()).hexdigest(), 16)
+    if not words:
+        return ("Everyday Habits That Cost You", "Most people miss this every single day")
+    full_title = " ".join(w.capitalize() if w.islower() else w for w in words)
+    idx = int(hashlib.md5((seed_text or full_title).lower().encode()).hexdigest(), 16)
 
+    if len(words) >= 5:
+        povs = (
+            "Most people learn this the hard way",
+            "Wait until you hear the real reason",
+            "Nobody notices this until it is too late",
+        )
+        return full_title, povs[idx % len(povs)]
+
+    short = " ".join(words[:3])
+    title_kw = " ".join(w.capitalize() if w.islower() else w for w in short.split())
     titles = (
-        f"The 1 Mistake Everyone Makes With {title_kw}",
-        f"Stop Doing {title_kw} Like This",
-        f"This Tiny {title_kw} Trick Changes Everything",
-        f"Nobody Expects This About {title_kw}",
+        f"The 1 Mistake With {title_kw}",
+        f"Stop Doing {title_kw} Wrong",
+        f"This Tiny {title_kw} Fix Works",
+        f"What Nobody Says About {title_kw}",
     )
     povs = (
         f"You just tried {short} for the first time",
-        f"Everyone gets {short} wrong until this happens",
-        f"Wait until you see what {short} really does",
+        f"Everyone gets {short} wrong at first",
+        f"Wait until you see what {short} does",
     )
     return titles[idx % len(titles)], povs[idx % len(povs)]
 

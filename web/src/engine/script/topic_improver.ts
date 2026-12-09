@@ -20,19 +20,31 @@ export const CLEAR_TOPICS: ClearTopicIdea[] = [
 
 export function buildClearTitleAndPov(keyword: string): { title: string; pov: string } {
   const words = keyword.trim().split(/\s+/).filter(Boolean);
-  const short = words.slice(0, 4).join(' ') || 'Everyday Life';
+  if (!words.length) {
+    return { title: 'Everyday Habits That Cost You', pov: 'Most people miss this every single day' };
+  }
+  const fullTitle = words.map((w) => (w === w.toLowerCase() ? w.charAt(0).toUpperCase() + w.slice(1) : w)).join(' ');
+  const seed = [...fullTitle].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  if (words.length >= 5) {
+    const povs = [
+      'Most people learn this the hard way',
+      'Wait until you hear the real reason',
+      'Nobody notices this until it is too late',
+    ];
+    return { title: fullTitle, pov: povs[seed % povs.length] };
+  }
+  const short = words.slice(0, 3).join(' ');
   const titleKw = short.split(' ').map((w) => (w === w.toLowerCase() ? w.charAt(0).toUpperCase() + w.slice(1) : w)).join(' ');
-  const seed = [...titleKw].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
   const titles = [
-    `The 1 Mistake Everyone Makes With ${titleKw}`,
-    `Stop Doing ${titleKw} Like This`,
-    `This Tiny ${titleKw} Trick Changes Everything`,
-    `Nobody Expects This About ${titleKw}`,
+    `The 1 Mistake With ${titleKw}`,
+    `Stop Doing ${titleKw} Wrong`,
+    `This Tiny ${titleKw} Fix Works`,
+    `What Nobody Says About ${titleKw}`,
   ];
   const povs = [
     `You just tried ${short} for the first time`,
-    `Everyone gets ${short} wrong until this happens`,
-    `Wait until you see what ${short} really does`,
+    `Everyone gets ${short} wrong at first`,
+    `Wait until you see what ${short} does`,
   ];
   return { title: titles[seed % titles.length], pov: povs[seed % povs.length] };
 }
