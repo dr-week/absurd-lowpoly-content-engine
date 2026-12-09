@@ -120,4 +120,22 @@ describe('3-Step Open-Loop + 6-Signal IG Optimizer', () => {
     const note = formatCowriterBrief('Shirt Stains', 'rage_bait', beatSum.tldr);
     expect(note).toContain('TL;DR:');
   });
+
+  it('fits beats into 10s word budget and detects premature endings via pacing_fitter', async () => {
+    const { fitBeatsToDuration, checkEndingStructure } = await import('../src/engine/script/pacing_fitter');
+    const tight = fitBeatsToDuration(
+      [
+        'That cart timer is completely fake pressure.',
+        'Stores actually reset countdowns every time you refresh.',
+        'Urgency tricks quietly make you skip price checks.',
+        'Wait twenty-four hours—half the hype fades.',
+      ],
+      10,
+    );
+    const totalWords = tight.reduce((acc, l) => acc + l.split(/\s+/).filter(Boolean).length, 0);
+    expect(totalWords).toBeLessThanOrEqual(25);
+    const check = checkEndingStructure(tight);
+    expect(check.hasPrematureEnding).toBe(false);
+    expect(check.hasCleanClosure).toBe(true);
+  });
 });

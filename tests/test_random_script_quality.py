@@ -39,6 +39,9 @@ def test_automated_random_and_unseen_script_quality(tmp_path: Path) -> None:
         assert beats[-1]["beat_tag"] == "[ANSWER]"
         assert res["summary"]["tldr"]
         assert "TL;DR:" in res["cowriter_note"]
+        assert res["ending_check"]["has_clean_closure"] is True
+        assert res["ending_check"]["has_premature_ending"] is False
+        assert res["total_words"] <= 30
 
         yaml_text = res["yaml_script"]
         for leak in _FORBIDDEN_LEAKS:

@@ -20,10 +20,10 @@ _EXTRA_SUBJECT_BEATS: tuple[tuple[str, tuple[str, str, str, str]], ...] = (
         "Pick places with six dishes—fresh food every time.",
     )),
     (r"\b(air[\s-]*fryer)\b", (
-        "Parents stare at the air fryer like nuclear tech.",
-        "They unplug it twice before pressing one button.",
-        "Ten minutes later, they claim it ruins traditional taste.",
-        "One crispy samosa later, they order one for Diwali.",
+        "Parents inspect air fryers like UFOs.",
+        "They unplug it twice before starting.",
+        "First they claim it ruins taste.",
+        "One crispy samosa—they order two.",
     )),
 )
 

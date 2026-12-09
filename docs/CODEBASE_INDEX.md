@@ -1,10 +1,10 @@
 # Modular Codebase Index (Auto-Generated)
 
-- **Backend Python Modules:** `72`
-- **Frontend TypeScript Modules:** `155`
+- **Backend Python Modules:** `73`
+- **Frontend TypeScript Modules:** `156`
 - **SCSS Stylesheets:** `14`
 - **Backend Test Suites:** `21`
-- **Total Indexed Files:** `241`
+- **Total Indexed Files:** `243`
 
 Run `uv run python -m absurd_engine.code_indexer` to refresh this index automatically.
 
@@ -48,9 +48,10 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/hybrid/__init__.py` | 1 | OK | — | Micro-modular Zero-LLM Hybrid Content Engine (TF-IDF + FTS5 Retrieval + Constraints). |
 | `src/absurd_engine/hybrid/db_unified.py` | 112 | OK | `UnifiedContentDB` | Micro-module: Unified FTS5 Knowledge, Meme, Slang & Winning Scripts DB Facade. |
 | `src/absurd_engine/hybrid/design_languages.py` | 57 | OK | `pick_design_language` | Micro-module: Randomized Visual Design Languages for Hybrid Scripts. |
-| `src/absurd_engine/hybrid/hybrid_assembler.py` | 142 | OK | `generate_hybrid_script` | Micro-module: Zero-Cost Hybrid Script Assembler (TF-IDF + Subject Arcs + Design Languages). |
+| `src/absurd_engine/hybrid/hybrid_assembler.py` | 125 | OK | `generate_hybrid_script` | Micro-module: Zero-Cost Hybrid Script Assembler (TF-IDF + Subject Arcs + Design Languages). |
 | `src/absurd_engine/hybrid/intent_classifier.py` | 63 | OK | `classify_intent` | Micro-module: Lightweight Pure-Python TF-IDF Intent & Niche Classifier (<1ms). |
 | `src/absurd_engine/hybrid/match_math.py` | 141 | OK | `PacingMetrics`, `RetentionScore`, `fuzzy_match_score`, `calculate_pacing_metrics`, `calculate_retention_score` | Micro-module: Mathematical Formulas, Structured Scoring & General System Calculators. |
+| `src/absurd_engine/hybrid/pacing_fitter.py` | 83 | OK | `tighten_wordplay`, `fit_beats_to_duration`, `check_ending_structure` | Micro-module: 10s Duration Fitter, Wordplay Tightener & Premature-Ending Guard. |
 | `src/absurd_engine/hybrid/platform_algo.py` | 75 | OK | `score_platform_push`, `get_platform_insights` | Micro-module: Instagram Reels & YouTube Shorts Algorithm Push Intelligence. |
 | `src/absurd_engine/hybrid/retrieval_ranker.py` | 74 | OK | `load_feedback_weights`, `retrieve_ranked_dialogs` | Micro-module: FTS5 Meme/Slang Retrieval + Thumbs Up/Down Feedback Ranker. |
 | `src/absurd_engine/hybrid/scene_action_builder.py` | 61 | OK | `build_grounded_scene_actions`, `sync_yaml_actions_and_signals` | Micro-module: Topic-Grounded Visual Scene Action Builder (Zero Robotic Boilerplate). |
@@ -173,6 +174,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/script/intent_classifier.ts` | 54 | OK | `classifyIntent` |
 | `web/src/engine/script/match_math.ts` | 88 | OK | `PacingMetrics`, `fuzzyMatchScore`, `calculatePacingMetrics` |
 | `web/src/engine/script/pacing_calc.ts` | 38 | OK | `WORDS_PER_SEC`, `PAUSE_1S_PENALTY_WORDS`, `PAUSE_2S_PENALTY_WORDS`, `countSpokenWords`, `countPausePenaltyWords`, `computeWordBudget` |
+| `web/src/engine/script/pacing_fitter.ts` | 56 | OK | `tightenWordplay`, `fitBeatsToDuration`, `checkEndingStructure` |
 | `web/src/engine/script/platform_algo.ts` | 59 | OK | `PlatformPushScore`, `PLATFORM_ALGO_INSIGHTS`, `scorePlatformPush` |
 | `web/src/engine/script/retention_pacing.ts` | 36 | OK | `RetentionBeatTag`, `assignRetentionTag`, `formatBeatWithRetentionTag`, `build3StepSystemInstruction` |
 | `web/src/engine/script/script_compiler.ts` | 100 | OK | `CompileOptions`, `normalizeTopic`, `compileScript`, `buildByokScriptPrompt` |

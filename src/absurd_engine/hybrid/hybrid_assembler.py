@@ -60,8 +60,9 @@ def generate_hybrid_script(
     yaml_source = res.full_script
     if subject_arc and len(res.beats) == len(subject_arc):
         from absurd_engine.generators.sentence_polisher import polish_beat_sequence
+        from absurd_engine.hybrid.pacing_fitter import fit_beats_to_duration
 
-        subject_arc = polish_beat_sequence(subject_arc)
+        subject_arc = fit_beats_to_duration(polish_beat_sequence(subject_arc), res.target_duration_seconds)
         for i, line in enumerate(subject_arc):
             old_line = res.beats[i].spoken_line
             if old_line in yaml_source:
@@ -73,11 +74,7 @@ def generate_hybrid_script(
         res.algorithm_signals = build_algorithm_signals(res.keyword, res.hook_type, subject_arc)
 
     yaml_script = _apply_design_to_yaml(yaml_source, design)
-    grounded_actions = build_grounded_scene_actions(
-        res.keyword,
-        [b.spoken_line for b in res.beats],
-        design["style"],
-    )
+    grounded_actions = build_grounded_scene_actions(res.keyword, [b.spoken_line for b in res.beats], design["style"])
     sig = res.algorithm_signals
     yaml_script = sync_yaml_actions_and_signals(
         yaml_script,
@@ -90,31 +87,16 @@ def generate_hybrid_script(
     retrieved_payoff = retrieve_ranked_dialogs(res.keyword, "payoff", db_path=db_path, limit=1)
     issues = validate_algorithm_signals(res.algorithm_signals, [b.beat_tag for b in res.beats])
     from absurd_engine.hybrid.match_math import calculate_pacing_metrics, calculate_retention_score
+    from absurd_engine.hybrid.pacing_fitter import check_ending_structure
     from absurd_engine.hybrid.platform_algo import score_platform_push
 
     pacing = calculate_pacing_metrics(res.total_words, res.target_duration_seconds, len(res.beats))
-    ret_score = calculate_retention_score(
-        [b.beat_tag for b in res.beats],
-        signals_present=6 if res.algorithm_signals else 0,
-        pacing_ratio=pacing["pacing_ratio"],
-    )
-    plat_push = score_platform_push(
-        [b.spoken_line for b in res.beats],
-        [b.beat_tag for b in res.beats],
-        pacing_ratio=pacing["pacing_ratio"],
-        hook_type=res.hook_type,
-    )
-
+    ret_score = calculate_retention_score([b.beat_tag for b in res.beats], 6 if res.algorithm_signals else 0, pacing["pacing_ratio"])
+    plat_push = score_platform_push([b.spoken_line for b in res.beats], [b.beat_tag for b in res.beats], pacing["pacing_ratio"], res.hook_type)
     from absurd_engine.generators.summarizer import format_cowriter_brief, summarize_script_beats
 
     beat_summary = summarize_script_beats([b.spoken_line for b in res.beats], title=res.keyword)
-    cowriter_note = format_cowriter_brief(
-        res.keyword,
-        res.hook_type,
-        beat_summary["tldr"],
-        plat_push.get("improvise_tips", []),
-    )
-
+    cowriter_note = format_cowriter_brief(res.keyword, res.hook_type, beat_summary["tldr"], plat_push.get("improvise_tips", []))
     return {
         "ok": True,
         "engine": "hybrid_zero_llm",
@@ -129,6 +111,7 @@ def generate_hybrid_script(
         "pacing_metrics": pacing,
         "retention_score": ret_score,
         "platform_push": plat_push,
+        "ending_check": check_ending_structure([b.spoken_line for b in res.beats]),
         "summary": beat_summary,
         "cowriter_note": cowriter_note,
         "beats": [b.model_dump(mode="json") for b in res.beats],
