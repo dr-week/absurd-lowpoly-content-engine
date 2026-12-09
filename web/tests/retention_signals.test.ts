@@ -53,4 +53,12 @@ describe('3-Step Open-Loop + 6-Signal IG Optimizer', () => {
     expect(human.intent).toBe('human_comedy');
     expect(human.confidence).toBeGreaterThan(0.1);
   });
+
+  it('computes fuzzy match score and pacing metrics via match_math', async () => {
+    const { fuzzyMatchScore, calculatePacingMetrics } = await import('../src/engine/script/match_math');
+    expect(fuzzyMatchScore('white shirts stain', 'Hot water locks white shirt stains')).toBeGreaterThan(0.25);
+    const pacing = calculatePacingMetrics('One two three four five six seven eight nine ten', 10, 4);
+    expect(pacing.targetWords).toBe(23);
+    expect(pacing.wordsPerBeat).toBe(5.8);
+  });
 });

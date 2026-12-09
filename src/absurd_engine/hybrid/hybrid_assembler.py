@@ -67,6 +67,14 @@ def generate_hybrid_script(
     retrieved_hook = retrieve_ranked_dialogs(res.keyword, "hook", db_path=db_path, limit=1)
     retrieved_payoff = retrieve_ranked_dialogs(res.keyword, "payoff", db_path=db_path, limit=1)
     issues = validate_algorithm_signals(res.algorithm_signals, [b.beat_tag for b in res.beats])
+    from absurd_engine.hybrid.match_math import calculate_pacing_metrics, calculate_retention_score
+
+    pacing = calculate_pacing_metrics(res.total_words, res.target_duration_seconds, len(res.beats))
+    ret_score = calculate_retention_score(
+        [b.beat_tag for b in res.beats],
+        signals_present=6 if res.algorithm_signals else 0,
+        pacing_ratio=pacing["pacing_ratio"],
+    )
 
     return {
         "ok": True,
@@ -79,6 +87,8 @@ def generate_hybrid_script(
         "duration_seconds": res.target_duration_seconds,
         "estimated_duration_seconds": res.estimated_duration_seconds,
         "total_words": res.total_words,
+        "pacing_metrics": pacing,
+        "retention_score": ret_score,
         "beats": [b.model_dump(mode="json") for b in res.beats],
         "retrieved_slang_cues": {
             "hook": retrieved_hook[0] if retrieved_hook else "",

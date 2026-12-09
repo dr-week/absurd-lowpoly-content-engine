@@ -71,3 +71,26 @@ def test_hybrid_subject_grounded_logic(tmp_path: Path) -> None:
     assert "bleach" in shirts_text or "cotton" in shirts_text or "cold water" in shirts_text
     assert shirts["design_language"]["name"]
     assert f'design_language: "{shirts["design_language"]["name"]}"' in shirts["yaml_script"]
+    assert shirts["pacing_metrics"]["target_seconds"] == 10
+    assert shirts["retention_score"]["total_score"] >= 80
+
+
+def test_match_math_and_calculate_endpoint(tmp_path: Path) -> None:
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "math.db"))
+    client = TestClient(app)
+    res = client.post(
+        "/v1/math/calculate",
+        json={
+            "text": "Hot water locks shirt stains in forever. Bleach turns white cotton yellow fast.",
+            "target": "white shirts laundry stain",
+            "target_seconds": 10,
+            "beat_count": 4,
+            "beat_tags": ["[ASK - RAGE BAIT]", "[STRENGTHEN]", "[STRENGTHEN]", "[ANSWER]"],
+            "signals_present": 6,
+        },
+    )
+    assert res.status_code == 200
+    data = res.json()
+    assert data["match_score"] > 0.2
+    assert data["pacing"]["target_words"] == 23
+    assert data["retention"]["total_score"] >= 85

@@ -63,4 +63,29 @@ def build_topic_audit_router() -> APIRouter:
         clean_count = sum(1 for r in items if r["audit"]["clean"])
         return {"count": len(items), "clean_count": clean_count, "items": items}
 
+    @router.post("/math/calculate")
+    async def v1_math_calculate(payload: dict[str, Any]) -> dict[str, Any]:
+        from absurd_engine.hybrid.match_math import (
+            calculate_pacing_metrics,
+            calculate_retention_score,
+            fuzzy_match_score,
+        )
+
+        text = str(payload.get("text") or "")
+        target = str(payload.get("target") or "")
+        target_sec = int(payload.get("target_seconds") or 10)
+        beat_count = int(payload.get("beat_count") or 4)
+        pacing = calculate_pacing_metrics(text, target_seconds=target_sec, beat_count=beat_count)
+        beat_tags = payload.get("beat_tags") if isinstance(payload.get("beat_tags"), list) else []
+        signals_present = int(payload.get("signals_present") or 0)
+        return {
+            "match_score": fuzzy_match_score(text, target) if target else None,
+            "pacing": pacing,
+            "retention": calculate_retention_score(
+                [str(t) for t in beat_tags],
+                signals_present=signals_present,
+                pacing_ratio=pacing["pacing_ratio"],
+            ),
+        }
+
     return router
