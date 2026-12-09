@@ -66,6 +66,7 @@ def build_topic_audit_router() -> APIRouter:
     @router.post("/math/calculate")
     async def v1_math_calculate(payload: dict[str, Any]) -> dict[str, Any]:
         from absurd_engine.hybrid.match_math import (
+            calculate_ab_winner,
             calculate_pacing_metrics,
             calculate_retention_score,
             fuzzy_match_score,
@@ -78,6 +79,16 @@ def build_topic_audit_router() -> APIRouter:
         pacing = calculate_pacing_metrics(text, target_seconds=target_sec, beat_count=beat_count)
         beat_tags = payload.get("beat_tags") if isinstance(payload.get("beat_tags"), list) else []
         signals_present = int(payload.get("signals_present") or 0)
+        ab_comp = (
+            calculate_ab_winner(
+                int(payload.get("views_a") or 0),
+                int(payload.get("engagements_a") or 0),
+                int(payload.get("views_b") or 0),
+                int(payload.get("engagements_b") or 0),
+            )
+            if "views_a" in payload and "views_b" in payload
+            else None
+        )
         return {
             "match_score": fuzzy_match_score(text, target) if target else None,
             "pacing": pacing,
@@ -86,6 +97,7 @@ def build_topic_audit_router() -> APIRouter:
                 signals_present=signals_present,
                 pacing_ratio=pacing["pacing_ratio"],
             ),
+            "ab_comparison": ab_comp,
         }
 
     return router

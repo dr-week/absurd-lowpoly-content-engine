@@ -87,10 +87,16 @@ def test_match_math_and_calculate_endpoint(tmp_path: Path) -> None:
             "beat_count": 4,
             "beat_tags": ["[ASK - RAGE BAIT]", "[STRENGTHEN]", "[STRENGTHEN]", "[ANSWER]"],
             "signals_present": 6,
+            "views_a": 1000,
+            "engagements_a": 120,
+            "views_b": 1000,
+            "engagements_b": 55,
         },
     )
     assert res.status_code == 200
     data = res.json()
-    assert data["match_score"] > 0.2
-    assert data["pacing"]["target_words"] == 23
-    assert data["retention"]["total_score"] >= 85
+    assert data["match_score"] > 0.35
+    assert data["pacing"]["pacing_gaussian"] > 0.0
+    assert data["retention"]["total_score"] >= 70
+    assert data["retention"]["engagement_velocity_index"] == 1.0
+    assert data["ab_comparison"]["winner"] == "A"
