@@ -61,4 +61,31 @@ describe('3-Step Open-Loop + 6-Signal IG Optimizer', () => {
     expect(pacing.targetWords).toBe(23);
     expect(pacing.wordsPerBeat).toBe(5.8);
   });
+
+  it('scores IG Reels and YouTube Shorts push signals via platform_algo', async () => {
+    const { scorePlatformPush, PLATFORM_ALGO_INSIGHTS } = await import('../src/engine/script/platform_algo');
+    expect(PLATFORM_ALGO_INSIGHTS.instagram.topSignals.length).toBeGreaterThan(0);
+    expect(PLATFORM_ALGO_INSIGHTS.youtube.topSignals.length).toBeGreaterThan(0);
+    const strong = scorePlatformPush(
+      [
+        'Wait why does hot water lock coffee stains?',
+        'Everyone scrubs right away and makes it permanent.',
+        'Cold water first saves your shirt—share with a friend.',
+      ],
+      ['[ASK - CURIOSITY]', '[STRENGTHEN]', '[ANSWER]'],
+      1.0,
+      'curiosity',
+    );
+    expect(strong.instagramScore).toBeGreaterThan(60);
+    expect(strong.youtubeScore).toBeGreaterThan(60);
+    expect(Array.isArray(strong.improviseTips)).toBe(true);
+
+    const weak = scorePlatformPush(
+      ['This is a very long opening hook that keeps rambling past nine words'],
+      ['[OTHER]'],
+      1.0,
+      'curiosity',
+    );
+    expect(weak.improviseTips.length).toBeGreaterThan(0);
+  });
 });

@@ -100,3 +100,32 @@ def test_match_math_and_calculate_endpoint(tmp_path: Path) -> None:
     assert data["retention"]["total_score"] >= 70
     assert data["retention"]["engagement_velocity_index"] == 1.0
     assert data["ab_comparison"]["winner"] == "A"
+
+
+def test_platform_algo_insights_and_scoring(tmp_path: Path) -> None:
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "algo.db"))
+    client = TestClient(app)
+
+    ins = client.get("/v1/algo/insights?platform=all")
+    assert ins.status_code == 200
+    assert "instagram" in ins.json()["insights"]
+    assert "youtube" in ins.json()["insights"]
+
+    sc = client.post(
+        "/v1/algo/score",
+        json={
+            "beats": [
+                "Hot water locks shirt stains in forever.",
+                "Bleach actually turns white cotton yellow fast.",
+                "Most people scrub hard and ruin fabric.",
+                "Send this to a friend—wash cold.",
+            ],
+            "beat_tags": ["[ASK - RAGE BAIT]", "[STRENGTHEN]", "[STRENGTHEN]", "[ANSWER]"],
+            "pacing_ratio": 1.0,
+            "hook_type": "rage_bait",
+        },
+    )
+    assert sc.status_code == 200
+    body = sc.json()
+    assert body["instagram_reels"]["score"] >= 85
+    assert body["youtube_shorts"]["score"] >= 85
