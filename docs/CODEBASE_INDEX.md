@@ -1,10 +1,10 @@
 # Modular Codebase Index (Auto-Generated)
 
-- **Backend Python Modules:** `73`
+- **Backend Python Modules:** `74`
 - **Frontend TypeScript Modules:** `156`
 - **SCSS Stylesheets:** `14`
 - **Backend Test Suites:** `21`
-- **Total Indexed Files:** `243`
+- **Total Indexed Files:** `244`
 
 Run `uv run python -m absurd_engine.code_indexer` to refresh this index automatically.
 
@@ -14,7 +14,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | :--- | :---: | :---: | :--- | :--- |
 | `src/absurd_engine/__init__.py` | 3 | OK | — | Absurd Low-Poly Content Engine — backend for PS1/N64 absurdist storyboards and video prompts. |
 | `src/absurd_engine/ad_buying.py` | 78 | OK | `AdCampaignMetrics`, `AdActionRecommendation`, `evaluate_ad_campaign` | Phase 1-2 Bounded Ad-Buying Guardrail, Fatigue Detector & HITL Decision Engine. |
-| `src/absurd_engine/algo_api.py` | 30 | OK | `build_algo_router` | Micro-module: /v1/algo/* Endpoints for Instagram Reels & YouTube Shorts Intelligence. |
+| `src/absurd_engine/algo_api.py` | 39 | OK | `build_algo_router` | Micro-module: /v1/algo/* Endpoints for Instagram Reels & YouTube Shorts Intelligence. |
 | `src/absurd_engine/api.py` | 804 | LARGE | `VideoFromIdeaRequest`, `EpisodeExportResponse`, `BatchExportResponse`, `LintEpisodeRequest`, `create_app` | FastAPI backend for the Absurd Low-Poly Content Engine (UI-ready REST API). |
 | `src/absurd_engine/benchmark.py` | 172 | LARGE | `estimate_tokens`, `BenchmarkComparison`, `run_token_benchmark` | Token efficiency benchmark: compares manual prompting, v1 modular, and v2 fused engine. |
 | `src/absurd_engine/chat_logger.py` | 58 | OK | `log_chat_turn`, `list_chat_logs` | Automatic Chat System Logger — writes structured JSONL logs into `logs/chat/`. |
@@ -48,9 +48,10 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/hybrid/__init__.py` | 1 | OK | — | Micro-modular Zero-LLM Hybrid Content Engine (TF-IDF + FTS5 Retrieval + Constraints). |
 | `src/absurd_engine/hybrid/db_unified.py` | 112 | OK | `UnifiedContentDB` | Micro-module: Unified FTS5 Knowledge, Meme, Slang & Winning Scripts DB Facade. |
 | `src/absurd_engine/hybrid/design_languages.py` | 57 | OK | `pick_design_language` | Micro-module: Randomized Visual Design Languages for Hybrid Scripts. |
-| `src/absurd_engine/hybrid/hybrid_assembler.py` | 125 | OK | `generate_hybrid_script` | Micro-module: Zero-Cost Hybrid Script Assembler (TF-IDF + Subject Arcs + Design Languages). |
+| `src/absurd_engine/hybrid/hybrid_assembler.py` | 130 | OK | `generate_hybrid_script` | Micro-module: Zero-Cost Hybrid Script Assembler (TF-IDF + Subject Arcs + Design Languages). |
 | `src/absurd_engine/hybrid/intent_classifier.py` | 63 | OK | `classify_intent` | Micro-module: Lightweight Pure-Python TF-IDF Intent & Niche Classifier (<1ms). |
 | `src/absurd_engine/hybrid/match_math.py` | 141 | OK | `PacingMetrics`, `RetentionScore`, `fuzzy_match_score`, `calculate_pacing_metrics`, `calculate_retention_score` | Micro-module: Mathematical Formulas, Structured Scoring & General System Calculators. |
+| `src/absurd_engine/hybrid/online_research_auto.py` | 55 | OK | `auto_research_topics`, `get_or_learn_grounding` | Micro-module: Automated Online Research Integration for Hybrid Engine & Unified DB. |
 | `src/absurd_engine/hybrid/pacing_fitter.py` | 83 | OK | `tighten_wordplay`, `fit_beats_to_duration`, `check_ending_structure` | Micro-module: 10s Duration Fitter, Wordplay Tightener & Premature-Ending Guard. |
 | `src/absurd_engine/hybrid/platform_algo.py` | 75 | OK | `score_platform_push`, `get_platform_insights` | Micro-module: Instagram Reels & YouTube Shorts Algorithm Push Intelligence. |
 | `src/absurd_engine/hybrid/retrieval_ranker.py` | 74 | OK | `load_feedback_weights`, `retrieve_ranked_dialogs` | Micro-module: FTS5 Meme/Slang Retrieval + Thumbs Up/Down Feedback Ranker. |

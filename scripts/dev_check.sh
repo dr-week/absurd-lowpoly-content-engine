@@ -34,6 +34,7 @@ MICRO_MODULES=(
   "src/absurd_engine/hybrid/platform_algo.py"
   "src/absurd_engine/hybrid/pacing_fitter.py"
   "src/absurd_engine/hybrid/db_unified.py"
+  "src/absurd_engine/hybrid/online_research_auto.py"
   "src/absurd_engine/hybrid/hybrid_assembler.py"
   "web/src/engine/script/hook_archetypes.ts"
   "web/src/engine/script/retention_pacing.ts"

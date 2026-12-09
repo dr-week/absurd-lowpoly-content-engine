@@ -27,4 +27,13 @@ def build_algo_router() -> APIRouter:
         hook_type = str(payload.get("hook_type") or "curiosity")
         return score_platform_push(beats, beat_tags, pacing_ratio=pacing_ratio, hook_type=hook_type)
 
+    @router.post("/research-auto")
+    async def v1_research_auto(payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        from absurd_engine.hybrid.online_research_auto import auto_research_topics
+
+        body = payload or {}
+        topics = [str(t) for t in (body.get("topics") or [])]
+        limit = int(body.get("limit") or 5)
+        return auto_research_topics(topics=topics or None, limit=limit)
+
     return router

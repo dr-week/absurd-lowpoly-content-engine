@@ -97,6 +97,10 @@ def generate_hybrid_script(
 
     beat_summary = summarize_script_beats([b.spoken_line for b in res.beats], title=res.keyword)
     cowriter_note = format_cowriter_brief(res.keyword, res.hook_type, beat_summary["tldr"], plat_push.get("improvise_tips", []))
+    from absurd_engine.hybrid.online_research_auto import get_or_learn_grounding
+
+    grounding = get_or_learn_grounding(res.keyword, db_path=db_path, auto_fetch=False)
+
     return {
         "ok": True,
         "engine": "hybrid_zero_llm",
@@ -112,6 +116,7 @@ def generate_hybrid_script(
         "retention_score": ret_score,
         "platform_push": plat_push,
         "ending_check": check_ending_structure([b.spoken_line for b in res.beats]),
+        "research_grounding": grounding,
         "summary": beat_summary,
         "cowriter_note": cowriter_note,
         "beats": [b.model_dump(mode="json") for b in res.beats],
