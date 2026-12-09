@@ -169,3 +169,19 @@ def test_summarizer_and_api(tmp_path: Path) -> None:
     assert body["word_count"] > 10
 
 
+def test_no_incomplete_sentences_and_synced_yaml_signals() -> None:
+    from absurd_engine.hybrid.hybrid_assembler import generate_hybrid_script
+
+    rent = generate_hybrid_script("Rent Deposits", duration_seconds=10, hook_type="curiosity")
+    spoken_lines = [b["spoken_line"] for b in rent["beats"]]
+    assert all(not line.endswith("got.") for line in spoken_lines)
+    assert any("deposit" in line.lower() for line in spoken_lines)
+
+    shirts = generate_hybrid_script("White Shirts", duration_seconds=10, hook_type="curiosity")
+    yaml_text = shirts["yaml_script"]
+    assert "Hot water locks shirt stains in forever." in yaml_text
+    assert 'views_hook: "0-2s scroll-stopper: \'Hot water locks shirt stains in forever.\'"' in yaml_text
+    assert "thick grey draw-distance fog" not in yaml_text
+
+
+

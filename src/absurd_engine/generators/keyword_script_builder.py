@@ -266,6 +266,8 @@ _DANGLING_WORDS = frozenset(
         "that", "these", "those", "all", "whole", "every", "still", "like",
         "than", "near", "over", "under", "before", "after", "until", "unless",
         "since", "because", "when", "where", "if", "though", "although",
+        "got", "made", "took", "gave", "left", "said", "puts", "keeps", "asks",
+        "has", "have", "had", "does", "did", "will", "would", "can", "could", "should",
     }
 )
 
@@ -393,7 +395,7 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
     is_car_ad = bool(re.search(r"\b(car|suv|sedan|supercar|engine|headlight|drift|highway|automobile|showroom|test drive)\b", q, re.I))
     is_event_promo = bool(re.search(r"\b(job fair|hiring|walk-?in|career|recruitment|event|expo|workshop|festival|college fest|fest|goa|promote|promo)\b", q, re.I))
     is_wedding = bool(re.search(r"\b(wedding|dj|baraat|sangeet|shaadi|dulha|dulhan)\b", q, re.I))
-    is_landlord = bool(re.search(r"\b(landlord|deposit|painting charges|broker|flatmate|pg|hostel warden)\b", q, re.I))
+    is_landlord = bool(re.search(r"\b(landlord|deposits?|painting charges|broker|flatmate|pg|hostel warden)\b", q, re.I))
     is_family = bool(re.search(r"\b(dad|papa|mom|mummy|parent|rishtedar|aunt|uncle|sharma|wifi|router|tv|ac|remote)\b", q, re.I))
     is_dating = bool(re.search(r"\b(breakup|ex|crush|date|tinder|hinge|ghost|text|reply|love|situationship)\b", q, re.I))
     is_fitness = bool(re.search(r"\b(gym|protein|trainer|workout|leg day|diet|creatine|cardio|scam)\b", q, re.I))

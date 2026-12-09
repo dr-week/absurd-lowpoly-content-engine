@@ -50,7 +50,13 @@ def generate_hybrid_script(
     )
     res = generate_keyword_script(MockLLMProvider(), req)
 
-    subject_arc = match_subject_beats(prompt)
+    from absurd_engine.hybrid.scene_action_builder import (
+        build_grounded_scene_actions,
+        sync_yaml_actions_and_signals,
+    )
+    from absurd_engine.hybrid.subject_beats_extra import match_extra_subject_beats
+
+    subject_arc = match_subject_beats(prompt) or match_extra_subject_beats(prompt)
     yaml_source = res.full_script
     if subject_arc and len(res.beats) == len(subject_arc):
         from absurd_engine.generators.sentence_polisher import polish_beat_sequence
@@ -67,6 +73,19 @@ def generate_hybrid_script(
         res.algorithm_signals = build_algorithm_signals(res.keyword, res.hook_type, subject_arc)
 
     yaml_script = _apply_design_to_yaml(yaml_source, design)
+    grounded_actions = build_grounded_scene_actions(
+        res.keyword,
+        [b.spoken_line for b in res.beats],
+        design["style"],
+    )
+    sig = res.algorithm_signals
+    yaml_script = sync_yaml_actions_and_signals(
+        yaml_script,
+        grounded_actions,
+        sig.views_hook if sig else "",
+        sig.shares_relatability if sig else "",
+        sig.saves_value if sig else "",
+    )
     retrieved_hook = retrieve_ranked_dialogs(res.keyword, "hook", db_path=db_path, limit=1)
     retrieved_payoff = retrieve_ranked_dialogs(res.keyword, "payoff", db_path=db_path, limit=1)
     issues = validate_algorithm_signals(res.algorithm_signals, [b.beat_tag for b in res.beats])

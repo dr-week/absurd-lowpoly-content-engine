@@ -27,6 +27,8 @@ MICRO_MODULES=(
   "src/absurd_engine/hybrid/intent_classifier.py"
   "src/absurd_engine/hybrid/retrieval_ranker.py"
   "src/absurd_engine/hybrid/subject_beats.py"
+  "src/absurd_engine/hybrid/subject_beats_extra.py"
+  "src/absurd_engine/hybrid/scene_action_builder.py"
   "src/absurd_engine/hybrid/design_languages.py"
   "src/absurd_engine/hybrid/match_math.py"
   "src/absurd_engine/hybrid/platform_algo.py"
