@@ -1,9 +1,9 @@
 # Modular Codebase Index (Auto-Generated)
 
-- **Backend Python Modules:** `62`
+- **Backend Python Modules:** `63`
 - **Frontend TypeScript Modules:** `151`
 - **SCSS Stylesheets:** `14`
-- **Total Indexed Files:** `227`
+- **Total Indexed Files:** `228`
 
 Run `uv run python -m absurd_engine.code_indexer` to refresh this index automatically.
 
@@ -42,7 +42,8 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/generators/trendjack_baits.py` | 85 | `build_topic_specific_hook_and_payoff`, `generate_trendjack_topics` | Micro-module: Trendjacking & Viral Bait Generator (Curiosity, Rage, FOMO, Relatable). |
 | `src/absurd_engine/generators/video_builder.py` | 141 | `render_video_prompt`, `build_video_user_prompt`, `generate_video_script` | Module 3: 20-second 9:16 vertical Video Prompt generator and canonical renderer. |
 | `src/absurd_engine/hybrid/__init__.py` | 1 | — | Micro-modular Zero-LLM Hybrid Content Engine (TF-IDF + FTS5 Retrieval + Constraints). |
-| `src/absurd_engine/hybrid/hybrid_assembler.py` | 68 | `generate_hybrid_script` | Micro-module: Zero-Cost Hybrid Script Assembler (TF-IDF + Subject Arcs + FTS5 + Constraints). |
+| `src/absurd_engine/hybrid/design_languages.py` | 57 | `pick_design_language` | Micro-module: Randomized Visual Design Languages for Hybrid Scripts. |
+| `src/absurd_engine/hybrid/hybrid_assembler.py` | 90 | `generate_hybrid_script` | Micro-module: Zero-Cost Hybrid Script Assembler (TF-IDF + Subject Arcs + Design Languages). |
 | `src/absurd_engine/hybrid/intent_classifier.py` | 63 | `classify_intent` | Micro-module: Lightweight Pure-Python TF-IDF Intent & Niche Classifier (<1ms). |
 | `src/absurd_engine/hybrid/retrieval_ranker.py` | 74 | `load_feedback_weights`, `retrieve_ranked_dialogs` | Micro-module: FTS5 Meme/Slang Retrieval + Thumbs Up/Down Feedback Ranker. |
 | `src/absurd_engine/hybrid/subject_beats.py` | 148 | `match_subject_beats` | Micro-module: Subject-Grounded Logical 4-Beat Story Arcs for the Hybrid Engine. |
