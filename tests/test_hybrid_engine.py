@@ -59,3 +59,13 @@ def test_public_v1_hybrid_endpoint(tmp_path: Path) -> None:
     assert body["engine"] == "hybrid_zero_llm"
     assert body["intent"] == "human_comedy"
     assert body["constraint_issues"] == []
+
+
+def test_hybrid_subject_grounded_logic(tmp_path: Path) -> None:
+    pasta = generate_hybrid_script("This Viral Home Pasta Trend Is a Trap 10s", db_path=tmp_path / "p.db")
+    pasta_text = " ".join(b["spoken_line"].lower() for b in pasta["beats"])
+    assert "pasta" in pasta_text or "sauce" in pasta_text
+
+    shirts = generate_hybrid_script("Stop Falling for This White Shirts Hack 10s", db_path=tmp_path / "s.db")
+    shirts_text = " ".join(b["spoken_line"].lower() for b in shirts["beats"])
+    assert "bleach" in shirts_text or "cotton" in shirts_text or "cold water" in shirts_text

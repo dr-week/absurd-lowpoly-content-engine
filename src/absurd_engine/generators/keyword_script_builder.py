@@ -481,8 +481,13 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
             "It works after one slap—nobody questions physics.",
         ]
     if is_delivery:
+        opener = (
+            "Ordered dinner hungry—rider stuck in traffic."
+            if len(keyword.split()) >= 4
+            else f"Ordered {keyword} hungry—map shows rider in another timezone."
+        )
         return [
-            f"Ordered {keyword} hungry—map shows rider in another timezone.",
+            opener,
             "ETA jumps from eight minutes to forty-five.",
             "He calls from outside the gate with zero signal.",
             "Security guard joins the three-way phone call.",
