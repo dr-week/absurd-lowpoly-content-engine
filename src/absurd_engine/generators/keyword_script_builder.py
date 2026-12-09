@@ -20,6 +20,7 @@ from absurd_engine.generators.retention_pacing import (
     assign_open_loop_tag,
     build_3step_system_prompt,
 )
+from absurd_engine.generators.topic_improver import build_clear_title_and_pov
 from absurd_engine.llm.base import BaseLLMProvider
 from absurd_engine.llm.mock import MockLLMProvider
 from absurd_engine.mechanics import pick_mechanic
@@ -217,7 +218,7 @@ def parse_keyword_and_duration(query: str, explicit_seconds: int | None = None) 
     cleaned = re.sub(r"\b(?:split|divide|divided)\b", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\b(?:with|into|in)?[\s-]*(?:\d+|two|three|four|five|six)?[\s-]*parts?\b", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\bwith\s+(?:anime|cinematic|realistic|deadpan|hinglish)\s*(?:style)?\b", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"^(?:i\s+|we\s+)?(?:for|with|in|from|on|at|to|of|about)\s*[:.,-]?\s*(?:a\s+|an\s+)?", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"^(?:i\s+|we\s+)?(?:for|with|in|from|on|at|to|of|about)\b\s*[:.,-]?\s*(?:a\s+|an\s+)?", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"^(?:i|we)\s+", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"(?:[\s.,;:+?-]|\b(?:from|with|for|in|at|of|under|style)\b)+$", "", cleaned, flags=re.IGNORECASE)
     style_stripped = re.sub(
@@ -761,17 +762,9 @@ def generate_keyword_script(
             title_pool = ["The Imaginary Italian Paint Invoice", "Move-In Photos vs. The Broker", "Spotless Flat, Zero Deposit?"]
             pov_pool = ["Showing move-in photos to the landlord", "Suddenly one scratch needs museum restoration", "WhatsApp silence when you send the receipt"]
         else:
-            title_pool = [
-                f"Why {title_kw} Just Broke the Script",
-                f"The 5-Second {title_kw} Trap",
-                f"Nobody Warned Us About {title_kw}",
-                f"When {title_kw} Goes Off-Script",
-            ]
-            pov_pool = [
-                f"Thinking {keyword} would be quick",
-                f"Two seconds into {keyword}",
-                f"Nobody expected {keyword} to escalate this fast",
-            ]
+            clear_t, clear_p = build_clear_title_and_pov(keyword, req.query)
+            title_pool = [clear_t]
+            pov_pool = [clear_p]
         creative_title = (
             str(biz_scenario["title"])
             if biz_scenario is not None

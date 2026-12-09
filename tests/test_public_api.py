@@ -103,3 +103,18 @@ def test_public_v1_dictionary_endpoints(tmp_path: Path) -> None:
     assert client.get("/v1/dictionary/Aura").status_code == 200
     assert client.get("/v1/dictionary/Bawaal").status_code == 200
     assert client.get("/v1/dictionary/Pattern Interrupt").status_code == 200
+
+
+def test_public_v1_clear_topic_suggestions(tmp_path: Path) -> None:
+    app = create_app(EngineSettings(llm_provider="mock", db_path=tmp_path / "topics.db"))
+    client = TestClient(app)
+
+    res = client.get("/v1/topics/suggest?count=10")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["count"] == 10
+    assert all("Just Broke the Script" not in t["topic"] for t in data["topics"])
+
+    wed = client.post("/v1/scripts/hybrid", json={"prompt": "Indian wedding DJ 10s"})
+    assert wed.status_code == 200
+    assert "dian" not in wed.json()["yaml_script"].lower() or "indian" in wed.json()["yaml_script"].lower()
