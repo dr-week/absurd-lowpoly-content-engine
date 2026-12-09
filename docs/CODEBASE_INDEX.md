@@ -33,7 +33,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `src/absurd_engine/generators/hook_archetypes.py` | 87 | OK | `resolve_hook_type`, `get_ask_tag`, `apply_hook_archetype` | Micro-module: Selectable hook archetypes (curiosity, rage_bait, auto). |
 | `src/absurd_engine/generators/human_comedy_scenarios.py` | 85 | OK | `is_relatable_human_query`, `pick_human_comedy_scenario` | Micro-module: Relatable Human Behavior & Everyday POV Comedy Scenarios. |
 | `src/absurd_engine/generators/idea_generator.py` | 67 | OK | `build_idea_user_prompt`, `generate_ideas` | Module 1: Surreal & unpredictable Indian low-poly premise generator. |
-| `src/absurd_engine/generators/keyword_script_builder.py` | 925 | LARGE | `parse_keyword_and_duration`, `parse_requested_part_count`, `generate_keyword_script` | Module: Any-Keyword & Custom-Duration Script Generator (2.3 words/sec pacing). |
+| `src/absurd_engine/generators/keyword_script_builder.py` | 933 | LARGE | `parse_keyword_and_duration`, `parse_requested_part_count`, `generate_keyword_script` | Module: Any-Keyword & Custom-Duration Script Generator (2.3 words/sec pacing). |
 | `src/absurd_engine/generators/pipeline.py` | 178 | LARGE | `generate_episode` | End-to-end episode generation pipeline: Fused (1-call) or Modular (3-call) + Auto-Repair Lint Loop. |
 | `src/absurd_engine/generators/poster_builder.py` | 133 | OK | `generate_poster_storyboard`, `generate_poster_prompt` | Module: Flat Front-Facing 9:16 Luxury Invitation & Poster Prompt Builder. |
 | `src/absurd_engine/generators/retention_pacing.py` | 61 | OK | `assign_open_loop_tag`, `tag_open_loop_beats`, `build_3step_system_prompt` | Micro-module: 3-Step Open-Loop Retention Pacing (Ask -> Strengthen -> Answer). |

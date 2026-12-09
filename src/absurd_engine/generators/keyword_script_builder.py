@@ -577,8 +577,16 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
             "Comment section asks for the price nobody replied to.",
             "Fix the first line and watch saves double.",
         ]
+    clean_subject = re.sub(
+        r"^(?:3\s+signs\s+your|stop\s+making\s+this|the\s+weird\s+truth\s+about|the\s+hidden\s+(?:way|rule\s+behind)|the\s+5[\s-]+second|what\s+nobody\s+notices\s+about|what\s+happens\s+when\s+you\s+change)\s+",
+        "",
+        keyword,
+        flags=re.I,
+    )
+    clean_subject = re.sub(r"\s+(?:mistake|fix|costs?\s+you|needs?\s+fixing)$", "", clean_subject, flags=re.I).strip()
     kw_words = keyword.split()
-    short_kw = " ".join(kw_words[:3]) or "this"
+    subj_words = clean_subject.split() or kw_words
+    short_kw = " ".join(subj_words[:3]) or "this"
     if len(kw_words) >= 4:
         pools = (
             [
