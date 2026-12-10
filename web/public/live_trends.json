@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09T08:53:55.083722+00:00",
+  "updated_at": "2026-12-10T02:03:01.694299+00:00",
   "count": 30,
   "keywords": [
     "scientists",
@@ -7,15 +7,14 @@
     "mysterious",
     "black",
     "brain",
-    "evolution",
-    "human",
     "living",
     "beneath",
     "cells",
     "decades",
+    "evolution",
     "hidden",
     "holes",
-    "million-year-old",
+    "human",
     "secret",
     "these",
     "time",
@@ -36,7 +35,8 @@
     "born",
     "brain-computer",
     "brick",
-    "build"
+    "build",
+    "buried"
   ],
   "trends": [
     {
@@ -44,6 +44,12 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Tue, 08 Dec 2026 23:22:14 EST",
       "url": "https://www.sciencedaily.com/releases/2026/12/261208005142.htm"
+    },
+    {
+      "title": "Meat-eating dinosaurs may have eaten very differently than we thought",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Wed, 09 Dec 2026 06:45:25 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261207182501.htm"
     },
     {
       "title": "Scientists discover fish from the 1800s still swimming in an American river",
@@ -212,12 +218,6 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Sat, 21 Nov 2026 09:25:39 EST",
       "url": "https://www.sciencedaily.com/releases/2026/11/261119194553.htm"
-    },
-    {
-      "title": "A 3-million-year-old child just made human evolution far more complicated",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Thu, 19 Nov 2026 22:17:52 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261118065531.htm"
     }
   ]
 }
