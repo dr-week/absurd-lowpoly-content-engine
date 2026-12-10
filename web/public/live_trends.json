@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T02:03:01.694299+00:00",
+  "updated_at": "2026-12-10T21:43:51.687654+00:00",
   "count": 30,
   "keywords": [
     "scientists",
@@ -19,12 +19,12 @@
     "these",
     "time",
     "year-old",
-    "abbey's",
     "alien",
     "american",
     "ancient",
     "anti-aging",
     "appears",
+    "astronomers",
     "atom",
     "australia",
     "back",
@@ -36,9 +36,15 @@
     "brain-computer",
     "brick",
     "build",
-    "buried"
+    "cancer"
   ],
   "trends": [
+    {
+      "title": "Astronomers discover the first known “disappearing planet”",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Thu, 10 Dec 2026 07:52:44 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261209060225.htm"
+    },
     {
       "title": "Man starts seeing his cat’s eyes on human faces after brain surgery",
       "source": "ScienceDaily Strange & Offbeat",
@@ -212,12 +218,6 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Sat, 21 Nov 2026 10:09:46 EST",
       "url": "https://www.sciencedaily.com/releases/2026/11/261120075558.htm"
-    },
-    {
-      "title": "Who was buried in Westminster Abbey's Roman coffin? A 150-year mystery may be solved",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Sat, 21 Nov 2026 09:25:39 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261119194553.htm"
     }
   ]
 }
