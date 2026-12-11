@@ -11,8 +11,9 @@ describe('chat_suggestions (Dice & Google-style Drop-Up)', () => {
     expect(second).not.toBe(first);
     for (const prompt of [first, second]) {
       expect(prompt).toMatch(/10-second script/);
-      expect(prompt).toMatch(/maximum 23 spoken words/);
-      expect(prompt).toMatch(/Market a product only if the user names one/);
+      expect(prompt).toMatch(/Maximum 23 spoken words/);
+      expect(prompt).toMatch(/visuals stay silent/);
+      expect(prompt).not.toMatch(/Use this random topic only|Market a product only/);
     }
   });
 
@@ -22,13 +23,13 @@ describe('chat_suggestions (Dice & Google-style Drop-Up)', () => {
       getItem: (key: string) => recent.get(key) ?? null,
       setItem: (key: string, value: string) => recent.set(key, value),
     });
-    const draws = Array.from({ length: 8 }, (_, index) => (index + 0.1) / 14)
+    const draws = Array.from({ length: 8 }, (_, index) => (index + 0.1) / 24)
       .flatMap((value) => [value, 0.2, 0.3]);
     vi.spyOn(Math, 'random').mockImplementation(() => draws.shift() ?? 0);
     const prompts = Array.from({ length: 8 }, () => pickRandomTopic());
     expect(new Set(prompts).size).toBe(8);
     expect(prompts.every((prompt) => /10-second script/.test(prompt))).toBe(true);
-    expect(prompts.every((prompt) => /visual gag carry the joke/.test(prompt))).toBe(true);
+    expect(prompts.every((prompt) => /One setup, one clear visual gag, one punchline/.test(prompt))).toBe(true);
   });
 
   it('getDropupSuggestions adapts to slash commands, partial niches, missing duration, and missing style', () => {

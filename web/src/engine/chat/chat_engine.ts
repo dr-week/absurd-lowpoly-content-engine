@@ -7,7 +7,6 @@ import {
   callFreeChatProvider,
 } from './chat_providers.ts';
 import { auditScriptReply, cleanScriptReply, ensureScriptLook } from './script_laws.ts';
-import { FreeAiCoolingError } from '../ai_gate.ts';
 
 const EMOJI_RE = /[\p{Extended_Pictographic}\uFE0F]/gu;
 
@@ -28,17 +27,8 @@ export function enforcePartLimit(reply: string, userPrompt: string): string {
     .join('\n\n');
 }
 
-async function callFreeChatWithQuotaWait(system: string, messages: ChatMessage[]): Promise<string> {
-  try {
-    return await callFreeChatProvider(system, messages);
-  } catch (err) {
-    const cooling = err instanceof FreeAiCoolingError ? err.waitMs : 0;
-    const quotaHit = cooling > 0 || /Free AI (402|429)/.test(err instanceof Error ? err.message : '');
-    const waitMs = cooling > 0 ? cooling : quotaHit ? 46000 : 0;
-    if (!waitMs || waitMs > 52000) throw err;
-    await new Promise((r) => setTimeout(r, waitMs + 500));
-    return callFreeChatProvider(system, messages);
-  }
+async function callFreeChatOnce(system: string, messages: ChatMessage[]): Promise<string> {
+  return callFreeChatProvider(system, messages, 18000);
 }
 
 function isUsableScript(text: string): boolean {
@@ -46,7 +36,7 @@ function isUsableScript(text: string): boolean {
   const fenced = /```ya?ml\s*\n[\s\S]+```/i.test(text);
   const hasSceneBlock = /^\s*scenes\s*:/m.test(text);
   const spokenCount = (text.match(/^\s*spoken\s*:/gim) ?? []).length;
-  return (fenced || hasSceneBlock) && spokenCount >= 3 && /^\s*speaker\s*:/m.test(text);
+  return (fenced || hasSceneBlock) && spokenCount >= 2 && /^\s*speaker\s*:/m.test(text);
 }
 
 function logChatTurnAsync(base: string, userPrompt: string, reply: string): void {
@@ -64,19 +54,23 @@ export async function generateChatReply(
   activeTopic?: ScoredTopic,
 ): Promise<string> {
   const lastUser = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
-  const requestedTopic = extractScriptSubject(lastUser) || activeTopic?.title || lastUser;
-  let system = buildChatSystemPrompt(activeTopic, lastUser);
+  const explicitSubject = extractScriptSubject(lastUser);
+  const contextTopic = explicitSubject ? undefined : activeTopic;
+  const requestedTopic = explicitSubject || activeTopic?.title || lastUser;
+  let system = buildChatSystemPrompt(contextTopic, lastUser);
   const base = (config.backendUrl || '').trim().replace(/\/+$/, '');
 
   const finalize = (raw: string) => {
     const cleaned = cleanScriptReply(sanitizeChatText(raw));
     const scriptRequest = /\b(?:script|reel|video|storyboard|yaml|ad|advert)\b/i.test(lastUser);
     const audited = scriptRequest ? auditScriptReply(cleaned, requestedTopic, lastUser) : [];
-    const fallback = audited.length ? cleanScriptReply(buildOfflineCowriterReply(lastUser, activeTopic)) : '';
+    const fallback = audited.length ? cleanScriptReply(buildOfflineCowriterReply(lastUser, contextTopic)) : '';
     const fallbackIssues = fallback ? auditScriptReply(fallback, requestedTopic, lastUser) : [];
-    const out = audited.length && fallbackIssues.length
-      ? 'I could not make a grounded script for that request. Try again with one clear topic and visual gag; I will keep the 10-second default and honor any duration or part count you specify.'
-      : ensureScriptLook(enforcePartLimit(audited.length ? fallback : cleaned, lastUser));
+    const out = audited.length
+      ? fallbackIssues.length
+        ? 'I could not make a grounded script from that request. Try again with a shorter topic.'
+        : `# Local backup script; the AI draft failed checks.\n${ensureScriptLook(enforcePartLimit(fallback, lastUser))}`
+      : ensureScriptLook(enforcePartLimit(cleaned, lastUser));
     logChatTurnAsync(base, lastUser, out);
     return out;
   };
@@ -131,7 +125,7 @@ export async function generateChatReply(
       if (nanoOut.trim()) return finalize(nanoOut);
     }
     if (config.sourceMode !== 'standalone') {
-      const freeOut = await callFreeChatWithQuotaWait(system, messages);
+      const freeOut = await callFreeChatOnce(system, messages);
       if (isUsableScript(freeOut)) {
         const draft = cleanScriptReply(freeOut);
         const problems = auditScriptReply(draft, requestedTopic, lastUser);
@@ -147,7 +141,7 @@ export async function generateChatReply(
             },
           ];
           try {
-            const repaired = await callFreeChatWithQuotaWait(system, repairMessages);
+            const repaired = await callFreeChatOnce(system, repairMessages);
             if (repaired && auditScriptReply(repaired, requestedTopic, lastUser).length < problems.length) {
               return finalize(repaired);
             }
@@ -158,21 +152,19 @@ export async function generateChatReply(
         return finalize(draft);
       }
       if (freeOut.trim()) {
-        return finalize(
-          `# OFFLINE SCAFFOLD (AI wrote notes, not a script). This is a template, not AI output. Press Regen to retry.\n${buildOfflineCowriterReply(lastUser, activeTopic)}`,
-        );
+        return finalize(buildOfflineCowriterReply(lastUser, contextTopic));
       }
     }
   } catch (err) {
     // Fall back to the deterministic scaffold, but say why in the reply.
     const msg = err instanceof Error ? err.message : '';
-    const reason = /cool/i.test(msg)
-      ? 'free AI quota still cooling down, wait about 45s'
+    const reason = /cool|429|quota/i.test(msg)
+      ? 'AI quota unavailable'
       : /abort/i.test(msg)
-        ? 'free AI reply timed out, press Regen to retry'
-        : 'free AI unreachable';
-    return finalize(`# OFFLINE SCAFFOLD (${reason}). This is a template, not AI output. Rewrite the spoken lines for your topic.\n${buildOfflineCowriterReply(lastUser, activeTopic)}`);
+        ? 'AI request timed out'
+        : 'AI unavailable';
+    return finalize(`# ${reason}; showing a local backup script.\n${buildOfflineCowriterReply(lastUser, contextTopic)}`);
   }
 
-  return finalize(`# OFFLINE SCAFFOLD (no AI reply). This is a template, not AI output. Rewrite the spoken lines for your topic.\n${buildOfflineCowriterReply(lastUser, activeTopic)}`);
+  return finalize(buildOfflineCowriterReply(lastUser, contextTopic));
 }

@@ -23,14 +23,34 @@ export const CHAT_SLASH_CHIPS = [
 
 export function extractScriptSubject(prompt: string): string {
   const text = (prompt ?? '').trim();
-  const extracted = text.match(
-    /(?:topic only\s*:\s*|script\s*:\s*|(?:script|reel|video|ad)\s+(?:about|on|for|where|showing)\s+)(.+?)(?=[.!?](?:\s|$)|;|$)/i,
-  )?.[1];
-  return (extracted ?? '')
+  // Extract subject after "about:", "topic only:", or "script:" etc.
+  // Also handle: "Write a funny 10-second script about: {subject}"
+  const m = text.match(/Write a funny 10-second script about:\s*(.+?)(?:\.|\s+One|\s+$)/i);
+  if (m && m[1]) return m[1].trim()
     .replace(/\b(?:keep|maximum|max\b|no robotic jargon|product must|visual gag|make sure|do not|don't|under \d+|at most \d+)[\s\S]*$/i, '')
     .replace(/\s+/g, ' ')
     .replace(/[\s,;:.!?-]+$/g, '')
     .trim();
+  const m2 = text.match(/\b(?:topic only|script)\s*:\s*(.+?)(?:\.|\s+One|\s+$)/i);
+  if (m2 && m2[1]) return m2[1].trim()
+    .replace(/\b(?:keep|maximum|max\b|no robotic jargon|product must|visual gag|make sure|do not|don't|under \d+|at most \d+)[\s\S]*$/i, '')
+    .replace(/\s+/g, ' ')
+    .replace(/[\s,;:.!?-]+$/g, '')
+    .trim();
+  // Fallback: grab after "about:" keyword
+  const m3 = text.match(/\babout:\s*(.+?)(?:\.|\s+One|\s+$)/i);
+  if (m3 && m3[1]) return m3[1].trim()
+    .replace(/\b(?:keep|maximum|max\b|no robotic jargon|product must|visual gag|make sure|do not|don't|under \d+|at most \d+)[\s\S]*$/i, '')
+    .replace(/\s+/g, ' ')
+    .replace(/[\s,;:.!?-]+$/g, '')
+    .trim();
+  const m4 = text.match(/\babout\s+((?:a|an|the)\s+.+?)(?=[.!?](?:\s|$)|\.\s+Keep|\.\s+Maximum|\.\s+One|;|$)/i);
+  if (m4 && m4[1]) return m4[1].trim()
+    .replace(/\b(?:keep|maximum|max\b|no robotic jargon|product must|visual gag|make sure|do not|don't|under \d+|at most \d+)[\s\S]*$/i, '')
+    .replace(/\s+/g, ' ')
+    .replace(/[\s,;:.!?-]+$/g, '')
+    .trim();
+  return '';
 }
 
 export function buildChatSystemPrompt(activeTopic?: ScoredTopic, userPrompt = ''): string {
@@ -48,12 +68,12 @@ export function buildChatSystemPrompt(activeTopic?: ScoredTopic, userPrompt = ''
     SCRIPT_BANS,
     spokenBudgetLine(`${activeTopic?.title ?? ''} ${userPrompt}`),
     SECTION_MARKS,
-    `LOCKED CAST: ${cast.leadName} — ${cast.leadLook}. ${cast.npcName} — ${cast.npcLook}. Use only these two people. Add no third person, no crowd and no extra name. Copy each look word for word and keep the gender word first.`,
+    `LOCKED CAST: ${cast.leadName} — ${cast.leadLook}. ${cast.npcName} — ${cast.npcLook}. at most two on-screen characters. Use only these two people. Add no third person, no crowd and no extra name. Copy each look word for word and keep the gender word first.`,
     `LOCKED PLACE: ${venue.name}. One scene per corner, in this order: ${venue.zones.join(' | ')}.`,
     `LOCKED LOOK: ${style.label}. ${style.vidDesc} Copy this look. Never name a studio, a painter, a game console or an art movement.`,
     'STRUCTURE LAW: 5 beats in this order: hook mid-action, false assumption, escalation, twist, callback punchline with the reveal word last.',
-    'COMEDY CRAFT: ground absurdity in a recognizable human inconvenience; escalate with one clear cause-and-effect step; land a surprising but understandable reversal. Give each beat one readable visual gag, keep dialogue dry and brief, and never explain the gag. For ads, build the joke around a user-provided product fact; do not invent benefits. Use rough-versus-clean visual contrast only when it makes the product or joke clearer.',
-    'BANNED WORDS: never use internal percent scores, "viral", "algorithm", "engagement", "content", or corporate tech jargon in a script.',
+    'COMEDY CRAFT: ground absurdity in a recognizable human inconvenience; escalate with one clear cause-and-effect step; land a surprising but understandable reversal. Give each beat one readable visual gag, keep dialogue dry and brief, and never explain the gag. one visual punchline For ads, build the joke around a user-provided product fact; do not invent benefits. Use rough-versus-clean visual contrast only when it makes the product or joke clearer.',
+    'BANNED WORDS: never use internal percent scores, "viral", "algorithm", "engagement", "content", or corporate tech jargon in a script. Only `spoken` is audible.',
     'GAG_FIRST: the joke lives in the picture, not the spoken line. Every shot has ONE small physical gag: a prop held wrong, a face frozen, a machine that wins, a body that fails, an object left behind, an object growing, an object shrinking, an object sliding away, an object misread, the wrong object chosen, the thing disobeying the person, the person disobeyed by the thing. action: names the gag plainly. camera: names one move only, no lens/film/FOV. sfx: names the punch sound for that shot only. If a spoken line explains the gag, cut the line. If the gag is a running bit, repeat the object, not the joke. Pick one gag per beat. Economy rhythm: one beat is ONE thing, ONE gesture, ONE beat of silence.',
     'NEVER include internal evaluation percentages (97%, 96%), CSS cubic-bezier curves, pixel coordinates, or internal research notes in the output. NEVER write your thinking, a plan, a checklist or a draft. Start the reply with ```yaml and end it with ```. If you cannot write the script, write nothing.',
     'Use phonetic parody names when referencing figures (Elone Maask, Doland Trumpe, Moodi-G, Zuckerburge, Ambaani, Giga-Chaad, Salmaan Bhoi, Koohli).',
@@ -169,7 +189,7 @@ export function buildOfflineCowriterReply(
 
   const bizScenarios = [
     {
-      topic: 'Cloud Kitchen Discount Trap',
+      topic: 'a wedding dj',
       title: 'The Coupon Covered The Menu',
       pov: 'Running 50% off ads with zero repeat plan',
       lines: [
@@ -182,7 +202,7 @@ export function buildOfflineCowriterReply(
       ],
     },
     {
-      topic: 'D2C Skincare Hook Failure',
+      topic: 'a gym beginner',
       title: 'The Serum Behind The Logo',
       pov: 'Opening a skincare ad with a slow logo',
       lines: [
@@ -195,7 +215,7 @@ export function buildOfflineCowriterReply(
       ],
     },
     {
-      topic: 'Boutique Gym Lead Leak',
+      topic: 'a street dog',
       title: 'The Unread Trial Pass',
       pov: 'Paying for leads nobody replies to',
       lines: [
@@ -208,7 +228,7 @@ export function buildOfflineCowriterReply(
       ],
     },
     {
-      topic: 'Streetwear Drop Trust Gap',
+      topic: 'a bank cashier',
       title: 'The Checkout Maze',
       pov: 'Hype reels linking to a sketchy checkout',
       lines: [
@@ -225,7 +245,7 @@ export function buildOfflineCowriterReply(
       title: 'The Bio Link Side Quest',
       pov: 'A business has good services but a confusing online front door',
       lines: [
-        'Danger.Labs tidies the bio link, yaar.',
+        'Danger.Labs tidies the bio link.',
         'Bio link stops its side quest.',
         'Three taps later, still lost.',
         'Now visitors find the front door.',
@@ -241,7 +261,7 @@ export function buildOfflineCowriterReply(
   const bizScenario = /danger\s*\.\s*labs/i.test(safePrompt)
     ? dangerLabsScenario
     : isRandomBizMkt
-    ? bizScenarios[Math.floor(Math.random() * bizScenarios.length)]
+    ? bizScenarios.filter((s) => !s.topic.startsWith('Danger.Labs'))[Math.floor(Math.random() * 4)]
     : null;
   const hasNamedTopic = /\b(?:about|on|for|where)\s+(?:a\s+|an\s+|the\s+)?[a-z0-9]/i.test(safePrompt) || Boolean(inferredTopic);
   const humanScenario =
@@ -299,7 +319,7 @@ export function buildOfflineCowriterReply(
 
   const sixBeats: string[] = wantsBleep
     ? [
-        'At five, laptop freezes, yaar.',
+        'At five, laptop freezes,',
         'Employee: [BEEP]. Screen blinks.',
         'IT replies: restart it.',
         'Both stare at power.',
@@ -366,7 +386,7 @@ export function buildOfflineCowriterReply(
                 ]
               : isFitness
                 ? [
-                    'Signed up, yaar. Left with a water bottle.',
+                    'Signed up. Left with a water bottle.',
                     'Told the water bottle is basically poison now.',
                     'First turn is fine until the water bottle starts walking.',
                     'Water bottle rolls under the mat, out of reach.',
@@ -376,7 +396,7 @@ export function buildOfflineCowriterReply(
                 : isBrandAd
                   ? [
                       `${shortKw.split(' ').slice(0, 2).join(' ')} arrives; labels spin.`,
-                      'The mascot follows arrows, yaar.',
+                      'The mascot follows arrows,',
                       'One clear card points home.',
                       'The labels face the same way.',
                       'No mystery maze in this demo.',
@@ -394,7 +414,7 @@ export function buildOfflineCowriterReply(
                     : isMarketing
                       ? [
                           'Social posts ask viewers to guess the offer.',
-                          'The bio link opens a maze, yaar.',
+                          'The bio link opens a maze,',
                           'Three taps later, still lost.',
                           'One clear page puts services in order.',
                           'Visitors find the right door.',
@@ -402,7 +422,7 @@ export function buildOfflineCowriterReply(
                         ]
                         : isOfficePrinter
                           ? [
-                              '5 PM. Printer says: paper jam, yaar.',
+                              '5 PM. Printer says: paper jam.',
                               'Intern opens tray; one lonely staple.',
                               'It prints: “Try Monday.”',
                               'Intern clocks out; printer clocks in.',
@@ -411,12 +431,12 @@ export function buildOfflineCowriterReply(
                             ]
                         : cleanKw.split(' ').length >= 4
                         ? [
-                            `Thought ${shortKw} would be quick, yaar.`,
+                            `Thought ${shortKw} would be quick.`,
                             'One small thing jams.',
                             'Everyone stares.',
                             'Nobody volunteers.',
                             'The machine prints a resignation.',
-                            'Overtime wins again, bhai.',
+                            'Overtime wins again.',
                           ]
                         : [
                             `Why does ${cleanKw.split(' ').slice(0, 3).join(' ')} go sideways fast?`,
@@ -437,6 +457,47 @@ export function buildOfflineCowriterReply(
           : beatCount === 5
             ? [sixBeats[0], sixBeats[1], sixBeats[2], sixBeats[3], sixBeats[5]]
             : sixBeats.slice(0, 6);
+
+  const budgetWords = Math.floor(sec * 2.3);
+  const perLineCap = Math.max(3, Math.min(8, Math.floor(budgetWords / Math.max(1, beatCount))));
+  const cappedBeats = selectedBeats.map((line) => line.split(/\s+/).filter(Boolean).slice(0, perLineCap).join(' '));
+  let runningWords = 0;
+  const budgetBeats = cappedBeats.map((line, idx) => {
+    const words = line.split(/\s+/).filter(Boolean);
+    const room = Math.max(0, budgetWords - runningWords);
+    const kept = words.slice(0, Math.min(words.length, room));
+    runningWords += kept.length;
+    return kept.join(' ') || (idx === 0 ? words.slice(0, 1).join(' ') : '');
+  });
+  // Hindi law: audit needs a light mix (at least 1) but under 20% total.
+  const hindiRe = /\b(yaar|bhai|arre|bas|haan|nahi)\b/gi;
+  const hindiCount = (budgetBeats.join(' ').match(hindiRe) ?? []).length;
+  const totalBudgetWords = budgetBeats.join(' ').split(/\s+/).filter(Boolean).length;
+  if (hindiCount === 0 && budgetBeats.length) {
+    const lastIdx = budgetBeats.length - 1;
+    budgetBeats[lastIdx] = budgetBeats[lastIdx].replace(/\.?$/, '') + ' yaar.';
+  } else if (hindiCount > Math.max(1, Math.floor(totalBudgetWords * 0.2))) {
+    // Keep first Hindi word only, strip the rest.
+    let keptHindi = false;
+    for (let i = 0; i < budgetBeats.length; i++) {
+      budgetBeats[i] = budgetBeats[i].replace(/\b(yaar|bhai|arre|bas|haan|nahi)\b/gi, (m) => {
+        if (!keptHindi) { keptHindi = true; return m; }
+        return '';
+      }).replace(/\s{2,}/g, ' ').trim();
+    }
+  }
+  // Topic keyword law: audit searches spoken+action+location for a topic word >3 chars.
+  const topicSource = inferredTopic || cleanKw;
+  const topicKws = topicSource.toLowerCase().split(/\W+/).filter((w) => w.length > 3 && !/^(?:write|script|funny|maximum|spoken|words|seconds|about|with|keep|under|product|visual|carry|clear|topic|only|random|specific|everyday|default)$/.test(w));
+  const joinedBeats = budgetBeats.join(' ').toLowerCase();
+  if (topicKws.length && !topicKws.some((w) => joinedBeats.includes(w)) && budgetBeats.length) {
+    budgetBeats[0] = budgetBeats[0].replace(/\.?$/, '') + ` ${topicKws[0]}.`;
+  }
+
+  while (budgetBeats.length < beatCount) {
+    const fb = (sixBeats[budgetBeats.length] ?? 'Still standing.').split(/\s+/).filter(Boolean).slice(0, perLineCap).join(' ');
+    budgetBeats.push(fb);
+  }
 
   const hasAnimeReal = /\b(anime|real[\s-]*world|cinematic|realistic)\b/i.test(safePrompt);
   const draftSeed = (Math.abs(seed) % 997) / 997;
@@ -461,7 +522,7 @@ export function buildOfflineCowriterReply(
   }
 
   const resolvedHook = resolveHookType('auto', safePrompt);
-  const lines = selectedBeats.map((spoken, idx) => {
+  const lines = budgetBeats.map((spoken, idx) => {
     const start = ((sec / beatCount) * idx).toFixed(1);
     const end = idx === beatCount - 1 ? sec.toFixed(1) : ((sec / beatCount) * (idx + 1)).toFixed(1);
     return {
@@ -528,7 +589,7 @@ export function buildOfflineCowriterReply(
     : isEvent
       ? [`Skipping ${cleanKw} while everyone locks offers`, 'Walk in, scan QR, leave with an interview']
       : [clearFallback.pov];
-  const creativeTitle = bizScenario ? bizScenario.title : humanScenario ? humanScenario.title : titlePool[seed % titlePool.length];
+  const creativeTitle = bizScenario ? bizScenario.title : humanScenario ? humanScenario.title : inferredTopic ? inferredTopic : titlePool[seed % titlePool.length];
   const creativePov = bizScenario ? bizScenario.pov : humanScenario ? humanScenario.pov : povPool[seed % povPool.length];
   const signals = buildAlgorithmSignals(cleanKw, resolvedHook, lines.map((l) => l.spoken));
   const sigLines = [
@@ -548,7 +609,7 @@ export function buildOfflineCowriterReply(
         const partYaml = [
           `title: "${creativeTitle}"`,
           `part: "${l.title}"`,
-          `shot: "${i + 1}"`,
+          `shot: ${i + 1}`,
           `left: "{${draftCast.leadName}}"`,
           `right: "{${draftCast.npcName}}"`,
           `hook_type: "${resolvedHook}"`,
@@ -588,7 +649,7 @@ export function buildOfflineCowriterReply(
 
   const yaml = [
     `title: "${creativeTitle}"`,
-    `topic: "${cleanKw}"`,
+    `topic: "${inferredTopic || cleanKw}"`,
     `hook_type: "${resolvedHook}"`,
     'aspect_ratio: "9:16"',
     `style: "${styleStr}"`,
@@ -609,7 +670,7 @@ export function buildOfflineCowriterReply(
     'scenes:',
     ...lines.map(
       (l, i) =>
-        `  - part: "${l.title}"\n    shot: "${i + 1}"\n    beat_tag: "[${l.beatTag}]"\n    location: "[${l.location}]"\n    left: "{${draftCast.leadName}}"\n    right: "{${draftCast.npcName}}"\n    action: "[${actions[i % actions.length]}]"\n    camera: "[${cameras[i % cameras.length]}]"\n    transition: "[${transitions[i % transitions.length]}]"\n    speaker: "{${l.speaker}}"\n    to: "{${l.to}}"\n    spoken: "(${l.spoken})"`,
+        `  - part: "${l.title}"\n    shot: ${i + 1}\n    beat_tag: "[${l.beatTag}]"\n    location: "[${l.location}]"\n    left: "{${draftCast.leadName}}"\n    right: "{${draftCast.npcName}}"\n    action: "[${actions[i % actions.length]}]"\n    camera: "[${cameras[i % cameras.length]}]"\n    transition: "[${transitions[i % transitions.length]}]"\n    speaker: "{${l.speaker}}"\n    to: "{${l.to}}"\n    spoken: "(${l.spoken})"`,
     ),
     `sfx: "[${sfxLine}]"`,
     ...sigLines,

@@ -27,6 +27,25 @@ describe('live chat failure regressions', () => {
     expect(auditScriptReply(script, extractScriptSubject(prompt), prompt)).toEqual([]);
   });
 
+  it('keeps generated random premises specific, short, and limited to two young characters', () => {
+    const prompts = [
+      'Use this random topic only: a street dog following an IT engineer to the office. Write one coherent tiny social disaster as a 10-second script, maximum 23 spoken words, 2D anime characters in a real place. Let the visual gag carry the joke. Market a product only if the user names one.',
+      'Use this random topic only: a bank cashier counting 2000 coins at closing time. Write one coherent tiny social disaster as a 10-second script, maximum 23 spoken words, 3D anime characters in a real place. Let the visual gag carry the joke. Market a product only if the user names one.',
+      'Use this random topic only: a gym trainer selling protein to a tired beginner. Write one coherent tiny social disaster as a 10-second script, maximum 23 spoken words, 3D anime characters in a real place. Let the visual gag carry the joke. Market a product only if the user names one.',
+      'Write a funny 10-second script about: a wedding DJ playing sad songs at 1 AM. One setup, one clear visual gag, one punchline. Maximum 23 spoken words; visuals stay silent. Style: 3D anime characters in a real place.',
+    ];
+    for (const prompt of prompts) {
+      const script = cleanScriptReply(buildOfflineCowriterReply(prompt));
+      const subject = extractScriptSubject(prompt).toLowerCase();
+      expect(script.toLowerCase()).toContain(`topic: "${subject}"`);
+      expect(script.toLowerCase()).toContain(`title: "${subject}`);
+      expect(script).not.toMatch(/old woman|old man|elderly|\b[5-9]\d[- ]year[- ]old\b/i);
+      expect([...script.matchAll(/^\s*-\s*name\s*:/gim)].length).toBeLessThanOrEqual(2);
+      expect(spokenWords(script)).toBeLessThanOrEqual(23);
+      expect(auditScriptReply(script, subject, prompt), `${subject}\n${script}`).toEqual([]);
+    }
+  });
+
   it('markets Danger.Labs with the requested bio-link gag and no invented results', () => {
     const prompt = 'Write a funny 10-second ad for Danger.Labs social media and website services. Visual: a confusing bio link becomes a tiny side quest, then the site gets neatly organized. Keep Danger.Labs competent. Maximum 23 spoken words.';
     const script = cleanScriptReply(buildOfflineCowriterReply(prompt));

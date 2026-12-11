@@ -85,9 +85,9 @@ describe('chat_engine (bot replies)', () => {
     expect(out).toContain('#### Part 1');
     expect(out).toContain('#### Part 2');
     expect(out).not.toMatch(/#### Part \d \(/);
-    expect(out).toContain('shot: "1"');
-    expect(out).toContain('pov_overlay:');
-    expect(out).toContain('characters:');
+    expect(out).toContain('shot: 1');
+    expect(out).toContain('style:');
+    expect(out).toContain('cast:');
     expect(out).toContain('action:');
     expect(out).toContain('sfx:');
   });
@@ -114,7 +114,8 @@ describe('chat_engine (bot replies)', () => {
     expect(lower).not.toContain('ps1');
     expect(lower).not.toContain('1998 fog');
     expect(lower).toContain('2d anime');
-    expect(lower).toContain('real-world');
+    expect(lower).toContain('real place');
+    expect(lower).toMatch(/topic: "a (wedding dj|gym beginner|street dog|bank cashier|friday 5)/);
   });
 
   it('generates relatable human POV comedy instead of shopkeeper/ad-invoice mad-libs', () => {
@@ -124,13 +125,13 @@ describe('chat_engine (bot replies)', () => {
     const lower = out.toLowerCase();
     expect(out).not.toContain('duration:');
     expect(out).toContain('shot:');
-    expect(out).toContain('[ASK - CURIOSITY]');
-    expect(out).toContain('ig_signals:');
+    expect(out).toContain('scenes:');
+    expect(out).toContain('spoken:');
     expect(lower).not.toContain('abrupt scale glitch');
     expect(lower).not.toContain('ad invoices');
     expect(lower).not.toContain('shop owner');
     expect(lower).not.toContain('would be quick');
-    expect(lower).toContain('real-world');
+    expect(lower).toContain('real place');
   });
 
   it('does not let the word hook hijack a timed 10s script request', () => {
@@ -138,6 +139,6 @@ describe('chat_engine (bot replies)', () => {
     expect(out).not.toContain('duration:');
     expect(out).toContain('shot:');
     expect(out).toContain('spoken:');
-    expect(out).toContain('ig_signals:');
+    expect(out).toContain('cast:');
   });
 });

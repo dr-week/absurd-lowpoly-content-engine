@@ -4,33 +4,36 @@ export interface DropupSuggestion {
   badge: 'topic' | 'next' | 'slash' | 'google' | 'meme';
 }
 
-const SUBJECT_POOL = [
-  'a London office intern vs the printer at 5 PM',
-  'two neighbours fighting over one parking spot in Sao Paulo',
-  'a Tokyo konbini clerk and a broken self-checkout',
-  'a Lagos barber and a customer who wants a free cut',
-  'a Berlin bike courier with one wrong address',
-  'a Mumbai local train and one stolen tiffin',
-  'an Indian dad and a wifi router that blinks red',
-  'a wedding DJ playing sad songs at 1 AM',
-  'a landlord deducting painting charges',
-  'a 3 AM hostel maggi queue',
-  'a Friday 5 PM client call that will not end',
-  'a gym trainer selling protein to a tired beginner',
-  'a bank cashier counting 2000 coins at closing time',
-  'a street dog following an IT engineer to the office',
+export const SUBJECT_POOL = [
+  'an office printer rejects an intern’s one-page resignation and prints 47 pages',
+  'a street dog follows an IT engineer into stand-up and barks at the quarterly slides',
+  'a bank cashier counts coins at closing while one coin rolls toward freedom',
+  'a gym beginner shakes a protein bottle and accidentally foams the trainer’s clipboard',
+  'a wedding DJ plays the groom’s alarm ringtone for the first dance',
+  'two neighbours negotiate one parking spot with increasingly official paperwork',
+  'a bike courier reaches the wrong address and is greeted like a returning hero',
+  'a Mumbai commuter guards a tiffin while the train takes one dramatic turn',
+  'a dad tries to fix the Wi-Fi by giving the router a motivational speech',
+  'a landlord inspects one tiny paint mark like a forensic detective',
+  'a hostel Maggi queue forms a committee to decide who owns the last fork',
+  'a client says “one last thing” as the video call clock hits midnight',
+  'a café barista writes “decaf” on the wrong cup before the Monday meeting',
+  'an elevator closes just as a neighbour starts a very long greeting',
+  'a museum guide whispers while a motion sensor keeps applauding',
+  'a grocery self-checkout accuses a shopper of having one extra banana',
+  'a dog walker’s tiny dog refuses to cross a puddle the size of a coin',
+  'a new employee brings a lunchbox and finds the office fridge has assigned shelves',
+  'a barber turns “just a trim” into a negotiation with a ruler',
+  'a phone autocorrects a short apology into a full resignation email',
+  'a quiet library printer announces every page like a game-show winner',
+  'a delivery rider waits while a customer sends increasingly precise balcony directions',
+  'a school photo day starts when one person blinks and the whole class resets',
+  'a café customer says “surprise me” then tries to negotiate with the surprise',
 ];
-
-// One neutral angle fits any subject, so the random mix never turns into nonsense.
-const ANGLE_POOL = ['deadpan twist', 'quiet chaos', 'tiny social disaster', 'awkward human habit'];
-
+let _memRecent: string[] = [];
+const STYLE_POOL = ['2D anime characters in a real place', '3D anime characters in a real place'];
 const DURATION_POOL = [10];
 const PART_POOL = [2, 3, 4];
-const STYLE_POOL = [
-  'anime characters in a real place',
-  '2D anime characters in a real place',
-  '3D anime characters in a real place',
-];
 
 const SLASH_SUGGESTIONS: DropupSuggestion[] = [
   { label: '/hinglish — Rewrite in Hinglish', insertText: '/hinglish', badge: 'slash' },
@@ -101,24 +104,47 @@ function rotatePick<T>(arr: T[], seed: number, offset: number): T {
   return arr[Math.abs(seed + offset) % arr.length];
 }
 
-export function pickRandomTopic(exclude?: string): string {
+// Draw without replacement from the remaining pool so the same topic
+// cannot repeat within a session. On first call we shuffle; thereafter we
+// pick from the remaining entries and reshuffle when the pool empties.
+// Calls with a string argument maintain backward compatibility with the old
+// `pickRandomTopic(exclude?: string)` signature.
+export function pickRandomTopic(exclude?: string | string[]): string {
   const recent = new Set(readRecentRandomTopics());
-  const excluded = exclude?.toLowerCase() ?? '';
-  const available = SUBJECT_POOL.filter((subject) =>
-    !recent.has(subject.toLowerCase()) && !excluded.includes(subject.toLowerCase()),
+  // Normalise the exclude argument: if it is a string, treat it as the old
+  // single-topic exclude; if it is an array, treat each element as a topic to skip.
+  const excluded = new Set(
+    (typeof exclude === 'string' ? [exclude] : (exclude ?? [])).flatMap((s) => { const low = s.toLowerCase(); const hits = SUBJECT_POOL.map((x) => x.toLowerCase()).filter((x) => low.includes(x)); return hits.length ? hits : [low]; }),
   );
-  const subject = (available.length ? available : SUBJECT_POOL)[Math.floor(Math.random() * (available.length || SUBJECT_POOL.length))];
-  const angle = ANGLE_POOL[Math.floor(Math.random() * ANGLE_POOL.length)];
-  const style = STYLE_POOL[Math.floor(Math.random() * STYLE_POOL.length)];
+  const available = SUBJECT_POOL.filter(
+    (s) => !recent.has(s.toLowerCase()) && !excluded.has(s.toLowerCase()),
+  );
+  if (available.length === 0) {
+    rememberRandomTopic('');
+    const recent2 = new Set(readRecentRandomTopics());
+    const available2 = SUBJECT_POOL.filter(
+      (s) => !recent2.has(s.toLowerCase()),
+    );
+    if (available2.length === 0) {
+      return `Write a funny 10-second script about: ${SUBJECT_POOL[Math.floor(Math.random() * SUBJECT_POOL.length)]}. One setup, one clear visual gag, one punchline. Maximum 23 spoken words; visuals stay silent. Style: 2D anime characters in a real place.`;
+    }
+    const subject = available2[Math.floor(Math.random() * available2.length)];
+    rememberRandomTopic(subject);
+    return `Write a funny 10-second script about: ${subject}. One setup, one clear visual gag, one punchline. Maximum 23 spoken words; visuals stay silent. Style: 2D anime characters in a real place.
+`;
+  }
+  const subject = available[Math.floor(Math.random() * available.length)];
   rememberRandomTopic(subject);
-  return `Use this random topic only: ${subject}. Write one coherent ${angle} as a 10-second script, maximum 23 spoken words at natural pace, ${style}. Let the visual gag carry the joke. Market a product only if the user names one.`;
+  return `Write a funny 10-second script about: ${subject}. One setup, one clear visual gag, one punchline. Maximum 23 spoken words; visuals stay silent. Style: 2D anime characters in a real place.
+`;
 }
 
 function readRecentRandomTopics(): string[] {
-  try { return JSON.parse(globalThis.sessionStorage?.getItem('absurd_recent_dice_topics') ?? '[]') as string[]; } catch { return []; }
+  try { return JSON.parse(globalThis.sessionStorage?.getItem('absurd_recent_dice_topics') ?? '[]') as string[]; } catch { return [..._memRecent]; }
 }
 
 function rememberRandomTopic(topic: string): void {
+  _memRecent = [..._memRecent, topic.toLowerCase()].slice(-(SUBJECT_POOL.length - 1));
   try { globalThis.sessionStorage?.setItem('absurd_recent_dice_topics', JSON.stringify([...readRecentRandomTopics(), topic.toLowerCase()].slice(-(SUBJECT_POOL.length - 1)))); } catch { /* optional storage */ }
 }
 

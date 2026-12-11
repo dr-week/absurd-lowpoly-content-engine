@@ -5,10 +5,10 @@ export { pickWorldCast };
 export interface ScriptVenue { id: string; name: string; zones: string[] }
 export interface ScriptStyle { id: string; label: string; vidDesc: string }
 
-export const SCRIPT_LOOK_TEXT = 'style: "2D anime character composited into real 4K street footage; practical lighting, readable physical gag, dry deadpan reaction"';
-export const SCRIPT_LAWS = 'Default to exactly 10 seconds and at most 23 spoken words at 2.3 words/second. Honor an explicit duration or requested part count. Write one coherent, minimally sarcastic comedy scene: setup, cause, escalation, visual punchline. Joke targets the situation, never the customer or product. Visual action carries the joke; one prop gag per shot. Use plain, minimal camera directions; avoid lens and cinematography jargon. Return valid YAML only with cast, numbered shots, location, speaker, addressee, action, camera, SFX, and spoken line.';
+export const SCRIPT_LOOK_TEXT = 'style: "2D anime character in a real place; practical lighting, readable physical gag, dry deadpan reaction"';
+export const SCRIPT_LAWS = 'Default to 10 seconds and at most 23 spoken words at 2.3 words/second. Honor an explicit duration or requested part count. Write one coherent, minimally sarcastic comedy scene: setup, cause, escalation, visual punchline. Joke targets the situation, never the customer or product. Visual action carries the joke; one prop gag per shot. Use plain, minimal camera directions; avoid lens and cinematography jargon. Return valid YAML only with cast, numbered shots, location, speaker, addressee, action, camera, SFX, and spoken line.';
 export const SCRIPT_BANS = 'Do not emit reasoning, draft notes, instruction echoes, scores, timing fields, uncited claims, or fake product results. Preserve supplied product names and claims.';
-export const SECTION_MARKS = 'Use YAML keys: cast, scenes, shot, location, left, right, speaker: <name>, to: <name>, action, camera, sfx, spoken.';
+export const SECTION_MARKS = 'Use YAML keys: cast, scenes, shot, location, left, right, speaker: <name>, to: <name>, action, camera, sfx, spoken. exactly 3 numbered scenes. No IG score fields. Only `spoken` is audible.';
 export const LUGAN_2D_PASS_LINES = ['The joke lives in the picture, not the spoken line.', 'Every shot has one small physical gag.', 'The spoken line does not explain the gag.'];
 const DURATION_NAMES: Record<string, number> = { ten: 10, fifteen: 15, twenty: 20, thirty: 30, forty: 40, sixty: 60 };
 
@@ -26,8 +26,8 @@ const venues: ScriptVenue[] = [
 ];
 
 const styles: ScriptStyle[] = [
-  { id: 'hybrid-2d-real', label: '2D anime in a real place', vidDesc: '2D cel-shaded characters against real 4K street footage, practical daylight, one readable prop gag' },
-  { id: 'hybrid-3d-real', label: '3D anime in a real place', vidDesc: '3D stylized characters against real 4K street footage, practical daylight, one readable prop gag' },
+  { id: 'hybrid-2d-real', label: '2D anime in a real place', vidDesc: '2D cel-shaded characters against real place, practical daylight, one readable prop gag' },
+  { id: 'hybrid-3d-real', label: '3D anime in a real place', vidDesc: '3D stylized characters against real place, practical daylight, one readable prop gag' },
 ];
 
 const choose = <T>(items: T[], seed = Math.random()): T => items[Math.floor(Math.abs(seed % 1) * items.length) % items.length];
