@@ -137,10 +137,10 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/alias_sanitizer.ts` | 96 | OK | `sanitizeCopyrightNames`, `detectCharacterLock`, `sanitizeTopic` |
 | `web/src/engine/backup_sync.ts` | 71 | OK | `StudioBackupPayload`, `exportStudioBackup`, `restoreStudioBackup` |
 | `web/src/engine/character_variability.ts` | 134 | OK | `CharacterArchetype`, `SituationCast`, `formatCastPair`, `pickSituationCast`, `pickSituationCastDirective`, `cycleSituationCast` |
-| `web/src/engine/chat/chat_engine.ts` | 178 | LARGE | `sanitizeChatText`, `enforcePartLimit`, `generateChatReply` |
-| `web/src/engine/chat/chat_prompts.ts` | 618 | LARGE | `CHAT_STARTERS`, `CHAT_SLASH_CHIPS`, `extractScriptSubject`, `buildChatSystemPrompt`, `buildOfflineCowriterReply` |
+| `web/src/engine/chat/chat_engine.ts` | 170 | LARGE | `sanitizeChatText`, `enforcePartLimit`, `generateChatReply` |
+| `web/src/engine/chat/chat_prompts.ts` | 679 | LARGE | `CHAT_STARTERS`, `CHAT_SLASH_CHIPS`, `extractScriptSubject`, `buildChatSystemPrompt`, `buildOfflineCowriterReply` |
 | `web/src/engine/chat/chat_providers.ts` | 119 | OK | `callByokChatProvider`, `callFreeChatProvider`, `callChromeNanoProvider`, `fetchOnlineKeywordContext` |
-| `web/src/engine/chat/chat_suggestions.ts` | 209 | LARGE | `DropupSuggestion`, `pickRandomTopic`, `getDropupSuggestions`, `fetchBackendSuggestions` |
+| `web/src/engine/chat/chat_suggestions.ts` | 235 | LARGE | `DropupSuggestion`, `SUBJECT_POOL`, `pickRandomTopic`, `getDropupSuggestions`, `fetchBackendSuggestions` |
 | `web/src/engine/chat/human_comedy_scenarios.ts` | 81 | OK | `HumanComedyScenario`, `isRelatableHumanQuery`, `pickHumanComedyScenario` |
 | `web/src/engine/chat/script_cast_pool.ts` | 128 | OK | `CastEntry`, `ScriptCast`, `LEAD_MEN`, `LEAD_WOMEN`, `NPC_MEN`, `NPC_WOMEN` |
 | `web/src/engine/chat/script_laws.ts` | 150 | LARGE | `ScriptVenue`, `ScriptStyle`, `SCRIPT_LOOK_TEXT`, `SCRIPT_LAWS`, `SCRIPT_BANS`, `SECTION_MARKS` |
