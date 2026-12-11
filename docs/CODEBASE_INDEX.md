@@ -229,7 +229,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/ui/captions_section.ts` | 93 | OK | `renderCaptionsSection` |
 | `web/src/ui/chat/chat_composer.ts` | 253 | LARGE | `renderChatComposer` |
 | `web/src/ui/chat/chat_sidebar.ts` | 112 | OK | `renderChatSidebar` |
-| `web/src/ui/chat/chat_state.ts` | 155 | LARGE | `extractSubjectLine`, `autoNameThread`, `chatStore` |
+| `web/src/ui/chat/chat_state.ts` | 158 | LARGE | `extractSubjectLine`, `autoNameThread`, `chatStore` |
 | `web/src/ui/chat/chat_stream.ts` | 317 | LARGE | `renderChatStream` |
 | `web/src/ui/chat/chat_view.ts` | 127 | OK | `seedChatPrompt`, `renderChatView` |
 | `web/src/ui/chat_composer_view.ts` | 38 | OK | `ComposerState`, `renderChatComposer` |
