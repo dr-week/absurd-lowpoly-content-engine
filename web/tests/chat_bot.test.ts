@@ -66,6 +66,8 @@ describe('chat_engine (bot replies)', () => {
     expect(autoNameThread('chai stall 15s')).toBe('Chai Stall · 15s');
     expect(autoNameThread('/anime-reel freelancer invoice 45 sec')).toBe('Freelancer Invoice · 45s');
     expect(autoNameThread('metro rush')).toBe('Metro Rush');
+    expect(autoNameThread('Write a funny 10-second script about a London office intern battling a printer at 5 PM. Keep the joke clear and under 23 spoken words.'))
+      .toBe('London Office Intern Battling Printer 5PM · 10s');
   });
 
   it('splits into exact requested part count and caps runaway parts', () => {

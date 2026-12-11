@@ -1,4 +1,5 @@
 import { generateChatReply } from '../../engine/chat/chat_engine.ts';
+import { extractScriptSubject } from '../../engine/chat/chat_prompts.ts';
 import { publishSync, subscribeSync } from '../../engine/storage/broadcast_sync.ts';
 import { deleteChatThread, listThreadsByProfile, saveChatThread } from '../../engine/storage/idb_chat_store.ts';
 import { getActiveProfileId } from '../../engine/storage/profile_manager.ts';
@@ -11,15 +12,17 @@ export function extractSubjectLine(text: string): string {
 }
 
 export function autoNameThread(rawText: string): string {
-  const cleaned = rawText
+  const cleaned = (extractScriptSubject(rawText) || rawText)
     .replace(/^\/(anime-reel|5-beat|hinglish|twist|3-hooks|script)\b\s*/i, '')
     .replace(/^(need\s+a\s+script\s+for|script\s+for|make\s+a\s+script\s+for|write\s+a\s+script\s+for)\s+/i, '')
     .replace(/\b(?:split|divide)?\s*(?:into|in)?\s*(?:4\s*)?parts?\b/gi, '')
     .trim();
-  const durMatch = cleaned.match(/\b(\d{1,3})\s*(?:s|sec|secs|second|seconds)\b/i);
+  const durMatch = rawText.match(/\b(\d{1,3})[\s-]*(?:s|sec|secs|second|seconds)\b/i);
   const durTag = durMatch ? ` · ${durMatch[1]}s` : '';
   const core = cleaned
     .replace(/\b\d{1,3}\s*(?:s|sec|secs|second|seconds)\b/gi, '')
+    .replace(/\b(\d{1,2})\s*(am|pm)\b/gi, '$1$2')
+    .replace(/\b(?:a|an|the|at|in|on|for|about)\b/gi, '')
     .replace(/\s+/g, ' ')
     .trim();
   if (!core) return `Script${durTag || ' Draft'}`;
