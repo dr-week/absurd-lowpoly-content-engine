@@ -127,11 +127,11 @@ VENUES: list[dict[str, Any]] = [
 
 # Only two allowed looks: real place, animated character layer.
 PAINT_STYLES = [
-    "2D anime characters in a real place: the set is real 4K street footage with true walls "
+    "2D anime characters in a real place: the set is a real place with true walls "
     "and real shadows; the two characters are flat 2D anime drawings with clean cel shading",
-    "3D anime characters in a real place: the set is real 4K street footage with true walls "
+    "3D anime characters in a real place: the set is a real place with true walls "
     "and real shadows; the two characters are simple 3D anime figures with smooth matte shapes",
-    "real people in a real place: the set is real 4K street footage with true walls and real "
+    "real people in a real place: the set is a real place with true walls and real "
     "shadows; the two people are real actors with natural skin and one wardrobe colour each",
 ]
 REAL_LOOK_RE = re.compile(r"cinematic|live[- ]action|real\s+people|photoreal|realistic", re.I)

@@ -34,5 +34,5 @@ Part picked at random this session: backend (Python API + Node MCP) and the offl
 - 10 random scripts from the 24-topic pool: 15–22 spoken words each (limit 23), audit issues `[]` for all 10, no instruction text in spoken lines.
 - Full web suite: 101/101 passed; `npx tsc --noEmit` clean.
 - Fixes made: random-business pool no longer picks the Danger.Labs scenario; two old fixture scripts gained one Hindi word each to meet the light-mix rule.
-- Open mismatch: the Python backend mirror still uses `real 4K street footage` in its style text. The web prompt bans that phrase; align the Python mirror next session.
+- Open mismatch **fixed**: Python POST /chat style text now uses `real place` instead of `real 4K street footage`, aligned with the web prompt ban.
 - Google sign-in code exists (`google_drive_sync.ts`, `drive_data_sync.ts`, profile menu with photo/name). Each user syncs only to their own Drive `appDataFolder`. A real click-through still needs a `VITE_GOOGLE_CLIENT_ID`. See `docs/GOOGLE_SIGN_IN_AND_DRIVE.md`.
