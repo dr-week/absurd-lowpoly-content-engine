@@ -6,7 +6,7 @@ import { LUGAN_CONTRAST_BLUEPRINTS } from './lugan_formats';
 import { MARKETING_GIMMICKS } from './marketing_gimmicks';
 import { VISUAL_STYLE_OPTIONS } from './visual_styles';
 
-export type KnowledgeKind = 'book' | 'story' | 'gimmick' | 'style' | 'voice' | 'stack';
+export type KnowledgeKind = 'book' | 'story' | 'gimmick' | 'style' | 'voice' | 'stack' | 'mechanic';
 
 export interface KnowledgeRecord {
   id: string;
@@ -35,6 +35,13 @@ export const MASTER_BOOK_DICTIONARY: readonly Omit<KnowledgeRecord, 'payload'>[]
   { id: 'book_storyworthy', kind: 'book', title: 'Storyworthy (Matthew Dicks)', domain: 'story', summary: 'Anchor every story on a 5-second moment of realization and contrast the beginning vs end.', tags: ['contrast', 'moment', 'twist', 'story'] },
   { id: 'book_comic_toolbox', kind: 'book', title: 'The Comic Toolbox (John Vorhaus)', domain: 'comedy', summary: 'Comic Opposites & Comedy of Pain: pair dead-serious status with a microscopic petty problem.', tags: ['comedy', 'opposites', 'deadpan', 'status'] },
   { id: 'book_blink_eye', kind: 'book', title: 'In the Blink of an Eye (Walter Murch)', domain: 'film', summary: 'Rule of Six: cut on the exact emotional reaction beat (51% emotion priority).', tags: ['editing', 'cuts', 'pacing', 'film'] },
+];
+
+const COMEDY_REFERENCE_MECHANICS: readonly Omit<KnowledgeRecord, 'payload'>[] = [
+  { id: 'mechanic_grounded_absurd_escalation', kind: 'mechanic', title: 'Grounded absurd escalation', domain: 'comedy', summary: 'Start with a recognizable inconvenience, heighten it one clear step at a time, then end on a surprising but understandable reversal.', tags: ['absurdism', 'escalation', 'relatable', 'twist'] },
+  { id: 'mechanic_visual_punchline', kind: 'mechanic', title: 'Visual punchline', domain: 'comedy', summary: 'Give each beat one legible physical gag; let the image deliver the joke and keep dialogue short, dry, and non-explanatory.', tags: ['visual comedy', 'deadpan', 'economy', 'short-form'] },
+  { id: 'mechanic_brand_stunt_truth', kind: 'mechanic', title: 'Brand stunt grounded in truth', domain: 'marketing', summary: 'Turn a real product fact or user-provided benefit into the premise; make the situation absurd while keeping claims factual and the product easy to identify.', tags: ['brand', 'product', 'marketing', 'truthful'] },
+  { id: 'mechanic_visual_contrast', kind: 'mechanic', title: 'Visual contrast', domain: 'visual', summary: 'Pair intentionally rough or handheld scene energy with clean, readable product framing and typography; use contrast to clarify the beat, not decorate it.', tags: ['visual', 'typography', 'contrast', 'design'] },
 ];
 
 const tokenize = (text: string): string[] =>
@@ -95,6 +102,7 @@ export function getKnowledgeDB(): StructuredKnowledgeDB {
   if (cachedDb) return cachedDb;
   const db = new StructuredKnowledgeDB();
   for (const b of MASTER_BOOK_DICTIONARY) db.insert({ ...b, payload: b });
+  for (const m of COMEDY_REFERENCE_MECHANICS) db.insert({ ...m, payload: m });
   for (const g of MARKETING_GIMMICKS) db.insert({ id: `gimmick_${g.id}`, kind: 'gimmick', title: g.label, domain: 'marketing', summary: g.mechanism, tags: ['promo', 'product', g.id], payload: { ...g } });
   for (const s of VISUAL_STYLE_OPTIONS) db.insert({ id: `style_${s.id}`, kind: 'style', title: s.label, domain: 'visual', summary: s.sbDesc, tags: ['style', s.badge, s.id], payload: { ...s } });
   for (const v of VOICE_ENSEMBLES) db.insert({ id: `voice_${v.id}`, kind: 'voice', title: v.label, domain: 'theater', summary: v.audioHeader, tags: ['voice', 'npc', v.id], payload: { ...v } });

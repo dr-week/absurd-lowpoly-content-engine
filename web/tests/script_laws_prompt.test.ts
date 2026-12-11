@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildChatSystemPrompt, buildOfflineCowriterReply } from '../src/engine/chat/chat_prompts';
 import { SCRIPT_BANS, SCRIPT_LAWS, SECTION_MARKS } from '../src/engine/chat/script_laws';
 import { renderVideoText } from '../src/engine/prompt_renderer';
+import { getKnowledgeDB } from '../src/engine/knowledge_db';
 
 describe('chat prompt and offline draft', () => {
   it('puts the script laws, a named cast, three locations and a style into the system prompt', () => {
@@ -15,6 +16,8 @@ describe('chat prompt and offline draft', () => {
     expect(prompt).toContain(SECTION_MARKS);
     expect(prompt).toContain('speaker:');
     expect(prompt).toContain('to:');
+    expect(prompt).toContain('COMEDY CRAFT:');
+    expect(prompt).toContain('recognizable human inconvenience');
   });
 
   it('offline draft carries named cast, location, speaker and addressee', () => {
@@ -23,6 +26,15 @@ describe('chat prompt and offline draft', () => {
     expect(reply).toMatch(/speaker: "/);
     expect(reply).toMatch(/to: "/);
     expect(reply).toMatch(/location: "/);
+  });
+});
+
+describe('comedy reference knowledge', () => {
+  it('indexes distilled, original mechanics for comedy, marketing, and visual direction', () => {
+    const db = getKnowledgeDB();
+    expect(db.search('visual punchline', 'mechanic')[0]?.id).toBe('mechanic_visual_punchline');
+    expect(db.search('truthful product marketing', 'mechanic')[0]?.id).toBe('mechanic_brand_stunt_truth');
+    expect(db.search('clean typography contrast', 'mechanic')[0]?.id).toBe('mechanic_visual_contrast');
   });
 });
 
