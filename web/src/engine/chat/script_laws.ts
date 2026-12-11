@@ -106,15 +106,16 @@ export function ensureScriptLook(raw: string): string {
   return /(?:^|\n)\s*style\s*:/i.test(raw) ? raw : raw.replace(/```ya?ml/i, (fence) => `${fence}\n${SCRIPT_LOOK_TEXT}`);
 }
 
-export function auditScriptReply(raw: string, topic = ''): string[] {
+export function auditScriptReply(raw: string, topic = '', request = topic): string[] {
   const text = cleanScriptReply(raw);
   const issues: string[] = [];
   if (!/```ya?ml\s*\n[\s\S]+```/i.test(text) && !/^\s*scenes\s*:/im.test(text)) issues.push('no YAML script block');
   if (/^\s*(?:duration|time)\s*:/im.test(raw)) issues.push('timing field in script (use shot numbers)');
-  if (!/^\s*-\s*shot\s*:/im.test(text)) issues.push('no shot numbers');
+  if (!/^\s*(?:-\s*)?shot\s*:/im.test(text)) issues.push('no shot numbers');
   if ((text.match(/^\s*speaker\s*:/gim) ?? []).length < 2) issues.push('no speaker label per scene');
   if ((text.match(/^\s*to\s*:/gim) ?? []).length < 2) issues.push('no addressee label per scene');
   if (/^\s*location:\s*["']?POV\s*:/im.test(text) || /^\s*spoken:\s*.*\b(?:Camera|SFX)\s*:/im.test(raw)) issues.push('instruction text in script');
+  if (/\b(?:maximum\s+\d+\s+spoken\s+words|no robotic jargon|product must look competent|visual gag carries the joke|keep the joke clear|make sure it fits)\b/i.test(text)) issues.push('prompt instructions leaked into output');
   if (/^\s*camera\s*:[^\n]*\b(?:35mm|dutch[- ]?tilt|whip[- ]?pan|tracking shot|rack focus|FOV|bokeh)\b/im.test(text)) issues.push('cinematography jargon');
   if (/^\s*location:\s*["']?POV\s*:/im.test(text)) issues.push('POV text in scene');
   if (/\bandrogynous\b/i.test(text)) issues.push('unclear gender in cast look');
@@ -126,13 +127,24 @@ export function auditScriptReply(raw: string, topic = ''): string[] {
     if (hindiWords / Math.max(1, totalWords) > 0.2) issues.push('too much Hindi (keep it under 20%)');
     if (/\b(?:zindagi|tension|matlab|sahab)\b/i.test(spoken.join(' '))) issues.push('Urdu word in script');
     if (spoken.some((line) => line.split(/\s+/).filter(Boolean).length > 8)) issues.push('spoken line too long');
-    const seconds = requestedSeconds(topic);
+    const seconds = requestedSeconds(request);
     if (totalWords > Math.floor(seconds * 2.3)) issues.push(`${seconds}-second spoken budget exceeded`);
     if (spoken.some((line) => /\b(?:maximum\s+\d+\s+spoken\s+words|no robotic jargon|product must look competent|visual gag carries the joke|write the script|invent a random topic)\b/i.test(line))) {
       issues.push('instruction text in spoken line');
     }
   }
-  if (topic && !topic.toLowerCase().split(/\W+/).filter((word) => word.length > 3).some((word) => text.toLowerCase().includes(word))) issues.push('topic keyword missing');
+  if (topic) {
+    const sceneText = [...text.matchAll(/^\s*(?:spoken|action|location|visual)\s*:\s*(.*)$/gim)].map((match) => match[1]).join(' ').toLowerCase();
+    const searchable = sceneText || text.toLowerCase();
+    const keywords = topic.toLowerCase().split(/\W+/).filter((word) => word.length > 3 && !/^(?:write|script|funny|maximum|spoken|words|seconds|about|with|keep|under|product|visual|carry|clear|topic|only|random|specific|everyday|default)$/.test(word));
+    if (keywords.length && !keywords.some((word) => searchable.includes(word))) issues.push('topic missing from scenes');
+  }
+  if (/\b(?:ad|advert|marketing|promote|product|service|brand)\b/i.test(request) &&
+      /\b(?:results?\s+in\s+\w+|doubled?|tripled?|increased?|boosted?|\d+(?:\.\d+)?\s*%|(?:₹|\$)\s*\d+|\d+\s+(?:buyers|leads|sales|customers))\b/i.test(text) &&
+      !/\b(?:results?\s+in\s+\w+|doubled?|tripled?|increased?|boosted?|\d+(?:\.\d+)?\s*%|(?:₹|\$)\s*\d+|\d+\s+(?:buyers|leads|sales|customers))\b/i.test(request)) {
+    issues.push('unsupported marketing claim');
+  }
+  if (/\b(?:bleep|beep|censor|f-word|swear|profanity)\b/i.test(request) && !/\[BEEP\]/i.test(text)) issues.push('requested beep marker missing');
   if (/^\s*title\s*:/im.test(text) && !/^\s*style\s*:/im.test(text)) issues.push('no style line');
   return issues;
 }

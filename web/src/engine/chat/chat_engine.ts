@@ -1,6 +1,6 @@
 import type { EngineConfig, ScoredTopic } from '../../types.ts';
 import type { ChatMessage } from '../storage/storage_types.ts';
-import { buildChatSystemPrompt, buildOfflineCowriterReply } from './chat_prompts.ts';
+import { buildChatSystemPrompt, buildOfflineCowriterReply, extractScriptSubject } from './chat_prompts.ts';
 import {
   callByokChatProvider,
   callChromeNanoProvider,
@@ -64,15 +64,19 @@ export async function generateChatReply(
   activeTopic?: ScoredTopic,
 ): Promise<string> {
   const lastUser = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
+  const requestedTopic = extractScriptSubject(lastUser) || activeTopic?.title || lastUser;
   let system = buildChatSystemPrompt(activeTopic, lastUser);
   const base = (config.backendUrl || '').trim().replace(/\/+$/, '');
 
   const finalize = (raw: string) => {
     const cleaned = cleanScriptReply(sanitizeChatText(raw));
-    const scriptRequest = /\b(?:script|reel|video|storyboard|yaml)\b/i.test(lastUser);
-    const audited = scriptRequest ? auditScriptReply(cleaned, lastUser) : [];
-    const grounded = audited.length ? buildOfflineCowriterReply(lastUser, activeTopic) : cleaned;
-    const out = enforcePartLimit(ensureScriptLook(grounded), lastUser);
+    const scriptRequest = /\b(?:script|reel|video|storyboard|yaml|ad|advert)\b/i.test(lastUser);
+    const audited = scriptRequest ? auditScriptReply(cleaned, requestedTopic, lastUser) : [];
+    const fallback = audited.length ? cleanScriptReply(buildOfflineCowriterReply(lastUser, activeTopic)) : '';
+    const fallbackIssues = fallback ? auditScriptReply(fallback, requestedTopic, lastUser) : [];
+    const out = audited.length && fallbackIssues.length
+      ? 'I could not make a grounded script for that request. Try again with one clear topic and visual gag; I will keep the 10-second default and honor any duration or part count you specify.'
+      : ensureScriptLook(enforcePartLimit(audited.length ? fallback : cleaned, lastUser));
     logChatTurnAsync(base, lastUser, out);
     return out;
   };
@@ -130,7 +134,7 @@ export async function generateChatReply(
       const freeOut = await callFreeChatWithQuotaWait(system, messages);
       if (isUsableScript(freeOut)) {
         const draft = cleanScriptReply(freeOut);
-        const problems = auditScriptReply(draft, lastUser);
+        const problems = auditScriptReply(draft, requestedTopic, lastUser);
         if (problems.length >= 3) {
           const repairMessages: ChatMessage[] = [
             ...messages,
@@ -144,7 +148,7 @@ export async function generateChatReply(
           ];
           try {
             const repaired = await callFreeChatWithQuotaWait(system, repairMessages);
-            if (repaired && auditScriptReply(repaired, lastUser).length < problems.length) {
+            if (repaired && auditScriptReply(repaired, requestedTopic, lastUser).length < problems.length) {
               return finalize(repaired);
             }
           } catch {

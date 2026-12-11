@@ -48,4 +48,4 @@ describe('cast, environment and style variation', () => {
     }
     expect(new Set(looks.map((l) => l.id)).size).toBe(2);
   });
-});\n
+});

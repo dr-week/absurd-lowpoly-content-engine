@@ -61,4 +61,4 @@ describe('spoken line cleaning', () => {
     expect(out).toContain('"Chalo, nikalte hain."');
     expect(out).not.toContain('SFX');
   });
-});\n
+});

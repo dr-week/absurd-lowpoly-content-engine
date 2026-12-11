@@ -45,7 +45,7 @@ export function renderChatStream(params: {
     const welcome = Object.assign(document.createElement('div'), { className: 'chat-welcome' });
     welcome.append(
       Object.assign(document.createElement('h2'), { textContent: 'New Script' }),
-      Object.assign(document.createElement('p'), { textContent: 'Type any keyword + time, or press Tab to autocomplete.' }),
+      Object.assign(document.createElement('p'), { textContent: 'Type a topic and duration (10 seconds by default), or press Tab for suggestions. [BEEP] and SFX are text cues; this app does not render audio.' }),
     );
     stream.appendChild(welcome);
     return stream;

@@ -21,6 +21,18 @@ export const CHAT_SLASH_CHIPS = [
   { label: '3 Hooks', prefix: 'Give me 3 cold-open hooks for: ' },
 ];
 
+export function extractScriptSubject(prompt: string): string {
+  const text = (prompt ?? '').trim();
+  const extracted = text.match(
+    /(?:topic only\s*:\s*|script\s*:\s*|(?:script|reel|video|ad)\s+(?:about|on|for|where|showing)\s+)(.+?)(?=[.!?](?:\s|$)|;|$)/i,
+  )?.[1];
+  return (extracted ?? '')
+    .replace(/\b(?:keep|maximum|max\b|no robotic jargon|product must|visual gag|make sure|do not|don't|under \d+|at most \d+)[\s\S]*$/i, '')
+    .replace(/\s+/g, ' ')
+    .replace(/[\s,;:.!?-]+$/g, '')
+    .trim();
+}
+
 export function buildChatSystemPrompt(activeTopic?: ScoredTopic, userPrompt = ''): string {
   const ctx = activeTopic
     ? `Active Studio Topic: "${activeTopic.title}" — ${activeTopic.pitch} (Angle: ${activeTopic.angle}).`
@@ -55,9 +67,7 @@ export function buildOfflineCowriterReply(
 ): string {
   const safePrompt = (prompt ?? '').trim();
   const lower = safePrompt.toLowerCase();
-  const inferredTopic = safePrompt.match(
-    /(?:topic only\s*:\s*|script\s*:\s*|script\s+(?:about|on|for)\s+)(.+?)(?=[.!?](?:\s|$)|;|$)/i,
-  )?.[1]?.trim();
+  const inferredTopic = extractScriptSubject(safePrompt);
   const subject = inferredTopic ||
     safePrompt
       .replace(/^(write|make|give me|create|punch up|convert|rewrite|pitch|anime reel yaml[^:]*:)\s*/i, '')
@@ -159,54 +169,54 @@ export function buildOfflineCowriterReply(
   const bizScenarios = [
     {
       topic: 'Cloud Kitchen Discount Trap',
-      title: 'Why 50% Off Killed This Cloud Kitchen',
+      title: 'The Coupon Covered The Menu',
       pov: 'Running 50% off ads with zero repeat plan',
       lines: [
-        'Fifty percent off ads packed orders on day one.',
-        'Zero follow-up message meant nobody ever reordered full price.',
-        'Delivery commissions ate every rupee of margin overnight.',
-        'Three-word menu names beat twenty-word gourmet paragraphs.',
-        'One WhatsApp reorder card saved twenty percent of buyers.',
-        'Fix retention before buying another click.',
+        'Discount banner covers the whole storefront.',
+        'The menu hides behind one giant coupon.',
+        'Delivery bag leaves before the owner waves.',
+        'One clear headline sits above the menu.',
+        'A reorder card rests beside the receipt.',
+        'Make the next choice easy.',
       ],
     },
     {
       topic: 'D2C Skincare Hook Failure',
-      title: 'Three Seconds That Burned ₹80k in Ads',
+      title: 'The Serum Behind The Logo',
       pov: 'Opening a skincare ad with a slow logo',
       lines: [
-        'Two-second logo intro lost eighty percent of scrollers immediately.',
-        'Nobody cares about brand story before seeing the skin problem.',
-        'Muted captions were missing while viewers watched on transit.',
-        'Switching to a raw texture close-up tripled thumb-stops.',
-        'One real customer reaction beat four studio glam shots.',
-        'Hook the pain in second one.',
+        'Serum bottle waits behind a giant logo.',
+        'Texture close-up takes the center frame.',
+        'Caption appears before the bottle blinks.',
+        'The label faces the viewer.',
+        'Studio lights point at each other.',
+        'Show the product before the logo.',
       ],
     },
     {
       topic: 'Boutique Gym Lead Leak',
-      title: '100 Gym Leads, Zero Calls Back',
+      title: 'The Unread Trial Pass',
       pov: 'Paying for leads nobody replies to',
       lines: [
-        'Hundred Instagram leads landed in a dead spreadsheet.',
-        'Calling forty-eight hours later meant everyone joined next door.',
-        "Generic 'DM for price' scared away shy beginners.",
-        'Posting a clear trial pass doubled same-day bookings.',
-        'Five-minute WhatsApp voice notes closed half the waitlist.',
-        'Speed beats ad budget every time.',
+        'Lead form fills a spreadsheet nobody opens.',
+        'Phone rings while the coach lifts.',
+        'Trial pass sits beside an unread message.',
+        'Coach puts the phone beside the bottle.',
+        'Reply arrives before the next set.',
+        'Make first contact easy.',
       ],
     },
     {
       topic: 'Streetwear Drop Trust Gap',
-      title: 'Sold Out Vibe, Zero Checkout Trust',
+      title: 'The Checkout Maze',
       pov: 'Hype reels linking to a sketchy checkout',
       lines: [
-        'Viral reel drove ten thousand clicks to a broken bio link.',
-        'Zero sizing chart made buyers abandon carts at checkout.',
-        'Hidden shipping fees appeared only on the final screen.',
-        'Adding real fit videos and upfront shipping saved the drop.',
-        'Clear return badges turned lurkers into first-time buyers.',
-        'Never break trust at checkout.',
+        'Drop reel points to a maze of links.',
+        'Size chart hides behind several tabs.',
+        'Shipping details appear beside the checkout.',
+        'Fit video takes the center frame.',
+        'Return details sit beside the buy button.',
+        'Let clear details speak first.',
       ],
     },
     {
@@ -214,12 +224,12 @@ export function buildOfflineCowriterReply(
       title: 'The Bio Link Side Quest',
       pov: 'A business has good services but a confusing online front door',
       lines: [
-        'Bio link starts a side quest.',
-        'Danger.Labs makes short social videos.',
-        'One neat handoff keeps the message consistent.',
-        'Websites and branding clarify the offer.',
-        'No customer needs a treasure map.',
-        'Automation handles busywork quietly.',
+        'Danger.Labs tidies the bio link, yaar.',
+        'Bio link stops its side quest.',
+        'Three taps later, still lost.',
+        'Now visitors find the front door.',
+        'The map folds itself neatly.',
+        'No treasure map required.',
       ],
     },
   ];
@@ -232,7 +242,7 @@ export function buildOfflineCowriterReply(
     : isRandomBizMkt
     ? bizScenarios[Math.floor(Math.random() * bizScenarios.length)]
     : null;
-  const hasNamedTopic = /\b(?:about|on|for)\s+(?:a\s+|an\s+|the\s+)?[a-z0-9]/i.test(safePrompt) || Boolean(inferredTopic);
+  const hasNamedTopic = /\b(?:about|on|for|where)\s+(?:a\s+|an\s+|the\s+)?[a-z0-9]/i.test(safePrompt) || Boolean(inferredTopic);
   const humanScenario =
     !bizScenario && !hasNamedTopic && isRelatableHumanQuery(safePrompt)
       ? pickHumanComedyScenario()
@@ -283,8 +293,19 @@ export function buildOfflineCowriterReply(
   const isBrandAd = /\b(brand|skincare|serum|sneaker|app|saas|ai\s+resume|builder|fintech|upi\s+app|d2c|launch|product)\b/i.test(qAll);
   const isMoney = /\b(invoice|client|salary|rent|tax|gst|upi|budget|startup|pitch|deck|founder)\b/i.test(qAll);
   const isMarketing = /\b(social media|content|marketing|roas|growth|funnel|hook|algorithm)\b/i.test(qAll);
+  const isOfficePrinter = /\b(?:office|intern|printer|paper jam|5\s*pm)\b/i.test(qAll);
+  const wantsBleep = /\b(?:bleep|beep|censor|f-word|swear|profanity)\b/i.test(safePrompt);
 
-  const sixBeats: string[] = bizScenario
+  const sixBeats: string[] = wantsBleep
+    ? [
+        'At five, laptop freezes, yaar.',
+        'Employee: [BEEP]. Screen blinks.',
+        'IT replies: restart it.',
+        'Both stare at power.',
+        'The cursor moves once.',
+        'Meeting starts. Nobody speaks.',
+      ]
+    : bizScenario
     ? bizScenario.lines
     : humanScenario
       ? humanScenario.lines
@@ -353,12 +374,12 @@ export function buildOfflineCowriterReply(
                   ]
                 : isBrandAd
                   ? [
-                      `Why is everyone suddenly switching to ${cleanKw}?`,
-                      'Old routine takes twenty steps—this takes one tap.',
-                      'Watch the real-world side-by-side test in real time.',
-                      'Zero fake hype, just results you see in five seconds.',
-                      'Your group chat is already asking for the link.',
-                      `Try ${cleanKw} once before the drop sells out.`,
+                      `${shortKw.split(' ').slice(0, 2).join(' ')} arrives; labels spin.`,
+                      'The mascot follows arrows, yaar.',
+                      'One clear card points home.',
+                      'The labels face the same way.',
+                      'No mystery maze in this demo.',
+                      `Meet ${shortKw.split(' ').slice(0, 2).join(' ')}. Map stays simple.`,
                     ]
                   : isMoney
                     ? [
@@ -371,13 +392,22 @@ export function buildOfflineCowriterReply(
                       ]
                     : isMarketing
                       ? [
-                          'Posting daily with zero hook pays rent to the algorithm.',
-                          'Everyone picked fonts while opening tension stayed zero.',
-                          'Ad spend burns overnight on a broken checkout button.',
-                          'One broken bio link leaked forty warm buyers.',
-                          'Comment section asks for the price nobody replied to.',
-                          'Fix the first line and watch saves double.',
+                          'Social posts ask viewers to guess the offer.',
+                          'The bio link opens a maze, yaar.',
+                          'Three taps later, still lost.',
+                          'One clear page puts services in order.',
+                          'Visitors find the right door.',
+                          'No treasure map required.',
                         ]
+                        : isOfficePrinter
+                          ? [
+                              '5 PM. Printer says: paper jam, yaar.',
+                              'Intern opens tray; one lonely staple.',
+                              'It prints: “Try Monday.”',
+                              'Intern clocks out; printer clocks in.',
+                              'The tray closes by itself.',
+                              'Printer wants the chair.',
+                            ]
                         : cleanKw.split(' ').length >= 4
                         ? [
                             `Thought ${shortKw} would be quick, yaar.`,
@@ -446,8 +476,32 @@ export function buildOfflineCowriterReply(
 
   const prop = draftCast.leadLook.split(', ').slice(-2, -1)[0] ?? 'one small prop';
   const transitions = ['hard-cut', 'snap-zoom-in', 'whip-pan', 'deadpan-freeze', 'match-cut', 'crash-zoom'];
-  const cameras = ['low-angle tracking shot', 'tight 35mm whip-pan', 'dutch-tilt close-up', 'static deadpan wide', 'over-the-shoulder handheld', 'macro screen punch-in'];
-  const actions = [
+  const cameras = ['low angle', 'quick pan', 'slight tilt', 'static wide', 'over-shoulder', 'close-up'];
+  const actions = wantsBleep
+    ? [
+        'A laptop freezes on a spinning cursor',
+        'Employee leans toward the frozen screen',
+        'The cursor stops mid-blink beside a beep icon',
+        'Both point at the power button',
+        'The cursor moves one pixel',
+      ]
+    : isOfficePrinter
+      ? [
+          'Printer flashes PAPER JAM at one sheet',
+          'Intern opens the tray; one staple sits inside',
+          'Printer spits out a note reading TRY MONDAY',
+          'Intern exits as the printer light blinks on',
+          'The paper tray slides shut by itself',
+        ]
+      : bizScenario?.topic.startsWith('Danger.Labs')
+        ? [
+            'Bio link opens into a tiny maze',
+            'Visitor follows arrows in a circle',
+            'Danger.Labs straightens the page into one path',
+            'Visitor reaches the correct site door',
+            'The map folds itself away',
+          ]
+        : [
     `${draftCast.leadName} holds the ${prop} beside the door`,
     `${draftCast.npcName} points at the ${prop}`,
     `${draftCast.leadName} tries to fix the ${prop} and fails`,

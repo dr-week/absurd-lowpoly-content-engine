@@ -53,7 +53,7 @@ describe('script audit edge cases', () => {
   });
 
   it('flags a lost topic keyword', () => {
-    expect(auditScriptReply(GOOD, 'wedding dj power cut')).toContain('topic keyword missing');
+    expect(auditScriptReply(GOOD, 'wedding dj power cut')).toContain('topic missing from scenes');
   });
 
   it('detects Hindi and Hinglish', () => {
@@ -61,4 +61,4 @@ describe('script audit edge cases', () => {
     expect(hasHindi('Bro, the lift bill is late, yaar')).toBe(true);
     expect(hasHindi('The bill is late again')).toBe(false);
   });
-});\n
+});
