@@ -3,7 +3,7 @@ import { CINEMATOGRAPHY_RIGS } from './randomizer';
 import { getVisualStyleMeta } from './visual_styles';
 
 const CAMERA_LINE_RE = /Camera & Lighting:[^.]+\./;
-const STYLE_LINE_RE = /(Apply one unified style[^:]*:\s*)([^.]+\.)/;
+const STYLE_LINE_RE = /((?:Apply one unified style[^:]*:\s*|One consistent look:\s*))([^.]+\.?)/;
 const NEG_RULE_RE = /(?:Strictly NO 2D cartoon art[^.]+\.|Keep mixed-media textures[^.]+\.)/;
 
 export function switchPromptVisualStyle(prompts: GeneratedPrompts, style: VisualStyle): GeneratedPrompts {
@@ -45,15 +45,15 @@ const ALT_PUNCHLINES: readonly { style: string; hindi: string }[] = [
   { style: 'Tech Excuse', hindi: 'बोले, अगला अपडेट सब ठीक कर देगा।' },
 ];
 
-/** Swaps the final Shot 6 Hindi punchline with a crisp comedy-crafted alternate ending in 1 click. */
+/** Swaps the final clip's exact spoken line with a crisp alternate ending in 1 click. */
 export function cycleAlternatePunchline(
   prompts: GeneratedPrompts,
   step: number,
 ): { prompts: GeneratedPrompts; style: string } {
   const pick = ALT_PUNCHLINES[Math.abs(step) % ALT_PUNCHLINES.length];
   const updatedVideo = prompts.videoPrompt.replace(
-    /(Shot (?:5|6|4):[\s\S]*?(?:Hindi Dialogue|Speaker \[[^\]]+\]):\s*")([^"]*)(")(?![\s\S]*Shot \d+:)/,
-    `$1${pick.hindi}$3`,
+    /(\[CLIP 5\][\s\S]*?\[DIALOGUE\]\s*DIALOGUE:\s*.+? says: )([^\n]*)(?=\n\[\/DIALOGUE\])/,
+    `$1${pick.hindi}`,
   );
   return { style: pick.style, prompts: { ...prompts, videoPrompt: updatedVideo } };
 }

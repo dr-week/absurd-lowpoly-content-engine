@@ -3,13 +3,13 @@ import { detectCharacterLock } from './alias_sanitizer';
 import { getVisualStyleMeta } from './visual_styles';
 
 export const TARGET_MODEL_OPTIONS: readonly { id: TargetVideoModel; label: string; hint: string }[] = [
-  { id: 'veo-3-flow', label: 'Veo 3.1 / Flow (Native Audio)', hint: '5-shot native audio + lip-sync + Voice Cast Bible' },
+  { id: 'veo-3-flow', label: 'Grok Imagine + Flow Omni', hint: 'Shared prompt · one voice · exact scripted dialogue' },
   { id: 'nano-banana', label: 'Nano Banana (Character Sheet)', hint: '1:1 forensic character consistency anchor sheet' },
   { id: 'sora-2', label: 'Sora 2 (Cinematic Physics)', hint: 'Visual-first physical lighting & camera choreography' },
   { id: 'kling-2', label: 'Kling 2.0 (Kinetic Motion)', hint: 'High-energy facial acting & whip-pan motion' },
 ];
 
-const AUDIO_STRIP_RE = /(?:Pacing:[^\n]+\n?|Voice Cast \(strictly ONLY[^\n]*(?:\n- [^\n]+)+|Speaker \[[^\]]+\]: "[^"]*"|Spoken Audio:[^\n]+)/g;
+const AUDIO_STRIP_RE = /(?:\[GLOBAL\][\s\S]*?\[\/GLOBAL\]|\[VOICE\][\s\S]*?\[\/VOICE\]|\[DIALOGUE\][\s\S]*?\[\/DIALOGUE\]|^\s*SFX:.*(?:\n|$)|^\s*DIALOGUE STATUS:.*(?:\n|$))/gm;
 
 function buildNanoBananaCharacterSheet(topic: ScoredTopic | undefined, prompts: GeneratedPrompts): string {
   const style = topic ? getVisualStyleMeta(topic.visualStyle) : getVisualStyleMeta('ps1-1998');
@@ -38,7 +38,7 @@ export function compileForTargetModel(
   topic?: ScoredTopic,
 ): { videoOutput: string; label: string; meta: string } {
   if (target === 'veo-3-flow') {
-    return { videoOutput: prompts.videoPrompt, label: 'Video Prompt (Veo 3.1)', meta: '5 Shots · 3 Dialogues · Native Audio' };
+    return { videoOutput: prompts.videoPrompt, label: 'Video Prompt (Grok Imagine + Flow Omni)', meta: '10s · One Voice · Modular Clips' };
   }
 
   if (target === 'nano-banana') {

@@ -1,11 +1,11 @@
 import type { EngineConfig, GeneratedPrompts, StoryboardFrameData, TopicOption, VideoShotData, VisualStyle } from '../types';
 import { detectCharacterLock, sanitizeCopyrightNames } from './alias_sanitizer';
 import { pickSituationCast } from './character_variability';
-import { buildVoiceCastBible, formatShotDialogue, pickVoiceEnsemble, type NamedCast } from './dialogue_theater';
+import { buildVoiceCastBible, formatShotDialogue, pickSingleClipVoice, type NamedCast } from './dialogue_theater';
 import { generateFreeLiveScriptSpec } from './free_ai';
 import { generateLiveScriptSpec } from './live_ai';
 import { pickCinematographyRig } from './randomizer';
-import { formatStorySpineHeader, pickStoryArc } from './story_craft_engine';
+import { pickStoryArc } from './story_craft_engine';
 import { getVisualStyleMeta, VISUAL_STYLE_OPTIONS } from './visual_styles';
 
 export { VISUAL_STYLE_OPTIONS };
@@ -15,10 +15,10 @@ const STORYBOARD_HEADER = (title: string, rigDirective: string, charLock: string
   return `6-frame storyboard in a 3x2 grid on a plain dark background. Apply one unified style to ALL panels: ${m.sbDesc} ${rigDirective}${charLock ? ` ${charLock}` : ''} ${m.negRule} Place a short bold retro pixel-font Hinglish caption under each panel. Title at top: "${title}".`;
 };
 
-// Strictly NO time, NO duration, NO video size / aspect ratio mentions!
-const VIDEO_HEADER = (rigDirective: string, charLock: string, style: VisualStyle, ensembleSeed = 0): string => {
+// This header describes visual direction only; clip timing lives in modular clip blocks.
+const VIDEO_HEADER = (rigDirective: string, charLock: string, style: VisualStyle): string => {
   const m = getVisualStyleMeta(style);
-  return `Absurdist comedy video. Apply one unified style throughout: ${m.vidDesc} ${rigDirective}${charLock ? ` ${charLock}` : ''} ${m.negRule} Minimal deadpan humor: make the situation absurd while presenting the product positively and accurately; one clear physical gag per shot, visual joke first, spoken line only as a short button. Fit all spoken lines within 10 seconds at natural conversational speed; keep silent shots silent and pauses brief. ${pickVoiceEnsemble(ensembleSeed).audioHeader}`;
+  return `One consistent look: ${m.vidDesc} Camera: ${rigDirective}${charLock ? ` ${charLock}` : ''} ${m.negRule}`;
 };
 
 export function renderStoryboardText(
@@ -41,7 +41,7 @@ export function renderStoryboardText(
 }
 
 const FORBIDDEN_VID_RE = /\b(9:16|16:9|20-second|20 seconds?)\b|\[\d:\d{2}[^\]]*\]|[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/giu;
-const cleanVideoLine = (s: string): string => sanitizeCopyrightNames(s).replace(FORBIDDEN_VID_RE, '').replace(/\s{2,}/g, ' ').trim();
+const cleanVideoLine = (s: string): string => sanitizeCopyrightNames(s).replace(FORBIDDEN_VID_RE, '').replace(/[\[\]]/g, '').replace(/\s{2,}/g, ' ').trim();
 
 function condenseToFiveShots(shots: VideoShotData[]): VideoShotData[] {
   if (shots.length <= 5) return shots.map((s, idx) => ({ ...s, shot: idx + 1 }));
@@ -59,14 +59,23 @@ export function renderVideoText(
   namedCast?: NamedCast,
 ): string {
   const tightShots = condenseToFiveShots(shots);
+  const clipCount = Math.max(1, tightShots.length);
+  const clipDuration = 10 / clipCount;
   const rig = rigDirective ?? pickCinematographyRig().directive;
   const arc = pickStoryArc(ensembleSeed);
   const lock = detectCharacterLock(tightShots.map((s) => s.visual).join(' ')) || castDirective || '';
+  const voice = pickSingleClipVoice(tightShots, ensembleSeed, namedCast);
   const lines: string[] = [
-    VIDEO_HEADER(rig, lock, visualStyle, ensembleSeed),
-    formatStorySpineHeader(arc),
+    '[GLOBAL]',
+    `10-second video. Generate clips in order: ${tightShots.map((shot) => `CLIP ${shot.shot}`).join(' -> ') || 'none supplied'}. Keep continuity. Maximum 2 visible characters.`,
+    'Only DIALOGUE blocks are spoken; say those exact words once. One voice only. Other characters stay silent. All labels and directions stay off-screen. Play only listed SFX; add no words, voices, lyrics, captions, or subtitles.',
+    '[/GLOBAL]',
     '',
-    buildVoiceCastBible(tightShots, ensembleSeed, namedCast),
+    '[STYLE]',
+    VIDEO_HEADER(rig, lock, visualStyle),
+    '[/STYLE]',
+    '',
+    buildVoiceCastBible(voice),
     '',
   ];
 
@@ -75,16 +84,26 @@ export function renderVideoText(
     const isLast = i === tightShots.length - 1;
     const beat = arc.beats[Math.min(4, i)];
     const act = arc.actingCues[Math.min(4, i)];
-    lines.push(`Shot ${shot.shot}: [${beat}] ${cleanVideoLine(shot.visual)} Acting: ${act}. SFX: ${cleanVideoLine(shot.sfx)}.`);
+    const start = (i * clipDuration).toFixed(1).replace(/\.0$/, '');
+    const end = ((i + 1) * clipDuration).toFixed(1).replace(/\.0$/, '');
+    lines.push(`[CLIP ${shot.shot}]`);
+    lines.push(`TITLE: ${beat.replace(/\s*[—–].*$/, '')} — ${act.split(' ').slice(0, 4).join(' ')}`);
+    lines.push(`TIME: ${start}-${end} seconds.`);
+    lines.push(`ACTION: ${cleanVideoLine(shot.visual)} ${act}.`);
+    lines.push(`SFX: ${cleanVideoLine(shot.sfx)}.`);
 
     // Ultra-crisp <10s pacing: 5 shots, exactly 3 spoken dialogues (Shot 1, Shot 2, Shot 5).
     // Shots 3 & 4 are strictly silent visual + SFX beats so speech never feels rushed or leaks stage directions.
     if (isLast || shot.shot === 1 || shot.shot === 2) {
-      const turn = formatShotDialogue(shot, ensembleSeed, namedCast)[0];
-      if (turn) lines.push(turn);
+      const turn = formatShotDialogue(shot, voice)[0];
+      if (turn) lines.push(`[DIALOGUE]\n${turn}\n[/DIALOGUE]`);
     } else {
-      lines.push('Spoken Audio: NONE (strictly silent—visual action & SFX only, zero speech).');
+      lines.push('DIALOGUE STATUS: Silent; SFX only.');
     }
+    lines.push(isLast
+      ? 'TRANSITION: Hold the final comic image briefly, then hard cut to black.'
+      : `TRANSITION: Direct cut to CLIP ${shot.shot + 1}; preserve character, screen direction, and prop continuity.`);
+    lines.push(`[/CLIP ${shot.shot}]`);
     lines.push('');
   }
   return lines.join('\n').trim();
