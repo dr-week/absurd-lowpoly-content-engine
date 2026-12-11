@@ -138,7 +138,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/backup_sync.ts` | 71 | OK | `StudioBackupPayload`, `exportStudioBackup`, `restoreStudioBackup` |
 | `web/src/engine/character_variability.ts` | 134 | OK | `CharacterArchetype`, `SituationCast`, `formatCastPair`, `pickSituationCast`, `pickSituationCastDirective`, `cycleSituationCast` |
 | `web/src/engine/chat/chat_engine.ts` | 178 | LARGE | `sanitizeChatText`, `enforcePartLimit`, `generateChatReply` |
-| `web/src/engine/chat/chat_prompts.ts` | 617 | LARGE | `CHAT_STARTERS`, `CHAT_SLASH_CHIPS`, `extractScriptSubject`, `buildChatSystemPrompt`, `buildOfflineCowriterReply` |
+| `web/src/engine/chat/chat_prompts.ts` | 618 | LARGE | `CHAT_STARTERS`, `CHAT_SLASH_CHIPS`, `extractScriptSubject`, `buildChatSystemPrompt`, `buildOfflineCowriterReply` |
 | `web/src/engine/chat/chat_providers.ts` | 119 | OK | `callByokChatProvider`, `callFreeChatProvider`, `callChromeNanoProvider`, `fetchOnlineKeywordContext` |
 | `web/src/engine/chat/chat_suggestions.ts` | 209 | LARGE | `DropupSuggestion`, `pickRandomTopic`, `getDropupSuggestions`, `fetchBackendSuggestions` |
 | `web/src/engine/chat/human_comedy_scenarios.ts` | 81 | OK | `HumanComedyScenario`, `isRelatableHumanQuery`, `pickHumanComedyScenario` |
@@ -153,7 +153,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/export_creators.ts` | 96 | OK | `YouTubeShortsMetadata`, `buildYouTubeShortsMetadata`, `exportScriptToGoogleDoc`, `buildSrtSubtitles`, `buildStoryboardJson` |
 | `web/src/engine/free_ai.ts` | 160 | LARGE | `generateFreshLiveNewsTopics`, `generateFreeLiveScriptSpec` |
 | `web/src/engine/headline_filter.ts` | 30 | OK | `RELIGIOUS_CONTENT_RE`, `isReligiousContent`, `scoreHeadlineComedyPotential` |
-| `web/src/engine/knowledge_db.ts` | 107 | OK | `KnowledgeKind`, `KnowledgeRecord`, `MASTER_BOOK_DICTIONARY`, `StructuredKnowledgeDB`, `getKnowledgeDB` |
+| `web/src/engine/knowledge_db.ts` | 115 | OK | `KnowledgeKind`, `KnowledgeRecord`, `MASTER_BOOK_DICTIONARY`, `StructuredKnowledgeDB`, `getKnowledgeDB` |
 | `web/src/engine/live_ai.ts` | 128 | OK | `generateLiveTopics`, `generateLiveScriptSpec` |
 | `web/src/engine/live_feeds.ts` | 61 | OK | `LiveTrendItem`, `fetchHackerNewsTrends`, `fetchWikipediaTopTrends`, `fetchAllLiveTrends`, `loadLiveTrends`, `pickTrendChips` |
 | `web/src/engine/live_news.ts` | 119 | OK | `LiveHeadline`, `loadUsedHeadlines`, `saveUsedHeadlines`, `fetchFreshOnlineNews` |
