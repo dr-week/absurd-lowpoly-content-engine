@@ -149,7 +149,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/custom_builder.ts` | 87 | OK | `expandCustomIdeaLocally`, `buildCustomEpisode` |
 | `web/src/engine/daily_pool.ts` | 51 | OK | `loadDailyAiPool`, `pullUnseenDailyEpisodes` |
 | `web/src/engine/desi_nomenclature.ts` | 100 | OK | `DESI_NAME_VARIANTS`, `DESI_NOMENCLATURE_GUIDE`, `desiNameifyWord`, `pickDesiNameVariant`, `cycleDesiCharacterName` |
-| `web/src/engine/dialogue_theater.ts` | 157 | LARGE | `VoiceEnsemble`, `VOICE_ENSEMBLES`, `pickVoiceEnsemble`, `optimizeMicroDialogue`, `NamedCast`, `buildVoiceCastBible` |
+| `web/src/engine/dialogue_theater.ts` | 89 | OK | `CastSlot`, `VoiceEnsemble`, `VOICE_ENSEMBLES`, `pickVoiceEnsemble`, `pickSingleClipVoice`, `NamedCast` |
 | `web/src/engine/export_creators.ts` | 96 | OK | `YouTubeShortsMetadata`, `buildYouTubeShortsMetadata`, `exportScriptToGoogleDoc`, `buildSrtSubtitles`, `buildStoryboardJson` |
 | `web/src/engine/free_ai.ts` | 160 | LARGE | `generateFreshLiveNewsTopics`, `generateFreeLiveScriptSpec` |
 | `web/src/engine/headline_filter.ts` | 30 | OK | `RELIGIOUS_CONTENT_RE`, `isReligiousContent`, `scoreHeadlineComedyPotential` |
@@ -163,7 +163,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/mashup_engine.ts` | 44 | OK | `buildCrossoverEpisode` |
 | `web/src/engine/model_compiler.ts` | 70 | OK | `TARGET_MODEL_OPTIONS`, `compileForTargetModel` |
 | `web/src/engine/news_mapper.ts` | 75 | OK | `pickCleanLiveNewsStories` |
-| `web/src/engine/prompt_renderer.ts` | 151 | LARGE | `renderStoryboardText`, `renderVideoText`, `generatePromptsForTopic` |
+| `web/src/engine/prompt_renderer.ts` | 170 | LARGE | `renderStoryboardText`, `renderVideoText`, `generatePromptsForTopic` |
 | `web/src/engine/prompt_tools.ts` | 81 | OK | `switchPromptVisualStyle`, `rerollCameraRig`, `cycleAlternatePunchline`, `exportSavedMarkdown` |
 | `web/src/engine/randomizer.ts` | 62 | OK | `CinematographyRig`, `CINEMATOGRAPHY_RIGS`, `cryptoRng`, `cryptoShuffle`, `pickCinematographyRig` |
 | `web/src/engine/reel_overlays.ts` | 89 | OK | `ReelOverlayPreset`, `buildReelOverlays`, `cycleReelOverlay` |
@@ -220,7 +220,7 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/trendjack/trendjack_types.ts` | 53 | OK | `TrendSignal`, `AngleOption`, `ValidatedAngle`, `ScriptRow`, `DraftScript`, `FinalScript` |
 | `web/src/engine/twist_architect.ts` | 108 | OK | `TwistBlueprint`, `TWIST_BLUEPRINTS`, `TWIST_ARCHITECT_GUIDE`, `detectTwistBlueprint`, `cycleTwistBlueprint` |
 | `web/src/engine/viral_evaluator.ts` | 14 | OK | `evaluateTopics` |
-| `web/src/engine/viral_packaging.ts` | 74 | OK | `ViralPackage`, `buildViralPackage` |
+| `web/src/engine/viral_packaging.ts` | 75 | OK | `ViralPackage`, `buildViralPackage` |
 | `web/src/engine/visual_styles.ts` | 50 | OK | `getVisualStyleMeta`, `assignDiverseVisualStyles` |
 | `web/src/glyphs.ts` | 87 | OK | `Glyphs` |
 | `web/src/main.ts` | 182 | LARGE | — |
