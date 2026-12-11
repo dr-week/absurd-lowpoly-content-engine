@@ -10,6 +10,7 @@ Welcome to **Absurd Low-Poly & Anime-Meets-Reality Content Engine**. Read this f
   - 3-Step Retention Pacing (`[ASK - ...]`, `[STRENGTHEN]`, `[ANSWER]`): `src/absurd_engine/generators/retention_pacing.py` ↔ `web/src/engine/script/retention_pacing.ts`
   - 6-Signal IG Optimizer & Validator (`views`, `likes`, `comments`, `shares`, `saves`, `follows`): `src/absurd_engine/generators/algorithm_signals.py` ↔ `web/src/engine/script/algorithm_signals.ts`
 - **Auto-Indexed Reference:** See `docs/CODEBASE_INDEX.md` for a full symbol/file map.
+- **Junior Developer Workflow:** See [`docs/JUNIOR_DEVELOPER_GUIDE.md`](docs/JUNIOR_DEVELOPER_GUIDE.md) for a small-step orientation, prompt rules, and safe verification workflow.
 
 ## 2. Non-Negotiable Engineering Rules
 1. **Strict Micro-Modular Limit (< 150 Lines):** Every new module (and every isolated script-engine module listed above) must remain **strictly under 150 lines**. Split new responsibilities into focused helper modules rather than growing existing files.

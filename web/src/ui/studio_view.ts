@@ -120,7 +120,7 @@ export function renderStudioView(params: {
           <button type="button" class="btn ${openPanel === 'filters' || activeFilters ? 'btn--active' : ''}" data-action="toggle-panel" data-panel="filters" title="Filter by type, situation & live trends">${Glyphs.sliders(14)}<span>Filters${activeFilters ? ` · ${activeFilters}` : ''}</span></button>
           <button type="button" class="btn ${openPanel === 'custom' ? 'btn--active' : ''}" data-action="toggle-panel" data-panel="custom" title="Write your own 1-line idea">${Glyphs.sparkle(14)}<span>Custom</span></button>
           ${activeFilters ? `<button type="button" class="btn btn--icon" data-action="clear-filters" title="Clear all filters">${Glyphs.close(14)}</button>` : ''}
-          <button type="button" class="btn btn--primary btn--icon" data-action="regenerate-topics" title="8 New Topics (Shortcut: R)">${Glyphs.refresh(15)}</button>
+          <button type="button" class="btn btn--primary" data-action="regenerate-topics" title="Roll 8 fresh, varied topics (Shortcut: R)" aria-label="Roll fresh topic ideas">${Glyphs.refresh(15)}<span>Roll ideas</span></button>
         </div>
       </div>
       ${filterTray}

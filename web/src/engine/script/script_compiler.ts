@@ -42,7 +42,7 @@ export function compileScript(opts: CompileOptions): CompiledScript {
   const nicheKey = opts.niche && BLUEPRINTS[opts.niche] ? opts.niche : 'tech';
   const bp = BLUEPRINTS[nicheKey];
   const cleanTopic = normalizeTopic(opts.topic);
-  const targetDurationSec = Math.max(15, Math.min(90, opts.targetDurationSec ?? 20));
+  const targetDurationSec = Math.max(3, Math.min(90, opts.targetDurationSec ?? 10));
   const includeVisuals = opts.includeVisuals ?? false;
   const scale = targetDurationSec / 20;
   const resolvedHookType = resolveHookType(opts.hookType, opts.topic);

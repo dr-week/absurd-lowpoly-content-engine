@@ -1,6 +1,6 @@
 import { autoNameThread } from '../src/ui/chat/chat_state';
 import { buildOfflineCowriterReply } from '../src/engine/chat/chat_prompts';
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { enforcePartLimit, generateChatReply } from '../src/engine/chat/chat_engine';
 import type { EngineConfig } from '../src/types';
 
@@ -13,6 +13,40 @@ const baseConfig: EngineConfig = {
 };
 
 describe('chat_engine (bot replies)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('replaces an off-topic or over-budget AI draft with a grounded offline version', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+      if (String(input).endsWith('/chat/log')) return new Response('{}', { status: 200 });
+      return new Response(JSON.stringify({ reply: 'Waiter says enjoy—I say you too. Humanity is buffering.' }), { status: 200 });
+    }));
+    const reply = await generateChatReply(
+      { ...baseConfig, sourceMode: 'backend', backendUrl: 'https://example.test' },
+      [{ id: 'bad', role: 'user', content: 'Write a 10s script: a London office intern vs the printer at 5 PM; maximum 23 spoken words.', createdAt: 1 }],
+    );
+    expect(reply.toLowerCase()).toContain('printer');
+    expect(reply.toLowerCase()).not.toContain('waiter');
+    expect(reply).not.toContain('# SCRIPT CHECK');
+  });
+
+  it('keeps a named Danger.Labs request grounded in its social and website services', () => {
+    const reply = buildOfflineCowriterReply('Write a 10-second marketing script for Danger.Labs social media and website services.');
+    expect(reply).toContain('Danger.Labs');
+    expect(reply.toLowerCase()).toContain('website');
+    expect(reply.toLowerCase()).not.toContain('10-second marketing script');
+    const spoken = [...reply.matchAll(/^\s*spoken:\s*["']?(.*?)["']?$/gim)].map((match) => match[1]);
+    expect(spoken.join(' ').split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(23);
+  });
+
+  it('keeps a named office-printer topic instead of swapping in a generic relatable scenario', () => {
+    const reply = buildOfflineCowriterReply('Invent a random, specific topic, then write the script: a London office intern vs the printer at 5 PM. 10 seconds, maximum 23 spoken words, deadpan and relatable.');
+    expect(reply.toLowerCase()).toContain('printer');
+    expect(reply.toLowerCase()).not.toContain('waiter');
+    expect(reply.toLowerCase()).not.toContain('maximum 23 spoken words');
+    const spoken = [...reply.matchAll(/^\s*spoken:\s*["']?(.*?)["']?$/gim)].map((match) => match[1]);
+    expect(spoken.join(' ').split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(23);
+  });
+
   it('returns a 5-beat script reply in standalone mode', async () => {
     const reply = await generateChatReply(baseConfig, [
       { id: '1', role: 'user', content: 'Write a 20s tech script on SQLite', createdAt: 1 },
@@ -46,8 +80,10 @@ describe('chat_engine (bot replies)', () => {
 
   it('produces even timelines and full YAML metadata in standalone split mode', () => {
     const out = buildOfflineCowriterReply('car viral ad 20s divided in 2 parts anime + real world');
-    expect(out).toContain('#### Part 1 (0.0s-10.0s)');
-    expect(out).toContain('#### Part 2 (10.0s-20.0s)');
+    expect(out).toContain('#### Part 1');
+    expect(out).toContain('#### Part 2');
+    expect(out).not.toMatch(/#### Part \d \(/);
+    expect(out).toContain('shot: "1"');
     expect(out).toContain('pov_overlay:');
     expect(out).toContain('characters:');
     expect(out).toContain('action:');
@@ -69,7 +105,8 @@ describe('chat_engine (bot replies)', () => {
       'I NEED A RANDOM BUSINESS WHY FAIL IN MARKETING PROBLEMS RANDOM , 10 SEC SCRIPT , ANIME+REAL ANIMATION',
     );
     const lower = out.toLowerCase();
-    expect(out).toContain('duration: "10s"');
+    expect(out).not.toContain('duration:');
+    expect(out).toContain('shot:');
     expect(lower).not.toContain('need a random');
     expect(lower).not.toContain('real animation');
     expect(lower).not.toContain('ps1');
@@ -83,7 +120,8 @@ describe('chat_engine (bot replies)', () => {
       'anime+real, what makes us human, funny, relatable,  POV comedy 10 sec',
     );
     const lower = out.toLowerCase();
-    expect(out).toContain('duration: "10s"');
+    expect(out).not.toContain('duration:');
+    expect(out).toContain('shot:');
     expect(out).toContain('[ASK - CURIOSITY]');
     expect(out).toContain('ig_signals:');
     expect(lower).not.toContain('abrupt scale glitch');
@@ -95,7 +133,8 @@ describe('chat_engine (bot replies)', () => {
 
   it('does not let the word hook hijack a timed 10s script request', () => {
     const out = buildOfflineCowriterReply('D2C skincare ad with strong hook 10s');
-    expect(out).toContain('duration: "10s"');
+    expect(out).not.toContain('duration:');
+    expect(out).toContain('shot:');
     expect(out).toContain('spoken:');
     expect(out).toContain('ig_signals:');
   });

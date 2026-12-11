@@ -72,6 +72,7 @@ export function pickVoiceEnsemble(seed = 0): VoiceEnsemble {
 }
 
 const STAGE_LEAK_RE = /\[[^\]]*\]|\([^)]*\)|\b(?:SFX|Shot\s*\d+|Dialogue|Camera|Cut to):[^।.!?]*/gi;
+const CUE_WORD_RE = /\b(?:unhurried pace|on[- ]screen lip-?sync|off[- ]screen voiceover|deadpan delivery|voiceover|lip-?sync|stage direction|speaker|delivery)\b:?\s*/gi;
 const DANGLING_END_RE = /\s+(?:और|लेकिन|कि|पर|को|के|का|की|में|से|भी|तो|ही|ने)$/u;
 
 /** Optimizes spoken Hindi to <= 6 grammatically complete words with zero leaked stage directions. */
@@ -79,6 +80,7 @@ export function optimizeMicroDialogue(line: string, maxWords = 6): string {
   const cleaned = line
     .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, '')
     .replace(STAGE_LEAK_RE, '')
+    .replace(CUE_WORD_RE, ' ')
     .replace(/\s{2,}/g, ' ')
     .trim();
   const words = cleaned.split(/\s+/).filter(Boolean);
@@ -93,31 +95,43 @@ export function optimizeMicroDialogue(line: string, maxWords = 6): string {
   return /[।?!]$/.test(base) ? base : `${base}।`;
 }
 
-function resolveShotSlot(shot: VideoShotData, ensembleSeed: number): CastSlot {
+export interface NamedCast {
+  lead: string;
+  npc: string;
+}
+
+function withNames(slot: CastSlot, cast?: NamedCast): CastSlot {
+  if (!cast) return slot;
+  if (slot.speaker === 'PROTAGONIST') return { ...slot, speaker: cast.lead };
+  if (slot.speaker === 'COUNTERPART') return { ...slot, speaker: cast.npc };
+  return slot;
+}
+
+function resolveShotSlot(shot: VideoShotData, ensembleSeed: number, cast?: NamedCast): CastSlot {
   if (shot.turns && shot.turns.length > 0) {
     const t = shot.turns[0];
     return { speaker: t.speaker, voice: t.voice, delivery: t.delivery };
   }
   const ensemble = pickVoiceEnsemble(ensembleSeed);
   const idx = shot.shot >= 5 ? 4 : Math.max(0, Math.min(3, shot.shot - 1));
-  return ensemble.castByShot[idx];
+  return withNames(ensemble.castByShot[idx], cast);
 }
 
 /** Builds an explicit Voice Cast directory describing EVERY speaking voice before Shot 1. */
-export function buildVoiceCastBible(shots: VideoShotData[], ensembleSeed = 0): string {
+export function buildVoiceCastBible(shots: VideoShotData[], ensembleSeed = 0, cast?: NamedCast): string {
   const seen = new Map<string, CastSlot>();
   for (let i = 0; i < shots.length; i += 1) {
     const shot = shots[i];
     if (shot.shot !== 1 && shot.shot !== 2 && i !== shots.length - 1) continue;
-    const slot = resolveShotSlot(shot, ensembleSeed);
+    const slot = resolveShotSlot(shot, ensembleSeed, cast);
     if (!seen.has(slot.speaker)) seen.set(slot.speaker, slot);
   }
   const rows = Array.from(seen.values()).map((s) => `- ${s.speaker}: ${s.voice} (${s.delivery}).`);
   return `Voice Cast (strictly ONLY these voices speak; zero extra speakers):\n${rows.join('\n')}`;
 }
 
-export function formatShotDialogue(shot: VideoShotData, ensembleSeed = 0): string[] {
-  const slot = resolveShotSlot(shot, ensembleSeed);
+export function formatShotDialogue(shot: VideoShotData, ensembleSeed = 0, cast?: NamedCast): string[] {
+  const slot = resolveShotSlot(shot, ensembleSeed, cast);
   const raw = shot.turns?.[0]?.hindi ?? shot.hindi;
   return [`Speaker [${slot.speaker} — ${slot.voice}, unhurried pace, ${slot.delivery}]: "${optimizeMicroDialogue(raw)}"`];
 }

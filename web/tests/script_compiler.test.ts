@@ -7,6 +7,11 @@ import {
 import type { ScriptNiche } from '../src/engine/storage/storage_types';
 
 describe('script_compiler (5-Beat Retention Architecture)', () => {
+  it('defaults to 10 seconds and preserves explicitly requested durations', () => {
+    expect(compileScript({ niche: 'tech', topic: 'SQLite' }).targetDurationSec).toBe(10);
+    expect(compileScript({ niche: 'tech', topic: 'SQLite', targetDurationSec: 15 }).targetDurationSec).toBe(15);
+  });
+
   it('normalizes leading question prefixes and trailing punctuation', () => {
     expect(normalizeTopic('why SQLite beats microservices?')).toBe('SQLite beats microservices');
     expect(normalizeTopic('How IndexedDB sync works!')).toBe('IndexedDB sync works');

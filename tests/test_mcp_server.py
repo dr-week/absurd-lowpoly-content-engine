@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -48,6 +49,18 @@ def test_mcp_full_app_control_tools(tmp_path: Path) -> None:
     kw_data = kw_res["result"]["content"][0]["json"]
     assert kw_data["target_duration_seconds"] == 15
     assert len(kw_data["beats"]) == 4
+
+    default_kw = client.post(
+        "/mcp",
+        json={
+            "jsonrpc": "2.0",
+            "id": 22,
+            "method": "tools/call",
+            "params": {"name": "generate_keyword_script", "arguments": {"query": "Danger.Labs social media and website services"}},
+        },
+    ).json()["result"]["content"][0]["json"]
+    assert default_kw["target_duration_seconds"] == 10
+    assert default_kw["total_words"] <= 23
 
     # 2. Random anime reel + bundle + metrics + winners via MCP
     reel_res = client.post(
@@ -149,7 +162,13 @@ def test_mcp_stdio_transport_end_to_end(tmp_path: Path) -> None:
         capture_output=True,
         text=True,
         check=True,
-        env={"ABSURD_LLM_PROVIDER": "mock", "ABSURD_DB_PATH": str(tmp_path / "stdio.db"), "PATH": ""},
+        env={
+            **os.environ,
+            "ABSURD_LLM_PROVIDER": "mock",
+            "ABSURD_DB_PATH": str(tmp_path / "stdio.db"),
+            "PATH": "",
+        },
+        cwd=Path(__file__).resolve().parents[1],
     )
     lines = [json.loads(line) for line in proc.stdout.strip().splitlines() if line.strip()]
     assert len(lines) == 4  # notification produces no response

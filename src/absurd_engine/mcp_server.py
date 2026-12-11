@@ -65,12 +65,12 @@ MCP_TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "generate_keyword_script",
-        "description": "Generate a 4-part copyable script (Part 1-4) from any keyword and optional duration in seconds (e.g. 'chai stall 15s' or query='freelancer invoice', duration_seconds=45).",
+        "description": "Generate a 4-part copyable script from any keyword. Defaults to 10 seconds; honor an explicit duration from 3 to 180 seconds.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "query": {"type": "string", "description": "Keyword or phrase, optionally including duration like 'chai stall 15s'"},
-                "duration_seconds": {"type": "integer", "description": "Optional explicit target duration in seconds (5-180)"},
+                "query": {"type": "string", "description": "Topic or product; include an explicit duration when wanted, e.g. 'chai stall 15s'"},
+                "duration_seconds": {"type": "integer", "description": "Optional explicit duration in seconds (3-180); defaults to 10"},
             },
             "required": ["query"],
         },

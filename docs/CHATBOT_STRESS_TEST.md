@@ -1,23 +1,26 @@
-# Chatbot & 5-Beat Compiler Stress Test Report
+# Chatbot and Generation Stress Test
 
-## 1. Test Scope
-Tested `generateChatReply()` (`web/src/engine/chat/chat_engine.ts`) and `compileScript()` (`web/src/engine/script/script_compiler.ts`) across **5 diverse topic options** plus **edge-case / failure inputs** (empty whitespace, 300-word complex prompt, and missing BYOK API key).
+## Live baseline
 
-## 2. 5-Topic Results (20s Target, `2.3 w/s` Budget)
+Manually exercised the GitHub Pages app before these fixes. The composer showed a stale `24s` example. Eight dice rolls produced six distinct topics and durations from `10s` to `30s`; two topics repeated. Autocomplete offered longer defaults.
 
-| Niche | Raw Input Topic | Normalized Topic | Spoken Words | Est. Duration | Status |
-| :--- | :--- | :--- | :---: | :---: | :--- |
-| `tech` | `why SQLite beats microservices?` | `SQLite beats microservices` | 31 | 15.4s | PASS |
-| `history` | `how ancient Roman concrete outlasted modern concrete` | `ancient Roman concrete outlasted modern concrete` | 33 | 16.3s | PASS |
-| `growth` | `the reason 90% of Shorts lose viewers in 1.5 seconds` | `90% of Shorts lose viewers in 1.5 seconds` | 34 | 16.7s | PASS |
-| `science` | `what quantum tunneling does inside your SSD` | `quantum tunneling does inside your SSD` | 32 | 15.8s | PASS |
-| `tech` (Absurd) | `Society lift maintenance fee & Pigeon GST` | `Society lift maintenance fee & Pigeon GST` | 35 | 17.2s | PASS |
+Two live AI requests showed major quality failures:
 
-## 3. Stress & Failure Edge Cases
-- **Empty / Whitespace Input (`"   "`)**: Handled gracefully (`81` chars), falls back to default premise without throwing.
-- **300-Word Complex Prompt**: Handled cleanly (`130` chars), topic slice + normalization prevents runaway output.
-- **Missing BYOK Key (`sourceMode: 'gemini'`, `apiKey: ''`)**: Falls back to local blueprint generator without hanging `busy` state.
+- A 10-second London office intern / printer request returned an unrelated waiter joke with 26 spoken words.
+- A Danger.Labs marketing request copied much of the instruction into the title and spoken lines, then added an unsubstantiated “results in five seconds” claim.
 
-## 4. UX Observations
-- **Feel**: Instant (`0ms` local compile latency), deterministic 5-beat structure (`hook → setup → escalation → climax → loop`), and seamless loop pairing.
-- **Limitation**: In offline/standalone mode, complex multi-constraint prompts use deterministic blueprint templates; unlocking a BYOK key (`Gemini` / `Groq` / `OpenRouter`) enables full LLM rewriting within the same `wordBudget`.
+The UI loaded cleanly, but generation did not reliably obey the topic, word budget, or product-claim rules. Live tests used the deployed pre-fix version; repeat after GitHub Pages updates.
+
+## Changes and regression coverage
+
+- Ten seconds is now the default for chat, dice, script compilation, keyword API, and MCP generation. Explicit durations and requested part counts remain honored, including hyphenated forms such as `15-second`.
+- Dice prompts use a varied topic/angle pool, avoid recent repeats, and do not force a product pitch onto unrelated topics.
+- Chat scripts treat the user’s named subject as authoritative. Off-topic, instruction-echoing, structurally invalid, or over-budget AI drafts fall back to a grounded local script rather than exposing internal audit notes.
+- Script cleanup censors profanity with `[BEEP]`, adds a short beep SFX cue, and flags cinematography jargon and echoed instructions.
+- Danger.Labs social and website services remain covered by API, MCP, and frontend tests.
+
+## Verification
+
+`python -m pytest -q` covers backend API, prompt, HTTP/stdio MCP, and 25-prompt MCP stress cases. `pnpm --dir web build`, `pnpm --dir web test`, and `pnpm --dir web test:harness` cover the client. The harness exercises 104 story examples across 15 reloads. These checks use the local mock provider; the free live provider is not part of automated tests.
+
+The app emits text prompts and SFX cues. It does not render video or audio here, so actual visual timing and audible censor beeps need a downstream render check.

@@ -22,6 +22,8 @@ def test_anime_reel_endpoint_returns_under_80_line_yaml_and_persists_context(tmp
     assert "reel_concept:" in d1["yaml_prompt"]
     assert "POV: ordering a dish that vanished years ago" in d1["yaml_prompt"]
     assert len(d1["spec"]["scenes"]) == 3
+    assert sum(len(s["spoken_line"].split()) for s in d1["spec"]["scenes"]) <= 20
+    assert all(len(s["spoken_line"].split()) <= limit for s, limit in zip(d1["spec"]["scenes"], (6, 7, 7), strict=True))
     assert d1["spec"]["scenes"][0]["keyword_ui"] is None
 
     # Second call should automatically avoid characters/story_logic from the first saved reel

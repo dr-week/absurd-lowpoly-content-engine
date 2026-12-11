@@ -75,15 +75,40 @@ const CAST_BY_SITUATION: Record<SituationCategory, readonly [CharacterArchetype,
 const ALL_PAIRS = Object.values(CAST_BY_SITUATION).flat();
 const CAST_DIRECTIVE_RE = /Character & Prop Design:[^.]+\./;
 
+const LEAD_NAMES = ['Pappu', 'Bunty', 'Golu', 'Rinku', 'Tinku', 'Bittu', 'Chintu', 'Munna', 'Raju', 'Sonu'];
+const NPC_NAMES = ['Sharmaji', 'Gupta Ji', 'Yadav Ji', 'Pillai', 'Kamble', 'Bhosle', 'Naidu', 'Doshi', 'Rastogi', 'Iyer'];
+
+export interface SituationCast {
+  leadName: string;
+  npcName: string;
+  directive: string;
+}
+
 export function formatCastPair(pair: readonly [CharacterArchetype, CharacterArchetype]): string {
   const [a, b] = pair;
   return `Character & Prop Design: Lead is a ${a.gender} ${a.profession} (${a.wardrobe}) with ${a.everydayProp}; opposing NPC is a ${b.gender} ${b.profession} (${b.wardrobe}) with ${b.everydayProp}.`;
 }
 
-export function pickSituationCastDirective(topic: Pick<TopicOption, 'title' | 'brand' | 'pitch' | 'angle'>, seed = 0): string {
+export function pickSituationCast(
+  topic: Pick<TopicOption, 'title' | 'brand' | 'pitch' | 'angle'>,
+  seed = 0,
+): SituationCast {
   const sit = classifySituation({ ...topic, id: '', trendHook: '' });
   const pool = CAST_BY_SITUATION[sit] ?? ALL_PAIRS;
-  return formatCastPair(pool[Math.abs(seed) % pool.length]);
+  const leadName = LEAD_NAMES[Math.abs(seed * 3 + 1) % LEAD_NAMES.length];
+  const npcName = NPC_NAMES[Math.abs(seed * 7 + 4) % NPC_NAMES.length];
+  return {
+    leadName,
+    npcName,
+    directive: `${formatCastPair(pool[Math.abs(seed) % pool.length])} Lead name: ${leadName}. NPC name: ${npcName}.`,
+  };
+}
+
+export function pickSituationCastDirective(
+  topic: Pick<TopicOption, 'title' | 'brand' | 'pitch' | 'angle'>,
+  seed = 0,
+): string {
+  return pickSituationCast(topic, seed).directive;
 }
 
 export function cycleSituationCast(

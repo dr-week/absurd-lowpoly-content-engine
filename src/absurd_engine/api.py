@@ -613,11 +613,11 @@ def create_app(settings: EngineSettings | None = None) -> FastAPI:
         tone = "deadpan"
         if is_refinement and effective_topic:
             if duration_seconds is None:
-                if re.search(r"\b\d{1,3}\s*(?:s|sec|secs|second|seconds)\b", last_user, re.I):
+                if re.search(r"\b\d{1,3}[\s-]*(?:s|sec|secs|second|seconds)\b", last_user, re.I):
                     _, duration_seconds = parse_keyword_and_duration(last_user, None)
                 else:
                     for prev in reversed(history_user_msgs):
-                        if re.search(r"\b\d{1,3}\s*(?:s|sec|secs|second|seconds)\b", prev, re.I):
+                        if re.search(r"\b\d{1,3}[\s-]*(?:s|sec|secs|second|seconds)\b", prev, re.I):
                             _, duration_seconds = parse_keyword_and_duration(prev, None)
                             break
             wants_split, split_count = parse_requested_part_count(last_user)
@@ -657,6 +657,11 @@ def create_app(settings: EngineSettings | None = None) -> FastAPI:
             res = generate_keyword_script(MockLLMProvider(), req_obj)
 
         data = res.model_dump(mode="json")
+        from absurd_engine.script_laws import apply_script_laws
+
+        data["full_script"] = apply_script_laws(
+            data["full_script"], f"{data.get('keyword') or ''} {last_user}".strip()
+        )
         log_chat_turn(
             thread_id,
             last_user,

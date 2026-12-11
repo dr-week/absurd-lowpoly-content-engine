@@ -1,4 +1,5 @@
 import type { EngineConfig } from '../../types.ts';
+import { assertFreeAiReady, isFreeAiQuotaError, noteFreeAiCall, noteRetryAfterFromBody } from '../ai_gate.ts';
 import type { ChatMessage } from '../storage/storage_types.ts';
 
 const POLLINATIONS_CHAT_URL = 'https://text.pollinations.ai/openai';
@@ -49,8 +50,10 @@ export async function callByokChatProvider(
 export async function callFreeChatProvider(
   system: string,
   history: ChatMessage[],
-  timeoutMs = 14000,
+  timeoutMs = 32000,
 ): Promise<string> {
+  assertFreeAiReady();
+  noteFreeAiCall();
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -66,7 +69,11 @@ export async function callFreeChatProvider(
         ],
       }),
     });
-    if (!resp.ok) throw new Error(`Free AI ${resp.status}`);
+    if (!resp.ok) {
+      const body = await resp.text().catch(() => '');
+      if (isFreeAiQuotaError(resp.status, body)) noteRetryAfterFromBody(body);
+      throw new Error(`Free AI ${resp.status}`);
+    }
     const data = (await resp.json()) as { choices?: Array<{ message?: { content?: string } }> };
     return data.choices?.[0]?.message?.content?.trim() ?? '';
   } finally {

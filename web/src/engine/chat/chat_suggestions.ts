@@ -5,41 +5,31 @@ export interface DropupSuggestion {
 }
 
 const SUBJECT_POOL = [
-  'KalaBrew Cold Brew Coffee',
-  'GlowDrop Vitamin-C Serum',
-  'VoltX Urban EV Scooter',
-  'CareerSnap AI Resume Builder',
-  'CrunchLab Protein Bar',
-  'Goa Tech Job Fair',
-  'Pune Indie College Fest',
-  'zomato 1am delivery',
-  'indian dad wifi router',
-  'monsoon pothole BMC',
-  'wedding DJ playing sad songs at 1am',
-  'landlord deducting painting charges',
-  'street dog adopting an IT engineer in Bangalore',
-  '3am hostel maggi',
-  'Friday 5pm client call',
-  'breakup text',
+  'a London office intern vs the printer at 5 PM',
+  'two neighbours fighting over one parking spot in Sao Paulo',
+  'a Tokyo konbini clerk and a broken self-checkout',
+  'a Lagos barber and a customer who wants a free cut',
+  'a Berlin bike courier with one wrong address',
+  'a Mumbai local train and one stolen tiffin',
+  'an Indian dad and a wifi router that blinks red',
+  'a wedding DJ playing sad songs at 1 AM',
+  'a landlord deducting painting charges',
+  'a 3 AM hostel maggi queue',
+  'a Friday 5 PM client call that will not end',
+  'a gym trainer selling protein to a tired beginner',
+  'a bank cashier counting 2000 coins at closing time',
+  'a street dog following an IT engineer to the office',
 ];
 
-const ANGLE_POOL = [
-  'viral ad',
-  'curious reel',
-  'horror comedy script',
-  'deadpan twist',
-  'before-and-after demo',
-  'POV comedy',
-];
+// One neutral angle fits any subject, so the random mix never turns into nonsense.
+const ANGLE_POOL = ['deadpan twist', 'quiet chaos', 'tiny social disaster', 'awkward human habit'];
 
-const DURATION_POOL = [10, 12, 15, 20, 24, 30];
+const DURATION_POOL = [10];
 const PART_POOL = [2, 3, 4];
 const STYLE_POOL = [
-  'anime + real world',
-  'cinematic',
-  'in Hinglish',
-  '1998 PS1 low-poly',
-  'deadpan',
+  'anime characters in a real place',
+  '2D anime characters in a real place',
+  '3D anime characters in a real place',
 ];
 
 const SLASH_SUGGESTIONS: DropupSuggestion[] = [
@@ -54,54 +44,54 @@ const NICHE_AUTOCOMPLETE: Array<{ keys: string[]; suggestions: string[] }> = [
   {
     keys: ['car', 'ev', 'bike', 'suv', 'auto', 'scooter', 'volt'],
     suggestions: [
-      'car viral ad 20s divided in 2 parts anime + real world',
-      'car showroom test drive twist 15s cinematic',
-      'VoltX EV scooter midnight range test 20s in 3 parts',
-      'car midnight drift reel 12s deadpan',
+      'car viral ad 10s divided in 2 parts anime + real world',
+      'car showroom test drive twist 10s cinematic',
+      'VoltX EV scooter midnight range test 10s in 3 parts',
+      'car midnight drift reel 10s deadpan',
     ],
   },
   {
     keys: ['coffee', 'chai', 'tea', 'brew', 'maggi', 'food', 'samosa', 'zomato', 'swiggy'],
     suggestions: [
-      'cold brew coffee viral ad 20s divided in 3 parts anime + real world',
-      'chai stall 15s deadpan twist',
-      'zomato 1am delivery 18s split in 3 parts',
-      '3am hostel maggi horror comedy 20s 2-part',
+      'cold brew coffee viral ad 10s divided in 3 parts anime + real world',
+      'chai stall 10s deadpan twist',
+      'zomato 1am delivery 10s split in 3 parts',
+      '3am hostel maggi horror comedy 10s 2-part',
     ],
   },
   {
     keys: ['goa', 'job', 'fest', 'college', 'event', 'hiring', 'pune'],
     suggestions: [
-      'job fair in Goa 20s divided in 2 parts anime + real world',
-      'college fest promo in Pune 24s in 3 parts anime style',
-      'CareerSnap AI resume builder viral ad 15s cinematic',
+      'job fair in Goa 10s divided in 2 parts anime + real world',
+      'college fest promo in Pune 10s in 3 parts anime style',
+      'CareerSnap AI resume builder viral ad 10s cinematic',
     ],
   },
   {
     keys: ['gym', 'protein', 'workout', 'fitness', 'crunch'],
     suggestions: [
-      'gym trainer protein scam 16s split in 4 parts',
-      'CrunchLab protein bar viral ad 15s anime + real world',
+      'gym trainer protein scam 10s split in 4 parts',
+      'CrunchLab protein bar viral ad 10s anime + real world',
       'gym leg day meme reel 10s in Hinglish',
     ],
   },
   {
     keys: ['dad', 'mom', 'wifi', 'landlord', 'wedding', 'dj', 'breakup', 'hinglish', 'mumbai', 'monsoon'],
     suggestions: [
-      'indian dad wifi router 15s in Hinglish',
-      'landlord deducting painting charges 20s split in 2 parts',
-      'wedding DJ playing sad songs at 1am 18s',
-      'Mumbai local train rush 12s in Hinglish',
-      'monsoon pothole BMC 15s cinematic',
-      'breakup text 15s in Hinglish split in 2 parts',
+      'indian dad wifi router 10s in Hinglish',
+      'landlord deducting painting charges 10s split in 2 parts',
+      'wedding DJ playing sad songs at 1am 10s',
+      'Mumbai local train rush 10s in Hinglish',
+      'monsoon pothole BMC 10s cinematic',
+      'breakup text 10s in Hinglish split in 2 parts',
     ],
   },
   {
     keys: ['ai', 'saas', 'app', 'brand', 'skin', 'serum', 'upi', 'fintech', 'sneaker', 'startup'],
     suggestions: [
-      'GlowDrop Vitamin-C Serum viral ad 20s in 2 parts anime + real world',
-      'SwiftPay zero-fee UPI app 15s in Hinglish',
-      'why startups fail 30s split in 3 parts',
+      'GlowDrop Vitamin-C Serum viral ad 10s in 2 parts anime + real world',
+      'SwiftPay zero-fee UPI app 10s in Hinglish',
+      'why startups fail 10s split in 3 parts',
       'Friday 5pm client call 10s deadpan reel',
     ],
   },
@@ -112,21 +102,24 @@ function rotatePick<T>(arr: T[], seed: number, offset: number): T {
 }
 
 export function pickRandomTopic(exclude?: string): string {
-  for (let attempt = 0; attempt < 6; attempt++) {
-    const subject = SUBJECT_POOL[Math.floor(Math.random() * SUBJECT_POOL.length)];
-    const angle = ANGLE_POOL[Math.floor(Math.random() * ANGLE_POOL.length)];
-    const dur = DURATION_POOL[Math.floor(Math.random() * DURATION_POOL.length)];
-    const parts = PART_POOL[Math.floor(Math.random() * PART_POOL.length)];
-    const style = STYLE_POOL[Math.floor(Math.random() * STYLE_POOL.length)];
-    const useSplit = Math.random() > 0.35;
-    const candidate = useSplit
-      ? `${subject} ${angle} ${dur}s split in ${parts} parts ${style}`
-      : `${subject} ${angle} ${dur}s ${style}`;
-    if (!exclude || candidate.toLowerCase() !== exclude.trim().toLowerCase()) {
-      return candidate;
-    }
-  }
-  return `${SUBJECT_POOL[0]} ${ANGLE_POOL[0]} 20s split in 2 parts anime + real world`;
+  const recent = new Set(readRecentRandomTopics());
+  const excluded = exclude?.toLowerCase() ?? '';
+  const available = SUBJECT_POOL.filter((subject) =>
+    !recent.has(subject.toLowerCase()) && !excluded.includes(subject.toLowerCase()),
+  );
+  const subject = (available.length ? available : SUBJECT_POOL)[Math.floor(Math.random() * (available.length || SUBJECT_POOL.length))];
+  const angle = ANGLE_POOL[Math.floor(Math.random() * ANGLE_POOL.length)];
+  const style = STYLE_POOL[Math.floor(Math.random() * STYLE_POOL.length)];
+  rememberRandomTopic(subject);
+  return `Use this random topic only: ${subject}. Write one coherent ${angle} as a 10-second script, maximum 23 spoken words at natural pace, ${style}. Let the visual gag carry the joke. Market a product only if the user names one.`;
+}
+
+function readRecentRandomTopics(): string[] {
+  try { return JSON.parse(globalThis.sessionStorage?.getItem('absurd_recent_dice_topics') ?? '[]') as string[]; } catch { return []; }
+}
+
+function rememberRandomTopic(topic: string): void {
+  try { globalThis.sessionStorage?.setItem('absurd_recent_dice_topics', JSON.stringify([...readRecentRandomTopics(), topic.toLowerCase()].slice(-(SUBJECT_POOL.length - 1)))); } catch { /* optional storage */ }
 }
 
 export function getDropupSuggestions(draft: string, variationSeed = 0): DropupSuggestion[] {
@@ -165,7 +158,7 @@ export function getDropupSuggestions(draft: string, variationSeed = 0): DropupSu
   }
 
   // 2. Structured next-word slot predictions based on what is missing in draft
-  const hasDuration = /\b\d{1,3}\s*(?:s|sec|secs|second|seconds)\b/i.test(trimmed);
+  const hasDuration = /\b\d{1,3}[\s-]*(?:s|sec|secs|second|seconds)\b/i.test(trimmed);
   const hasParts = /\b(?:split|divide|divided|\d+[\s-]*parts?|(?:two|three|four|five|six)[\s-]*parts?)\b/i.test(trimmed);
   const hasStyle = /\b(anime|real[\s-]*world|cinematic|hinglish|hindi|deadpan|low-?poly)\b/i.test(trimmed);
 

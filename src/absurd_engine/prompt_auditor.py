@@ -42,6 +42,22 @@ def audit_prompt_text(prompt: str, platform: str = "generic") -> list[PromptAudi
             )
         ]
 
+    internal_markers = re.findall(
+        r"\b(?:viral_score|research_grounding|logical_angle|hook_strategy|cubic-bezier|1080x1920)\b",
+        trimmed,
+        re.IGNORECASE,
+    )
+    if internal_markers:
+        issues.append(
+            PromptAuditIssue(
+                id="internal_marker_leak",
+                severity="warning",
+                title="Internal prompt marker",
+                explanation="Prompt contains internal scoring, research, layout, or implementation metadata.",
+                recommendation="Remove internal markers from user-facing generation instructions.",
+            )
+        )
+
     if re.search(
         r"\b(change|changes|changing|transform|transforms|switch|switches)\b.{0,40}\b(clothes|clothing|outfit|uniform|wardrobe)\b",
         trimmed,

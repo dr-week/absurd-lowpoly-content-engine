@@ -34,8 +34,8 @@ export function renderChatComposer(params: {
   const diceBtn = Object.assign(document.createElement('button'), {
     type: 'button',
     className: 'btn btn--icon chat-bar-btn chat-dice-btn',
-    title: 'Roll random viral topic',
-    ariaLabel: 'Random Viral Topic',
+    title: 'Roll random 10-second script idea',
+    ariaLabel: 'Random 10-second script idea',
   });
   diceBtn.innerHTML = uiGlyphs.dice();
 

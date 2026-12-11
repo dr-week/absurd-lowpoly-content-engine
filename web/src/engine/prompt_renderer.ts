@@ -1,7 +1,7 @@
 import type { EngineConfig, GeneratedPrompts, StoryboardFrameData, TopicOption, VideoShotData, VisualStyle } from '../types';
 import { detectCharacterLock, sanitizeCopyrightNames } from './alias_sanitizer';
-import { pickSituationCastDirective } from './character_variability';
-import { buildVoiceCastBible, formatShotDialogue, pickVoiceEnsemble } from './dialogue_theater';
+import { pickSituationCast } from './character_variability';
+import { buildVoiceCastBible, formatShotDialogue, pickVoiceEnsemble, type NamedCast } from './dialogue_theater';
 import { generateFreeLiveScriptSpec } from './free_ai';
 import { generateLiveScriptSpec } from './live_ai';
 import { pickCinematographyRig } from './randomizer';
@@ -18,7 +18,7 @@ const STORYBOARD_HEADER = (title: string, rigDirective: string, charLock: string
 // Strictly NO time, NO duration, NO video size / aspect ratio mentions!
 const VIDEO_HEADER = (rigDirective: string, charLock: string, style: VisualStyle, ensembleSeed = 0): string => {
   const m = getVisualStyleMeta(style);
-  return `Absurdist comedy video. Apply one unified style throughout: ${m.vidDesc} ${rigDirective}${charLock ? ` ${charLock}` : ''} ${m.negRule} Pacing: unhurried, natural conversational delivery with crisp half-second comedic pauses—never rushed or speed-talked. ${pickVoiceEnsemble(ensembleSeed).audioHeader}`;
+  return `Absurdist comedy video. Apply one unified style throughout: ${m.vidDesc} ${rigDirective}${charLock ? ` ${charLock}` : ''} ${m.negRule} Minimal deadpan humor: make the situation absurd while presenting the product positively and accurately; one clear physical gag per shot, visual joke first, spoken line only as a short button. Fit all spoken lines within 10 seconds at natural conversational speed; keep silent shots silent and pauses brief. ${pickVoiceEnsemble(ensembleSeed).audioHeader}`;
 };
 
 export function renderStoryboardText(
@@ -56,6 +56,7 @@ export function renderVideoText(
   visualStyle: VisualStyle = 'ps1-1998',
   ensembleSeed = 0,
   castDirective?: string,
+  namedCast?: NamedCast,
 ): string {
   const tightShots = condenseToFiveShots(shots);
   const rig = rigDirective ?? pickCinematographyRig().directive;
@@ -65,7 +66,7 @@ export function renderVideoText(
     VIDEO_HEADER(rig, lock, visualStyle, ensembleSeed),
     formatStorySpineHeader(arc),
     '',
-    buildVoiceCastBible(tightShots, ensembleSeed),
+    buildVoiceCastBible(tightShots, ensembleSeed, namedCast),
     '',
   ];
 
@@ -79,7 +80,7 @@ export function renderVideoText(
     // Ultra-crisp <10s pacing: 5 shots, exactly 3 spoken dialogues (Shot 1, Shot 2, Shot 5).
     // Shots 3 & 4 are strictly silent visual + SFX beats so speech never feels rushed or leaks stage directions.
     if (isLast || shot.shot === 1 || shot.shot === 2) {
-      const turn = formatShotDialogue(shot, ensembleSeed)[0];
+      const turn = formatShotDialogue(shot, ensembleSeed, namedCast)[0];
       if (turn) lines.push(turn);
     } else {
       lines.push('Spoken Audio: NONE (strictly silent—visual action & SFX only, zero speech).');
@@ -95,7 +96,9 @@ export async function generatePromptsForTopic(
   visualStyle: VisualStyle = 'ps1-1998',
 ): Promise<GeneratedPrompts> {
   const rig = pickCinematographyRig().directive;
-  const castDir = pickSituationCastDirective(topic, topic.title.length);
+  const cast = pickSituationCast(topic, topic.title.length);
+  const castDir = cast.directive;
+  const namedCast: NamedCast = { lead: cast.leadName, npc: cast.npcName };
 
   if (config.sourceMode === 'gemini' || config.sourceMode === 'groq' || config.sourceMode === 'openrouter') {
     const spec = await generateLiveScriptSpec(config, topic);
@@ -105,7 +108,7 @@ export async function generatePromptsForTopic(
       angle: topic.angle,
       brand: topic.brand,
       storyboardPrompt: renderStoryboardText(topic.title, spec.frames, rig, visualStyle, castDir),
-      videoPrompt: renderVideoText(spec.shots, rig, visualStyle, topic.title.length, castDir),
+      videoPrompt: renderVideoText(spec.shots, rig, visualStyle, topic.title.length, castDir, namedCast),
       generatedAt: new Date().toISOString(),
     };
   }
@@ -142,7 +145,7 @@ export async function generatePromptsForTopic(
     angle: topic.angle,
     brand: topic.brand,
     storyboardPrompt: renderStoryboardText(topic.title, spec.frames, rig, visualStyle, castDir),
-    videoPrompt: renderVideoText(spec.shots, rig, visualStyle, topic.title.length, castDir),
+    videoPrompt: renderVideoText(spec.shots, rig, visualStyle, topic.title.length, castDir, namedCast),
     generatedAt: new Date().toISOString(),
   };
 }

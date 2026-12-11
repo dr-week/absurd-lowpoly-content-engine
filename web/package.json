@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "mcp": "node ../mcp/server.mjs",
-    "test:harness": "esbuild tests/harness.ts --bundle --platform=node --format=esm --outfile=/tmp/absurd-harness.mjs && node /tmp/absurd-harness.mjs"
+    "test:harness": "esbuild tests/harness.ts --bundle --platform=node --format=esm --outfile=node_modules/.absurd-harness.mjs && node node_modules/.absurd-harness.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",

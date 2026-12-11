@@ -8,6 +8,10 @@ import type { ScoredTopic } from '../../types.ts';
 
 export type SafeZonePlatform = 'reels' | 'tiktok' | 'shorts';
 
+/** Drops the {who} / [see] / (say) section mark around a YAML value. */
+const stripSectionMarks = (value: string): string =>
+  value.replace(/^[[{(]([\s\S]*)[\]})]$/, '$1').trim();
+
 class StageStore {
   private lastSyncedTopicId: string | null = null;
   private booted = false;
@@ -35,7 +39,7 @@ class StageStore {
         const body = m[2].trim();
         const getField = (key: string) => {
           const fm = body.match(new RegExp(`^${key}:\\s*"?([^"\\n]+)"?`, 'm'));
-          return fm ? fm[1].trim() : '';
+          return fm ? stripSectionMarks(fm[1].trim()) : '';
         };
         const spoken = getField('spoken') || body.replace(/^Style:.*\n?/gm, '').replace(/^Camera:.*\n?/gm, '').trim();
         const action = getField('action');
@@ -87,7 +91,7 @@ class StageStore {
         const body = m[2];
         const getField = (key: string) => {
           const fm = body.match(new RegExp(`^\\s*${key}:\\s*"?([^"\\n]+)"?`, 'm'));
-          return fm ? fm[1].trim() : '';
+          return fm ? stripSectionMarks(fm[1].trim()) : '';
         };
         const spoken = getField('spoken');
         const action = getField('action');

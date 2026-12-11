@@ -13,7 +13,7 @@ A complete inventory of **zero-cost / free-tier APIs, SDKs, and databases**—wh
 | **Local Storage & Encryption** | IndexedDB + `BroadcastChannel` + Web Crypto (`PBKDF2` + `AES-256-GCM`) | `web/src/engine/storage/` |
 | **Backend Knowledge & Storage** | SQLite + FTS5 (`KnowledgeBaseDB`, `EpisodeStore`, Winners Memory) | `src/absurd_engine/knowledge_db.py`, `storage.py` |
 | **Trend Sync** | Google Trends India RSS (`trends.google.com/trending/rss?geo=IN`) | `src/absurd_engine/trends.py` |
-| **Agent Automation** | Custom 23-tool MCP Server (`stdio` + `POST /mcp` + `/ui/*`) | `src/absurd_engine/mcp_server.py`, `ui_controller.py` |
+| **Agent Automation** | Custom 26-tool MCP Server (`stdio` + `POST /mcp` + `/ui/*`) | `src/absurd_engine/mcp_server.py`, `ui_controller.py` |
 | **Hosting** | GitHub Pages + GitHub Actions CI | `.github/workflows/deploy-pages.yml` |
 
 ---

@@ -32,7 +32,7 @@ from absurd_engine.schemas import (
 )
 
 WORDS_PER_SECOND = 2.3
-_TIME_RE = re.compile(r"\b(\d{1,3})\s*(?:s|sec|secs|second|seconds)\b", re.IGNORECASE)
+_TIME_RE = re.compile(r"\b(\d{1,3})[\s-]*(?:s|sec|secs|second|seconds)\b", re.IGNORECASE)
 
 _CHAR_A_POOL = (
     "2D anime founder in navy hoodie, round glasses, iced coffee",
@@ -185,6 +185,19 @@ _RANDOM_BUSINESS_MARKETING_SCENARIOS = (
             "Teach first, pitch second.",
         ),
     },
+    {
+        "topic": "Danger.Labs Social and Website Services",
+        "title": "The Bio Link Side Quest",
+        "pov": "A business has good services but a confusing online front door",
+        "lines": (
+            "Bio link starts a side quest.",
+            "Danger.Labs makes short social videos.",
+            "One neat handoff keeps the message consistent.",
+            "Websites and branding clarify the offer.",
+            "No customer needs a treasure map.",
+            "Automation handles busywork quietly.",
+        ),
+    },
 )
 
 
@@ -234,7 +247,7 @@ def parse_keyword_and_duration(query: str, explicit_seconds: int | None = None) 
         cleaned = style_stripped
     cleaned = re.sub(r"(?:[\s.,;:+?-]|\b(?:from|with|for|in|at|of|under|style)\b)+$", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"[\s.,;:+?-]+", " ", cleaned).strip()
-    return (cleaned or "everyday chaos"), (duration or 20)
+    return (cleaned or "everyday chaos"), (duration or 10)
 
 
 _WORD_TO_NUM = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
@@ -323,7 +336,7 @@ def _pad_or_trim_words(
         "Look closer.",
         "Time ticks.",
     ]
-    if len(words) <= target_words + 2:
+    if len(words) <= target_words:
         while len(words) < target_words:
             remaining = target_words - len(words)
             added = False
@@ -331,7 +344,7 @@ def _pad_or_trim_words(
                 if ext in used:
                     continue
                 ext_words = ext.split()
-                if len(ext_words) <= remaining + 1:
+                if len(ext_words) <= remaining:
                     words.extend(ext_words)
                     used.add(ext)
                     added = True
@@ -343,12 +356,12 @@ def _pad_or_trim_words(
         kept: list[str] = []
         for cl in clauses:
             cl_words = cl.split()
-            if not kept or len(kept) + len(cl_words) <= target_words + 2:
+            if len(cl_words) <= target_words and (not kept or len(kept) + len(cl_words) <= target_words):
                 kept.extend(cl_words)
             else:
                 break
         words = kept
-        if len(words) > target_words + 2:
+        if len(words) > target_words:
             words = words[: max(3, target_words)]
             while len(words) > 3 and words[-1].split("—")[-1].lower().rstrip(".,;:-?!") in _DANGLING_WORDS:
                 words.pop()
@@ -361,7 +374,7 @@ def _pad_or_trim_words(
                 if ext in used:
                     continue
                 ext_words = ext.split()
-                if len(ext_words) <= remaining + 1:
+                if len(ext_words) <= remaining:
                     words.extend(ext_words)
                     used.add(ext)
                     added = True
@@ -509,7 +522,7 @@ def _pick_domain_lines(keyword: str, raw_query: str, mechanic_name: str, meme_li
     if is_fitness:
         return [
             f"Signed up for {keyword}—left with three supplements.",
-            "Trainer says normal food is basically poison now.",
+            "Trainer says normal food is basically poison.",
             "First set feels fine until stairs appear.",
             "Legs shake walking down two stairs outside.",
             "Protein shaker leaks inside the gym bag.",
@@ -684,7 +697,8 @@ def generate_keyword_script(
 
     if isinstance(provider, MockLLMProvider):
         rng = random.Random()
-        biz_scenario = (
+        danger_labs = next((s for s in _RANDOM_BUSINESS_MARKETING_SCENARIOS if s["topic"].startswith("Danger.Labs")), None)
+        biz_scenario = danger_labs if danger_labs and re.search(r"danger\s*\.\s*labs", req.query, re.I) else (
             rng.choice(_RANDOM_BUSINESS_MARKETING_SCENARIOS)
             if _is_random_business_marketing_query(req.query)
             else None
@@ -923,7 +937,8 @@ def generate_keyword_script(
             f"Write a {target_sec}-second ({beat_count}-beat, ~{target_total_words} spoken words at 2.3 w/s) "
             f"viral comedy script for '{keyword}' in tone '{req.tone}'. "
             f"Creative angle: {brief.logical_angle}. Hook idea: {brief.hook_strategy}.{meme_hint} "
-            "Do NOT output internal labels like viral_score, research_grounding, logical_angle, or CSS metrics."
+            "Do NOT output internal labels like viral_score, research_grounding, logical_angle, or CSS metrics. "
+            "Keep product claims factual and the humor aimed at the situation, not the product. Replace profanity with [BEEP] and one brief beep SFX cue."
         ),
         user_prompt=(
             f"Keyword: {keyword}\nHook type: {resolved_hook}\nTarget duration: {target_sec} seconds\n"

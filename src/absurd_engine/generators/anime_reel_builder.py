@@ -16,6 +16,7 @@ from absurd_engine.schemas import (
 ANIME_REEL_SYSTEM_PROMPT = """# SYSTEM ROLE & CORE MISSION
 You are an autonomous viral short-form video director and prompt architect. Your task is to take a raw, potentially broken or illogical user topic, re-engineer its narrative logic from scratch, and output a deterministic, production-ready <10s 9:16 vertical spec (rendered to strictly <80 lines of YAML).
 - CRITICAL: NEVER generate an actual video file. Output ONLY the structured script and visual specification.
+- Keep speech below 2.3 words/second: maximum 6 words in beat 1, 7 in beat 2, 7 in beat 3 (20 total); leave pauses for the visual joke.
 - ANTI-CLICHE RULE: Never recycle previous scripts, characters, settings, or prop setups. Every run must be a completely fresh, non-repetitive iteration.
 
 # 1. BACKEND EXECUTION ORDER (MANDATORY PIPELINE)
@@ -33,6 +34,8 @@ Execute these 7 steps strictly in sequence:
 - Attribute Locking: Repeat identical hair, clothing, and accessory descriptors across every scene block where a character reappears.
 
 # 3. HARD NEGATIVE CONSTRAINTS
+- Humor should be minimally sarcastic and visual: make the situation absurd while showing the product/service positively and keeping supplied claims accurate.
+- For profanity, replace the spoken word with [BEEP] and use one short beep SFX cue; do not add profanity to the marketing copy.
 - ZERO NUMBERS: Never display digits, clocks, percentages, or countdowns on screen.
 - ZERO LIGHT/PARTICLE CLUTTER: Strictly ban sparks, embers, fireflies, fire, light streaks, glowing edges, neon highlights, or random floating lights.
 - ZERO AUDIO BLOAT: Do not stack multiple SFX or complex music stems; keep audio cues summarized so video AI models do not hallucinate.
@@ -322,21 +325,62 @@ def _build_mock_spec(
     pov_core = (pov_line or "").strip()
     if pov_core.lower().startswith("pov:"):
         pov_core = pov_core[4:].strip()
-    phrase = pov_core or " ".join(clean_topic.split()[:5])
-    if len(phrase.split()) > 6:
-        phrase = " ".join(phrase.split()[:6])
+    phrase = pov_core or " ".join(clean_topic.split()[:4])
+    if len(phrase.split()) > 4:
+        phrase = " ".join(phrase.split()[:4])
     words_p = phrase.split()
     while len(words_p) > 2 and words_p[-1].lower() in {"a", "an", "the", "to", "for", "of", "in", "on", "with", "at"}:
         words_p.pop()
     phrase = " ".join(words_p)
     pov = (pov_line or f"POV: {phrase}").strip()
     cam_twist, prop_twist, q_payoff = _SURPRISE_TWISTS[avoid_count % len(_SURPRISE_TWISTS)]
-    beat1_line = f"Wait—why do we accept {phrase.lower()}?"
-    if len(beat1_line.split()) > 10:
-        beat1_line = "Wait—why do we always fall for this?"
+    beat1_line = f"Why accept {phrase.lower()}?"
     gen_a, gen_b = _generate_unique_character_pair(avoid, avoid_count)
     char_a = (locked_character_a or "").strip() or gen_a
     char_b = (locked_character_b or "").strip() or gen_b
+    scenes = [
+        AnimeReelScene(
+            time="0.0-3.0s",
+            script_mode="narration_hook",
+            spoken_line=beat1_line,
+            active_character="character_a_only",
+            camera=f"{chosen['s1_cam']} with {cam_twist}",
+            visual=f"character_a ({char_a}) interacts beside {prop_twist}",
+            pov_constant_ui=pov,
+            keyword_ui=None,
+        ),
+        AnimeReelScene(
+            time="3.0-6.2s",
+            script_mode="character_self_talk",
+            spoken_line=chosen["s2_line"],
+            active_character="character_b_only",
+            camera=chosen["s2_cam"],
+            visual=f"character_b ({char_b}) braces against {prop_twist}",
+            pov_constant_ui=pov,
+            keyword_ui=AnimeReelKeywordUI(keyword=chosen["s2_kw"][0], animation=chosen["s2_kw"][1]),
+        ),
+        AnimeReelScene(
+            time="6.2-9.5s",
+            script_mode="character_dialogue_punchline",
+            spoken_line=q_payoff if "?" not in chosen["s3_line"] else chosen["s3_line"],
+            active_character="character_a_only",
+            camera=chosen["s3_cam"],
+            visual=f"viral meme reaction pose—character_a ({char_a}) freezes in stunned disbelief",
+            pov_constant_ui=pov,
+            keyword_ui=AnimeReelKeywordUI(keyword=chosen["s3_kw"][0], animation=chosen["s3_kw"][1]),
+        ),
+    ]
+    for scene, limit in zip(scenes, (6, 7, 7), strict=True):
+        words = scene.spoken_line.split()
+        fillers = {"a", "an", "the", "to", "so", "it", "that", "did", "do", "we", "clearly", "totally", "right", "actually"}
+        while len(words) > limit:
+            index = next((i for i, word in enumerate(words[:-1]) if word.lower().strip(".,?!") in fillers), None)
+            if index is None:
+                break
+            words.pop(index)
+        if len(words) > limit:
+            words = words[:limit]
+        scene.spoken_line = " ".join(words).rstrip(".,?!") + ("?" if scene.spoken_line.endswith("?") else ".")
     return AnimeReelSpec(
         motion_treatment=MOTION_STYLES[avoid_count % len(MOTION_STYLES)],
         story_logic=chosen["story_logic"],
@@ -347,38 +391,7 @@ def _build_mock_spec(
         voice=chosen["voice"],
         music=chosen["music"],
         ambience_sfx=chosen["ambience_sfx"],
-        scenes=[
-            AnimeReelScene(
-                time="0.0-3.0s",
-                script_mode="narration_hook",
-                spoken_line=beat1_line,
-                active_character="character_a_only",
-                camera=f"{chosen['s1_cam']} with {cam_twist}",
-                visual=f"character_a ({char_a}) interacts beside {prop_twist}",
-                pov_constant_ui=pov,
-                keyword_ui=None,
-            ),
-            AnimeReelScene(
-                time="3.0-6.2s",
-                script_mode="character_self_talk",
-                spoken_line=chosen["s2_line"],
-                active_character="character_b_only",
-                camera=chosen["s2_cam"],
-                visual=f"character_b ({char_b}) braces against {prop_twist}",
-                pov_constant_ui=pov,
-                keyword_ui=AnimeReelKeywordUI(keyword=chosen["s2_kw"][0], animation=chosen["s2_kw"][1]),
-            ),
-            AnimeReelScene(
-                time="6.2-9.5s",
-                script_mode="character_dialogue_punchline",
-                spoken_line=q_payoff if "?" not in chosen["s3_line"] else chosen["s3_line"],
-                active_character="character_a_only",
-                camera=chosen["s3_cam"],
-                visual=f"viral meme reaction pose—character_a ({char_a}) freezes in stunned disbelief",
-                pov_constant_ui=pov,
-                keyword_ui=AnimeReelKeywordUI(keyword=chosen["s3_kw"][0], animation=chosen["s3_kw"][1]),
-            ),
-        ],
+        scenes=scenes,
     )
 
 

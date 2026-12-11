@@ -47,15 +47,15 @@ flowchart LR
 
 ---
 
-## Backend API & 23-Tool MCP Server
+## Backend API & 26-Tool MCP Server
 
-- `POST /scripts/from-keyword` — Any-keyword + custom-duration (`2.3 w/s`) structured YAML prompt or 4-part split script.
+- `POST /scripts/from-keyword` — Any-keyword, defaults to 10 seconds (`2.3 w/s`), honors explicit duration; structured YAML prompt or 4-part split script.
 - `POST /anime-reels/generate`, `/anime-reels/random` & `/anime-reels/ab-arena` — `<10s` 9:16 split YAML prompts, 3-variant A/B Hook Arena, SQLite anti-repetition, Winners Memory (`/metrics`, `/winners`), and `/bundle` export.
 - `POST /event-reels/generate`, `/retention-scripts/generate`, `/posters/generate`, `/posters/storyboard` — Commercial event reels, 5-part retention scripts, and 9:16 posters.
 - `POST /audit/prompt`, `GET /viral-bank`, `POST /stealth-sales/*`, `POST /ad-buying/evaluate` — Continuity auditor, Danger.Labs bank, stealth sales, and bounded `±15%` ad-buying guardrails.
-- `POST /mcp` & `absurd-mcp` (`stdio`) + `/ui/*` — 23-tool MCP server ([`mcp_config.example.json`](mcp_config.example.json)) controlling all generators, `UIController` buttons, `ui_batch_actions`, and `mcp_fast_smoke_test`.
+- `POST /mcp` & `absurd-mcp` (`stdio`) + `/ui/*` — 26-tool MCP server ([`mcp_config.example.json`](mcp_config.example.json)) controlling all generators, `UIController` buttons, `ui_batch_actions`, and `mcp_fast_smoke_test`.
 
-**Docs:** [Codebase Index (193 files)](docs/CODEBASE_INDEX.md) · [System Eval & API](docs/SYSTEM_EVAL_AND_API.md) · [Free APIs & Integration Plan](docs/FREE_APIS_AND_INTEGRATION_PLAN.md) · [Chatbot Stress Test](docs/CHATBOT_STRESS_TEST.md)
+**Docs:** [Codebase Index](docs/CODEBASE_INDEX.md) · [Junior Developer Guide](docs/JUNIOR_DEVELOPER_GUIDE.md) · [System Eval & API](docs/SYSTEM_EVAL_AND_API.md) · [Free APIs & Integration Plan](docs/FREE_APIS_AND_INTEGRATION_PLAN.md) · [Chatbot Stress Test](docs/CHATBOT_STRESS_TEST.md)
 
 ---
 

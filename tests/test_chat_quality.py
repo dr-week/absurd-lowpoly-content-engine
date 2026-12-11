@@ -247,10 +247,11 @@ def test_goa_job_fair_20s_two_parts_anime_real_world(tmp_path: Path) -> None:
     assert len(yaml_blocks) == 2
     for block in yaml_blocks:
         parsed = yaml.safe_load(block)
-        assert parsed["duration"] == "20s"
+        assert "duration" not in parsed
+        assert "time" not in parsed
         assert parsed["aspect_ratio"] == "9:16"
-        assert "2D anime" in parsed["style"]
-        assert "real-world" in parsed["style"].lower()
+        assert "anime" in parsed["style"].lower()
+        assert "real" in parsed["style"].lower()
         assert parsed["pov_overlay"]
         assert parsed["characters"]["character_a"]
         assert parsed["characters"]["character_b"]

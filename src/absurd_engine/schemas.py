@@ -9,6 +9,13 @@ from uuid import uuid4
 
 from pydantic import BaseModel, Field, field_validator
 
+
+_PROFANITY_RE = re.compile(r"\b(?:fuck(?:ing)?|shit|bitch|bastard|asshole|bullshit|damn)\b", re.IGNORECASE)
+
+
+def _beep_profanity(line: str) -> str:
+    return _PROFANITY_RE.sub("[BEEP]", line)
+
 VisualStyle = Literal[
     "ps1-1998",
     "gta6-vice",
@@ -300,6 +307,11 @@ class AnimeReelScene(BaseModel):
     pov_constant_ui: str
     keyword_ui: AnimeReelKeywordUI | None = None
 
+    @field_validator("spoken_line")
+    @classmethod
+    def mask_spoken_profanity(cls, value: str) -> str:
+        return _beep_profanity(value)
+
     @field_validator("spoken_line", "visual", "pov_constant_ui", "keyword_ui")
     @classmethod
     def forbid_onscreen_numbers(cls, v: object) -> object:
@@ -328,8 +340,15 @@ class AnimeReelSpec(BaseModel):
         if scenes[0].keyword_ui is not None:
             raise ValueError("Beat 1 must have zero keyword overlays (keyword_ui=None).")
         total_words = sum(len(s.spoken_line.split()) for s in scenes)
-        if total_words > 26:
-            raise ValueError(f"Spoken script exceeds 10s budget ({total_words} words > 26).")
+        if total_words > 20:
+            raise ValueError(f"Spoken script exceeds the paced 10s budget ({total_words} words > 20).")
+        for scene in scenes:
+            bounds = re.fullmatch(r"(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)s", scene.time)
+            if bounds:
+                seconds = float(bounds.group(2)) - float(bounds.group(1))
+                word_limit = int(seconds * 2.3)
+                if len(scene.spoken_line.split()) > word_limit:
+                    raise ValueError(f"Scene {scene.time} exceeds its {word_limit}-word spoken limit.")
         return scenes
 
 
@@ -530,6 +549,11 @@ class KeywordScriptBeat(BaseModel):
     time_window: str
     spoken_line: str
     word_count: int
+
+    @field_validator("spoken_line")
+    @classmethod
+    def mask_spoken_profanity(cls, value: str) -> str:
+        return _beep_profanity(value)
 
 
 class KeywordScriptResult(BaseModel):

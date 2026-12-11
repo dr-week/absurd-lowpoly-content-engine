@@ -1,4 +1,5 @@
 import type { HookCategory, RatingLogEntry, ScoredTopic, SituationCategory, StoryboardFrameData, TopicOption, VideoShotData } from '../types';
+import { assertFreeAiReady, isFreeAiQuotaError, noteFreeAiCall, noteRetryAfterFromBody } from './ai_gate';
 import { sanitizeTopic } from './alias_sanitizer';
 import { pickComedyMechanism, WRITERS_ROOM_RULES } from './comedy_craft';
 import { expandCustomIdeaLocally } from './custom_builder';
@@ -11,17 +12,15 @@ import { TWIST_ARCHITECT_GUIDE } from './twist_architect';
 import { assignDiverseVisualStyles } from './visual_styles';
 
 const POLLINATIONS_URL = 'https://text.pollinations.ai/openai';
-const PLLNS_TS_KEY = 'absurd_studio_pllns_ts';
-const PLLNS_COOLDOWN_MS = 46_000;
 
-function canCallPollinations(): boolean {
-  if (typeof localStorage === 'undefined') return true;
-  const last = Number(localStorage.getItem(PLLNS_TS_KEY) || '0');
-  return Date.now() - last >= PLLNS_COOLDOWN_MS;
-}
-
-function recordPollinationsCall(): void {
-  if (typeof localStorage !== 'undefined') localStorage.setItem(PLLNS_TS_KEY, String(Date.now()));
+/** Strip frame prefixes and placeholder brand text the free model sometimes emits. */
+function cleanTopicText(text: string): string {
+  return text
+    .replace(/\b(?:Shot|Frame|Scene|Beat)\s*\d+\s*[:.-]\s*/gi, '')
+    .replace(/\bopen-world sandbox game[- ]?/gi, '')
+    .replace(/\b(?:4K|9:16|1080x1920|low-poly|viral)\b/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
 }
 
 function extractJson(raw: string): string {
@@ -33,8 +32,8 @@ function extractJson(raw: string): string {
 }
 
 async function callFreeAI(system: string, user: string, timeoutMs = 18000): Promise<string> {
-  if (!canCallPollinations()) throw new Error('Cooldown active');
-  recordPollinationsCall();
+  assertFreeAiReady();
+  noteFreeAiCall();
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -51,7 +50,11 @@ async function callFreeAI(system: string, user: string, timeoutMs = 18000): Prom
         ],
       }),
     });
-    if (!resp.ok) throw new Error(`Free AI HTTP ${resp.status}`);
+    if (!resp.ok) {
+      const body = await resp.text().catch(() => '');
+      if (isFreeAiQuotaError(resp.status, body)) noteRetryAfterFromBody(body);
+      throw new Error(`Free AI HTTP ${resp.status}`);
+    }
     const data = (await resp.json()) as { choices?: Array<{ message?: { content?: string } }> };
     const content = data.choices?.[0]?.message?.content;
     if (!content) throw new Error('Empty Free AI response');
@@ -103,6 +106,7 @@ export async function generateFreshLiveNewsTopics(params: {
     const list = (parsed.topics ?? []).filter((t) =>
       t.title && t.pitch && !/inspired by "|after "|reading "|following /i.test(t.pitch) &&
       !/\b(goa|goan|uncle|uncles|delhi|mumbai|temple|mandir|church|mosque|masjid|gurudwara|prasad|pandit|priest|pooja|puja|aarti)\b|[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/iu.test(`${t.title} ${t.pitch}`) &&
+      !/\b(?:shot|frame)\s*\d+\s*:/i.test(t.pitch) &&
       !seenTitles.has(t.title.trim().toLowerCase()),
     );
     if (list.length < 6) throw new Error('Fallback to clean vault');
@@ -110,7 +114,14 @@ export async function generateFreshLiveNewsTopics(params: {
     const stamp = Date.now().toString(36);
     const bases = assignDiverseVisualStyles(
       list.slice(0, 8).map((t, idx) =>
-        sanitizeTopic({ id: `live_${stamp}_${idx}`, title: t.title.trim().toUpperCase(), angle: t.angle || 'over-engineer', brand: t.brand || 'Elon Bhai', trendHook: 'Live AI Comedy', pitch: t.pitch.trim() }),
+        sanitizeTopic({
+          id: `live_${stamp}_${idx}`,
+          title: cleanTopicText(t.title).toUpperCase(),
+          angle: t.angle || 'over-engineer',
+          brand: cleanTopicText(t.brand || '') || 'Local Legend',
+          trendHook: 'Live AI Comedy',
+          pitch: cleanTopicText(t.pitch),
+        }),
       ),
     );
     return bases.map((base, idx) => {
