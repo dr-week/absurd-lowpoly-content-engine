@@ -137,13 +137,13 @@ Run `uv run python -m absurd_engine.code_indexer` to refresh this index automati
 | `web/src/engine/alias_sanitizer.ts` | 96 | OK | `sanitizeCopyrightNames`, `detectCharacterLock`, `sanitizeTopic` |
 | `web/src/engine/backup_sync.ts` | 71 | OK | `StudioBackupPayload`, `exportStudioBackup`, `restoreStudioBackup` |
 | `web/src/engine/character_variability.ts` | 134 | OK | `CharacterArchetype`, `SituationCast`, `formatCastPair`, `pickSituationCast`, `pickSituationCastDirective`, `cycleSituationCast` |
-| `web/src/engine/chat/chat_engine.ts` | 174 | LARGE | `sanitizeChatText`, `enforcePartLimit`, `generateChatReply` |
-| `web/src/engine/chat/chat_prompts.ts` | 563 | LARGE | `CHAT_STARTERS`, `CHAT_SLASH_CHIPS`, `buildChatSystemPrompt`, `buildOfflineCowriterReply` |
+| `web/src/engine/chat/chat_engine.ts` | 178 | LARGE | `sanitizeChatText`, `enforcePartLimit`, `generateChatReply` |
+| `web/src/engine/chat/chat_prompts.ts` | 617 | LARGE | `CHAT_STARTERS`, `CHAT_SLASH_CHIPS`, `extractScriptSubject`, `buildChatSystemPrompt`, `buildOfflineCowriterReply` |
 | `web/src/engine/chat/chat_providers.ts` | 119 | OK | `callByokChatProvider`, `callFreeChatProvider`, `callChromeNanoProvider`, `fetchOnlineKeywordContext` |
 | `web/src/engine/chat/chat_suggestions.ts` | 209 | LARGE | `DropupSuggestion`, `pickRandomTopic`, `getDropupSuggestions`, `fetchBackendSuggestions` |
 | `web/src/engine/chat/human_comedy_scenarios.ts` | 81 | OK | `HumanComedyScenario`, `isRelatableHumanQuery`, `pickHumanComedyScenario` |
 | `web/src/engine/chat/script_cast_pool.ts` | 128 | OK | `CastEntry`, `ScriptCast`, `LEAD_MEN`, `LEAD_WOMEN`, `NPC_MEN`, `NPC_WOMEN` |
-| `web/src/engine/chat/script_laws.ts` | 138 | OK | `ScriptVenue`, `ScriptStyle`, `SCRIPT_LOOK_TEXT`, `SCRIPT_LAWS`, `SCRIPT_BANS`, `SECTION_MARKS` |
+| `web/src/engine/chat/script_laws.ts` | 150 | LARGE | `ScriptVenue`, `ScriptStyle`, `SCRIPT_LOOK_TEXT`, `SCRIPT_LAWS`, `SCRIPT_BANS`, `SECTION_MARKS` |
 | `web/src/engine/chrome_nano.ts` | 46 | OK | `isChromeNanoAvailable`, `generateWithChromeNano` |
 | `web/src/engine/comedy_craft.ts` | 125 | OK | `ComedyMechanism`, `COMEDY_MECHANISMS`, `pickComedyMechanism`, `WRITERS_ROOM_RULES`, `CraftScore`, `scoreComedyCraft` |
 | `web/src/engine/custom_builder.ts` | 87 | OK | `expandCustomIdeaLocally`, `buildCustomEpisode` |
