@@ -1,21 +1,23 @@
 {
-  "updated_at": "2026-12-13T03:40:02.414988+00:00",
+  "updated_at": "2026-12-13T20:42:35.290186+00:00",
   "count": 30,
   "keywords": [
     "scientists",
     "discover",
-    "mysterious",
-    "black",
     "brain",
     "living",
+    "mysterious",
+    "secret",
     "beneath",
+    "black",
+    "cancer",
     "cells",
     "decades",
     "evolution",
+    "forgotten",
     "hidden",
-    "holes",
     "human",
-    "secret",
+    "reveals",
     "these",
     "time",
     "year-old",
@@ -32,13 +34,29 @@
     "better",
     "bizarre",
     "blackbirds",
-    "born",
+    "body",
     "brain-computer",
-    "brick",
-    "build",
-    "cancer"
+    "brick"
   ],
   "trends": [
+    {
+      "title": "Fossilized vomit reveals the secret lives of Jurassic sea monsters",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Sun, 13 Dec 2026 00:47:04 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261213004704.htm"
+    },
+    {
+      "title": "Time itself may have a tiny flaw that no clock can escape",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Sun, 13 Dec 2026 08:13:20 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261212222916.htm"
+    },
+    {
+      "title": "A forgotten part of the female body may hold clues to infertility and cancer",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Sat, 12 Dec 2026 19:55:40 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261212075347.htm"
+    },
     {
       "title": "Astronomers discover the first known “disappearing planet”",
       "source": "ScienceDaily Strange & Offbeat",
@@ -200,24 +218,6 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Sun, 22 Nov 2026 06:04:06 EST",
       "url": "https://www.sciencedaily.com/releases/2026/11/261121221130.htm"
-    },
-    {
-      "title": "A mysterious gap hints at black holes born from stars that never exploded",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Sun, 22 Nov 2026 06:46:42 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261121221126.htm"
-    },
-    {
-      "title": "Einstein’s relativity just upended a fundamental rule of chemistry",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Fri, 20 Nov 2026 07:56:02 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261120075602.htm"
-    },
-    {
-      "title": "Time may be far stranger than we realize. Scientists have a way to test it",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Sat, 21 Nov 2026 10:09:46 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261120075558.htm"
     }
   ]
 }
