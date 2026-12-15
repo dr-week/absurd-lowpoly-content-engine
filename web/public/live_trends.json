@@ -1,30 +1,32 @@
 {
-  "updated_at": "2026-12-14T11:50:57.253944+00:00",
+  "updated_at": "2026-12-15T09:16:01.241627+00:00",
   "count": 30,
   "keywords": [
     "scientists",
     "discover",
     "brain",
-    "living",
+    "human",
     "mysterious",
-    "secret",
+    "ancient",
     "beneath",
+    "bizarre",
     "black",
     "cancer",
     "cells",
     "decades",
     "evolution",
     "forgotten",
-    "hidden",
-    "human",
+    "living",
+    "reveal",
     "reveals",
+    "secret",
     "these",
+    "thought",
     "time",
     "year-old",
     "alien",
     "american",
-    "ancient",
-    "anti-aging",
+    "amoeba",
     "appears",
     "astronomers",
     "atom",
@@ -32,11 +34,9 @@
     "back",
     "ball",
     "better",
-    "bizarre",
     "blackbirds",
     "body",
-    "brain-computer",
-    "brick"
+    "bones"
   ],
   "trends": [
     {
@@ -44,6 +44,12 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Sun, 13 Dec 2026 00:47:04 EST",
       "url": "https://www.sciencedaily.com/releases/2026/12/261213004704.htm"
+    },
+    {
+      "title": "45,000-year-old bones reveal we may have had ancient human diets all wrong",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Mon, 14 Dec 2026 05:57:00 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261213004658.htm"
     },
     {
       "title": "Time itself may have a tiny flaw that no clock can escape",
@@ -56,6 +62,12 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Sat, 12 Dec 2026 19:55:40 EST",
       "url": "https://www.sciencedaily.com/releases/2026/12/261212075347.htm"
+    },
+    {
+      "title": "Bizarre “fire amoeba” thrives at temperatures once thought impossible for complex life",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Mon, 14 Dec 2026 22:49:38 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261211205703.htm"
     },
     {
       "title": "Astronomers discover the first known “disappearing planet”",
@@ -206,18 +218,6 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Tue, 24 Nov 2026 15:58:15 EST",
       "url": "https://www.sciencedaily.com/releases/2026/11/261122060332.htm"
-    },
-    {
-      "title": "Strange new materials can crawl, walk, and dig like living creatures",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Mon, 23 Nov 2026 19:05:29 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261121221137.htm"
-    },
-    {
-      "title": "A 194-year-old tortoise has a remarkable anti-aging secret hidden in its DNA",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Sun, 22 Nov 2026 06:04:06 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261121221130.htm"
     }
   ]
 }
