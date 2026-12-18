@@ -1,42 +1,42 @@
 {
-  "updated_at": "2026-12-18T11:50:43.362265+00:00",
+  "updated_at": "2026-12-18T17:12:38.289128+00:00",
   "count": 30,
   "keywords": [
     "scientists",
-    "discover",
     "ancient",
+    "discover",
+    "earth",
     "bizarre",
     "human",
+    "life",
     "reveals",
     "year-old",
-    "beneath",
     "brain",
     "cancer",
     "decades",
-    "earth",
     "forgotten",
     "hidden",
     "hold",
-    "life",
     "living",
     "million",
     "mysterious",
+    "prehistoric",
     "secret",
-    "secrets",
     "thought",
-    "alien",
     "american",
     "amoeba",
     "animal",
     "appears",
     "astronomers",
-    "australia",
+    "australian",
     "back",
     "ball",
-    "better",
     "blackbirds",
     "body",
-    "bones"
+    "bones",
+    "brain-computer",
+    "build",
+    "cells"
   ],
   "trends": [
     {
@@ -52,10 +52,34 @@
       "url": "https://www.sciencedaily.com/releases/2026/12/261216061748.htm"
     },
     {
+      "title": "This australian frog has a hidden color-shifting superpower",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Thu, 17 Dec 2026 23:27:59 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261215075930.htm"
+    },
+    {
+      "title": "One of earth’s toughest creatures could survive on Mars for over 1,000 years",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Fri, 18 Dec 2026 07:40:54 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261215010450.htm"
+    },
+    {
       "title": "A scorpion the size of a coffee table roamed Earth before trees existed",
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Tue, 15 Dec 2026 07:52:46 EST",
       "url": "https://www.sciencedaily.com/releases/2026/12/261214203434.htm"
+    },
+    {
+      "title": "How prehistoric poop may have changed life on Earth forever",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Fri, 18 Dec 2026 06:32:48 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261214013835.htm"
+    },
+    {
+      "title": "Ancient Romans may have loved this mysterious plant into extinction",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Fri, 18 Dec 2026 07:08:57 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261213004709.htm"
     },
     {
       "title": "Fossilized vomit reveals the secret lives of Jurassic sea monsters",
@@ -194,30 +218,6 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Thu, 26 Nov 2026 05:46:17 EST",
       "url": "https://www.sciencedaily.com/releases/2026/11/261125045307.htm"
-    },
-    {
-      "title": "The surprising reason women seem better at multitasking than men",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Thu, 26 Nov 2026 06:21:47 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261125045306.htm"
-    },
-    {
-      "title": "Scientists discover mysterious lakes more than a mile beneath the Red Sea",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Wed, 25 Nov 2026 21:42:37 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261125045259.htm"
-    },
-    {
-      "title": "Deep beneath Australia, hidden caves could unlock the secrets of alien worlds",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Thu, 26 Nov 2026 06:06:15 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261124055901.htm"
-    },
-    {
-      "title": "Physicists just sent an unblockable message through a brick wall using gravity",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Tue, 24 Nov 2026 21:29:38 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261123005343.htm"
     }
   ]
 }
