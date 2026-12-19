@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T03:23:47.903565+00:00",
+  "updated_at": "2026-12-19T11:18:06.809164+00:00",
   "count": 30,
   "keywords": [
     "scientists",
@@ -10,10 +10,10 @@
     "human",
     "life",
     "reveals",
+    "secret",
     "year-old",
     "brain",
     "cancer",
-    "decades",
     "forgotten",
     "hidden",
     "hold",
@@ -21,8 +21,8 @@
     "million",
     "mysterious",
     "prehistoric",
-    "secret",
     "thought",
+    "against",
     "american",
     "amoeba",
     "animal",
@@ -39,6 +39,12 @@
     "cells"
   ],
   "trends": [
+    {
+      "title": "Honeybee semen contains a secret weapon against a deadly parasite",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Fri, 18 Dec 2026 23:11:40 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261217005639.htm"
+    },
     {
       "title": "Ancient “penis worms” hold genetic secrets from the dawn of animal life",
       "source": "ScienceDaily Strange & Offbeat",
@@ -212,12 +218,6 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Thu, 26 Nov 2026 20:05:56 EST",
       "url": "https://www.sciencedaily.com/releases/2026/11/261125045310.htm"
-    },
-    {
-      "title": "This 345-million-year-old fossil had scientists fooled for decades",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Thu, 26 Nov 2026 05:46:17 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261125045307.htm"
     }
   ]
 }
