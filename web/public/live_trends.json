@@ -1,26 +1,22 @@
 {
-  "updated_at": "2026-12-21T03:26:29.946810+00:00",
+  "updated_at": "2026-12-21T13:56:08.247473+00:00",
   "count": 30,
   "keywords": [
     "scientists",
     "ancient",
-    "discover",
     "earth",
+    "discover",
     "bizarre",
     "human",
     "life",
     "reveals",
     "secret",
     "year-old",
-    "brain",
     "cancer",
     "forgotten",
     "hidden",
     "hold",
-    "living",
     "million",
-    "mysterious",
-    "prehistoric",
     "thought",
     "against",
     "american",
@@ -30,15 +26,37 @@
     "astronomers",
     "australian",
     "back",
-    "ball",
-    "blackbirds",
+    "bees",
     "body",
     "bones",
+    "boosting",
+    "brain",
     "brain-computer",
-    "build",
-    "cells"
+    "centuries",
+    "challenge",
+    "changed",
+    "clock",
+    "clues"
   ],
   "trends": [
+    {
+      "title": "Scientists found the missing nutrients bees need, boosting colonies up to 15-fold",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Mon, 21 Dec 2026 03:45:11 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261220203223.htm"
+    },
+    {
+      "title": "Scientists discover a bizarre worm that deletes 61% of its own DNA",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Mon, 21 Dec 2026 08:00:53 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261218015837.htm"
+    },
+    {
+      "title": "AI can predict your risk of death from just one photo of your face",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Sat, 19 Dec 2026 09:42:02 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261217201312.htm"
+    },
     {
       "title": "Honeybee semen contains a secret weapon against a deadly parasite",
       "source": "ScienceDaily Strange & Offbeat",
@@ -104,6 +122,12 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Sun, 13 Dec 2026 08:13:20 EST",
       "url": "https://www.sciencedaily.com/releases/2026/12/261212222916.htm"
+    },
+    {
+      "title": "A single volcanic eruption could plunge Earth into centuries of cold",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Sat, 19 Dec 2026 08:30:03 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261212075405.htm"
     },
     {
       "title": "A forgotten part of the female body may hold clues to infertility and cancer",
@@ -194,30 +218,6 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Wed, 02 Dec 2026 06:57:59 EST",
       "url": "https://www.sciencedaily.com/releases/2026/11/261128193140.htm"
-    },
-    {
-      "title": "Princeton scientists build a computer with living brain cells that could transform AI",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Mon, 30 Nov 2026 19:06:49 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261128193125.htm"
-    },
-    {
-      "title": "Scientists discover a microscopic “dragon ball” inside a mysterious deep-sea creature",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Sun, 29 Nov 2026 21:03:01 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261128014301.htm"
-    },
-    {
-      "title": "Blackbirds may recognize venomous snakes without ever encountering them",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Sat, 28 Nov 2026 22:18:11 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261126063328.htm"
-    },
-    {
-      "title": "These bizarre prehistoric mammals may have been misunderstood for 150 years",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Thu, 26 Nov 2026 20:05:56 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261125045310.htm"
     }
   ]
 }
