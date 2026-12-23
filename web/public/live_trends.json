@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T12:56:35.188992+00:00",
+  "updated_at": "2026-12-23T22:27:50.079191+00:00",
   "count": 30,
   "keywords": [
     "scientists",
@@ -7,16 +7,17 @@
     "earth",
     "ancient",
     "bizarre",
+    "cancer",
+    "fish",
     "life",
     "reveals",
     "secret",
     "year-old",
-    "cancer",
-    "forgotten",
     "hidden",
     "hold",
     "human",
     "million",
+    "spreading",
     "thought",
     "against",
     "aging",
@@ -35,10 +36,15 @@
     "brain",
     "centuries",
     "changed",
-    "clock",
-    "clues"
+    "clock"
   ],
   "trends": [
+    {
+      "title": "A bizarre contagious cancer is spreading from fish to fish",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Tue, 22 Dec 2026 13:40:30 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261222065129.htm"
+    },
     {
       "title": "Stanford scientists discover a surprising seafood that may reverse signs of aging",
       "source": "ScienceDaily Strange & Offbeat",
@@ -212,12 +218,6 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Wed, 02 Dec 2026 07:58:22 EST",
       "url": "https://www.sciencedaily.com/releases/2026/11/261129061045.htm"
-    },
-    {
-      "title": "A forgotten World War II invention inspires “super ice” that rivals concrete in strength",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Tue, 01 Dec 2026 07:42:15 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261129014726.htm"
     }
   ]
 }
