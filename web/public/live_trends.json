@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-27T12:27:36.666199+00:00",
+  "updated_at": "2026-12-27T21:45:11.066170+00:00",
   "count": 30,
   "keywords": [
     "scientists",
     "discover",
-    "earth",
     "ancient",
     "bizarre",
+    "earth",
     "cancer",
     "fish",
     "life",
@@ -24,10 +24,8 @@
     "american",
     "amoeba",
     "animal",
-    "appears",
     "astronomers",
     "australian",
-    "back",
     "bacteria-powered",
     "bees",
     "body",
@@ -36,7 +34,9 @@
     "brain",
     "centuries",
     "changed",
-    "clock"
+    "clock",
+    "clues",
+    "code"
   ],
   "trends": [
     {
@@ -98,6 +98,12 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Thu, 17 Dec 2026 23:27:59 EST",
       "url": "https://www.sciencedaily.com/releases/2026/12/261215075930.htm"
+    },
+    {
+      "title": "The mummy’s curse may be real, but it’s not supernatural",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Sun, 27 Dec 2026 10:58:36 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261215075915.htm"
     },
     {
       "title": "One of earth’s toughest creatures could survive on Mars for over 1,000 years",
@@ -212,12 +218,6 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Thu, 03 Dec 2026 09:58:39 EST",
       "url": "https://www.sciencedaily.com/releases/2026/11/261129061052.htm"
-    },
-    {
-      "title": "The Milky Way appears to stare back at Earth in a stunning cosmic illusion",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Wed, 02 Dec 2026 07:58:22 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261129061045.htm"
     }
   ]
 }
