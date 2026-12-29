@@ -1,23 +1,23 @@
 {
-  "updated_at": "2026-12-29T14:20:38.077299+00:00",
+  "updated_at": "2026-12-29T22:58:05.820272+00:00",
   "count": 30,
   "keywords": [
     "scientists",
-    "discover",
     "ancient",
     "bizarre",
+    "discover",
     "earth",
-    "cancer",
     "fish",
     "life",
-    "reveals",
     "secret",
     "year-old",
+    "brain",
+    "cancer",
     "hidden",
     "hold",
     "human",
-    "million",
-    "spreading",
+    "reveals",
+    "risk",
     "thought",
     "against",
     "aging",
@@ -31,14 +31,20 @@
     "body",
     "bones",
     "boosting",
-    "brain",
+    "broken",
+    "cell",
     "centuries",
     "changed",
     "clock",
-    "clues",
-    "code"
+    "clues"
   ],
   "trends": [
+    {
+      "title": "Even a broken link can trigger a dangerous AI “meltdown”",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Tue, 29 Dec 2026 03:02:30 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261229020623.htm"
+    },
     {
       "title": "A bizarre contagious cancer is spreading from fish to fish",
       "source": "ScienceDaily Strange & Offbeat",
@@ -50,6 +56,12 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Tue, 22 Dec 2026 10:37:12 EST",
       "url": "https://www.sciencedaily.com/releases/2026/12/261221061308.htm"
+    },
+    {
+      "title": "Popular sugar substitute linked to brain cell damage and increased stroke risk",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Tue, 29 Dec 2026 11:28:00 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261220230338.htm"
     },
     {
       "title": "Scientists found the missing nutrients bees need, boosting colonies up to 15-fold",
@@ -206,18 +218,6 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Thu, 03 Dec 2026 23:21:49 EST",
       "url": "https://www.sciencedaily.com/releases/2026/11/261130075010.htm"
-    },
-    {
-      "title": "Scientists discover how Viagra may help stop cancer from spreading",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Tue, 01 Dec 2026 05:21:03 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261130004245.htm"
-    },
-    {
-      "title": "Massive study of 1.1 million people reveals how DNA helps shape your personality",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Thu, 03 Dec 2026 09:58:39 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261129061052.htm"
     }
   ]
 }
