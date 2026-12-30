@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T22:58:05.820272+00:00",
+  "updated_at": "2026-12-30T04:26:17.244871+00:00",
   "count": 30,
   "keywords": [
     "scientists",
@@ -7,9 +7,9 @@
     "bizarre",
     "discover",
     "earth",
+    "secret",
     "fish",
     "life",
-    "secret",
     "year-old",
     "brain",
     "cancer",
@@ -39,6 +39,12 @@
     "clues"
   ],
   "trends": [
+    {
+      "title": "The zombie fungus that inspired “The Last of Us” has a disturbing new secret",
+      "source": "ScienceDaily Strange & Offbeat",
+      "published": "Tue, 29 Dec 2026 18:18:10 EST",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261229020627.htm"
+    },
     {
       "title": "Even a broken link can trigger a dangerous AI “meltdown”",
       "source": "ScienceDaily Strange & Offbeat",
@@ -212,12 +218,6 @@
       "source": "ScienceDaily Strange & Offbeat",
       "published": "Sat, 05 Dec 2026 11:49:51 EST",
       "url": "https://www.sciencedaily.com/releases/2026/12/261201005910.htm"
-    },
-    {
-      "title": "Two gorillas form an ingenious “living ladder” to outsmart an electric fence",
-      "source": "ScienceDaily Strange & Offbeat",
-      "published": "Thu, 03 Dec 2026 23:21:49 EST",
-      "url": "https://www.sciencedaily.com/releases/2026/11/261130075010.htm"
     }
   ]
 }
